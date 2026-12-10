@@ -6,7 +6,7 @@ import { WorkoutDataService } from "../../../application/workout/WorkoutDataServ
 import { WorkoutDataRepository } from "../../../interfaces/workout/WorkoutDataRepository";
 import { SAMPLE_TEMPLATES } from "../../../application/workout/templates/sampleTemplates.testSupport";
 import { createEmptyDay, toLocalDateKey } from "../../../utils";
-import { DayData } from "../../../types";
+import { DayData, Templates } from "../../../types";
 import { NO_TEMPLATES, UNASSIGNED_SESSION_TYPE } from "../../../constants";
 
 interface TrackerTestState {
@@ -102,7 +102,7 @@ describe("useWorkoutTracker", () => {
     expect(getLatest().currentDay.weight).toBe("81.2");
   });
 
-  async function mountEmptyTracker(stored: Record<string, DayData> = {}) {
+  async function mountEmptyTracker(stored: Record<string, DayData> = {}, templates: Templates = NO_TEMPLATES) {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const repository: WorkoutDataRepository = {
       readAll: vi.fn().mockResolvedValue(stored),
@@ -113,7 +113,7 @@ describe("useWorkoutTracker", () => {
     const service = new WorkoutDataService(repository);
     const state: { latest: TrackerTestState | null } = { latest: null };
     const Harness = () => {
-      state.latest = useWorkoutTracker(service, NO_TEMPLATES);
+      state.latest = useWorkoutTracker(service, templates);
       return null;
     };
     container = document.createElement("div");
@@ -187,5 +187,24 @@ describe("useWorkoutTracker", () => {
 
     expect(repository.writeAll).toHaveBeenCalledTimes(1);
     expect(vi.mocked(repository.writeAll).mock.calls[0][0][today].weight).toBe("82");
+  });
+
+  it("falls back to the first session by label when sessions exist but the day is not stored", async () => {
+    const templates: Templates = {
+      zeta: { label: "Zeta", warmup: [], main: [] },
+      alpha: { label: "Alpha", warmup: [], main: [] },
+    };
+    const { repository, getLatest } = await mountEmptyTracker({}, templates);
+    expect(getLatest().currentDay.sessionType).toBe("alpha");
+
+    await act(async () => {
+      getLatest().updateDay({ weight: "83" });
+    });
+
+    const date = getLatest().currentDate;
+    expect(repository.writeAll).toHaveBeenCalledTimes(1);
+    const saved = vi.mocked(repository.writeAll).mock.calls[0][0][date];
+    expect(saved.sessionType).toBe("alpha");
+    expect(saved.weight).toBe("83");
   });
 });
