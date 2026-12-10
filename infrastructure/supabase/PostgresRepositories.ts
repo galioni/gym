@@ -1,5 +1,5 @@
 import { DayData, GeneratedPlanMeta, Plan, PlanParams, Templates } from "../../types";
-import { TEMPLATES, STORAGE_SCHEMA_VERSION, TEMPLATE_SCHEMA_VERSION, PLANS_SCHEMA_VERSION } from "../../constants";
+import { NO_TEMPLATES, STORAGE_SCHEMA_VERSION, TEMPLATE_SCHEMA_VERSION, PLANS_SCHEMA_VERSION } from "../../constants";
 import { PlansSnapshot, SettingsSnapshot, TemplateSnapshot, WorkoutDataSnapshot } from "../../application/sync/syncTypes";
 import { WorkoutDataRepository } from "../../interfaces/workout/WorkoutDataRepository";
 import { TemplateRepository } from "../../interfaces/workout/TemplateRepository";
@@ -137,7 +137,7 @@ export class PostgresWorkoutDataRepository implements WorkoutDataRepository {
 
     const data = sanitizeDayDataRecord(
       Object.fromEntries(live.map((row) => [row.day, rowToRawDay(row)])),
-      TEMPLATES
+      NO_TEMPLATES
     );
     this.lastRead = new Map(Object.entries(data).map(([date, day]) => [date, dayContentHash(day)]));
 
@@ -150,7 +150,7 @@ export class PostgresWorkoutDataRepository implements WorkoutDataRepository {
       deletedDays: Object.fromEntries(
         deleted.map((row) => [
           row.day,
-          row.deleted_hash ?? dayContentHash(sanitizeDayData(rowToRawDay(row), row.day, TEMPLATES)),
+          row.deleted_hash ?? dayContentHash(sanitizeDayData(rowToRawDay(row), row.day, NO_TEMPLATES)),
         ])
       ),
     };

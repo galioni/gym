@@ -2,32 +2,39 @@ import { renderHook, act, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useTemplates } from "./useTemplates";
 import { TemplateService } from "../../../application/workout/TemplateService";
-import { TEMPLATES } from "../../../constants";
+import { SAMPLE_TEMPLATES } from "../../../application/workout/templates/sampleTemplates.testSupport";
 import { Templates } from "../../../types";
 
 function makeService(overrides: Partial<Record<string, unknown>> = {}): TemplateService {
   return {
-    loadTemplates: vi.fn().mockResolvedValue({ ...TEMPLATES }),
+    loadTemplates: vi.fn().mockResolvedValue({ ...SAMPLE_TEMPLATES }),
     saveTemplates: vi.fn().mockResolvedValue(undefined),
     getDefaultSection: vi.fn().mockReturnValue([]),
     createSessionType: vi.fn().mockReturnValue({
       status: "success",
       sessionType: "yoga",
       message: 'Session type "Yoga" added.',
-      templates: { ...TEMPLATES, yoga: { warmup: [], main: [] } } as Templates,
+      templates: { ...SAMPLE_TEMPLATES, yoga: { warmup: [], main: [] } } as Templates,
     }),
     ...overrides,
   } as unknown as TemplateService;
 }
 
 describe("useTemplates", () => {
+  it("starts with empty templates on first render", async () => {
+    const service = makeService();
+    const { result } = renderHook(() => useTemplates(service));
+    expect(result.current.templates).toEqual({});
+    await waitFor(() => expect(result.current.isLoaded).toBe(true));
+  });
+
   it("loads templates from service on mount and sets isLoaded", async () => {
     const service = makeService();
     const { result } = renderHook(() => useTemplates(service));
 
     expect(result.current.isLoaded).toBe(false);
     await waitFor(() => expect(result.current.isLoaded).toBe(true));
-    expect(result.current.templates).toEqual(TEMPLATES);
+    expect(result.current.templates).toEqual(SAMPLE_TEMPLATES);
     expect(service.loadTemplates).toHaveBeenCalledOnce();
   });
 
@@ -38,7 +45,7 @@ describe("useTemplates", () => {
     const { result } = renderHook(() => useTemplates(service));
 
     await waitFor(() => expect(result.current.isLoaded).toBe(true));
-    expect(result.current.templates).toEqual(TEMPLATES);
+    expect(result.current.templates).toEqual({});
   });
 
   it("saveSectionTemplate returns validation errors and does not save", async () => {

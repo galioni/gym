@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { TEMPLATES } from "../constants";
+import { NO_TEMPLATES } from "../constants";
 import { sanitizeDayData } from "../application/workout/data/dayDataRules";
 import { sanitizeTemplates } from "../application/workout/templates/templateRules";
 import { dayContentHash, stableSerialize } from "../application/sync/contentHash";
@@ -178,7 +178,7 @@ function hashes() {
   try {
     return {
       days: dayInputs.map(({ name, date, raw }) => {
-        const day = sanitizeDayData(raw, date, TEMPLATES);
+        const day = sanitizeDayData(raw, date, NO_TEMPLATES);
         return { name, date, raw, serialized: stableSerialize(day), hash: dayContentHash(day) };
       }),
       templates: templateInputs.map(({ name, raw }) => {
@@ -201,7 +201,7 @@ function build() {
   return {
     hashes: hashes(),
     sanitizeDay: dayInputs.map(({ name, date, raw }) => ({
-      name, date, raw, expected: norm(sanitizeDayData(raw, date, TEMPLATES)),
+      name, date, raw, expected: norm(sanitizeDayData(raw, date, NO_TEMPLATES)),
     })),
     sanitizeTemplates: templateInputs.map(({ name, raw }) => ({
       name, raw, expected: norm(sanitizeTemplates(raw as never)),

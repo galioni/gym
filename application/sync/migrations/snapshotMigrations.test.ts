@@ -8,8 +8,8 @@ import {
   PLANS_SCHEMA_VERSION,
   STORAGE_SCHEMA_VERSION,
   TEMPLATE_SCHEMA_VERSION,
-  TEMPLATES,
 } from "../../../constants";
+import { SAMPLE_TEMPLATES } from "../../workout/templates/sampleTemplates.testSupport";
 
 describe("migrateRawWorkoutSnapshot", () => {
   it("returns empty snapshot for null input", () => {
@@ -111,7 +111,7 @@ describe("migrateRawTemplateSnapshot", () => {
     const envelope = {
       version: 1,
       updatedAt: "2026-04-01T10:00:00.000Z",
-      templates: TEMPLATES,
+      templates: SAMPLE_TEMPLATES,
     };
     const result = migrateRawTemplateSnapshot(envelope);
     expect(result.version).toBe(TEMPLATE_SCHEMA_VERSION);
@@ -120,7 +120,7 @@ describe("migrateRawTemplateSnapshot", () => {
   });
 
   it("normalises future-version envelope to current version", () => {
-    const future = { version: 5, updatedAt: "2026-06-01T00:00:00.000Z", templates: TEMPLATES };
+    const future = { version: 5, updatedAt: "2026-06-01T00:00:00.000Z", templates: SAMPLE_TEMPLATES };
     const result = migrateRawTemplateSnapshot(future);
     expect(result.version).toBe(TEMPLATE_SCHEMA_VERSION);
     expect(result.data.gym).toBeDefined();

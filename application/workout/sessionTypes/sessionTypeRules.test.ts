@@ -6,12 +6,12 @@ import {
   getSessionOptions,
   normalizeSessionTypeId,
 } from "./sessionTypeRules";
-import { TEMPLATES } from "../../../constants";
+import { SAMPLE_TEMPLATES } from "../templates/sampleTemplates.testSupport";
 import type { Templates } from "../../../types";
 
 describe("sessionTypeRules", () => {
   it("creates a new custom session type with an empty template", () => {
-    const result = createSessionType(TEMPLATES, "Mobility Flow");
+    const result = createSessionType(SAMPLE_TEMPLATES, "Mobility Flow");
 
     expect(result.status).toBe("success");
     expect(result.sessionType).toBe("mobility-flow");
@@ -19,26 +19,27 @@ describe("sessionTypeRules", () => {
   });
 
   it("rejects duplicate session type ids", () => {
-    const result = createSessionType(TEMPLATES, "Gym");
+    const result = createSessionType(SAMPLE_TEMPLATES, "Gym");
 
     expect(result.status).toBe("error");
     expect(result.message).toContain("already exists");
   });
 
-  it("returns built-in options first and custom options after them", () => {
+  it("returns all options sorted by label", () => {
     const options = getSessionOptions({
-      ...TEMPLATES,
+      ...SAMPLE_TEMPLATES,
       mobility: { warmup: [], main: [] },
       conditioning: { warmup: [], main: [] },
     });
 
-    expect(options.slice(0, 4).map((option) => option.value)).toEqual([
-      "tennis",
-      "gym",
-      "swim",
-      "rest",
+    expect(options.map((option) => option.label)).toEqual([
+      "Conditioning",
+      "Gym",
+      "Mobility",
+      "Rest",
+      "Swim",
+      "Tennis",
     ]);
-    expect(options.slice(4).map((option) => option.label)).toEqual(["Conditioning", "Mobility"]);
     expect(getSessionLabel("mobility-flow")).toBe("Mobility Flow");
   });
 });
@@ -47,7 +48,7 @@ describe("createSessionType — duplicate label guard", () => {
   it("rejects a new type whose display label matches an existing custom type label", () => {
     // "morning-yoga" and any input that derives the same label ("Morning Yoga")
     // must be blocked even if approached via the label check path.
-    const { templates: withCustom } = createSessionType(TEMPLATES, "Morning Yoga");
+    const { templates: withCustom } = createSessionType(SAMPLE_TEMPLATES, "Morning Yoga");
     const result = createSessionType(withCustom as Templates, "morning yoga");
 
     expect(result.status).toBe("error");
@@ -57,7 +58,7 @@ describe("createSessionType — duplicate label guard", () => {
 
 describe("renameSessionType", () => {
   const baseTemplates = (() => {
-    const r1 = createSessionType(TEMPLATES, "Mobility Flow");
+    const r1 = createSessionType(SAMPLE_TEMPLATES, "Mobility Flow");
     const r2 = createSessionType(r1.templates as Templates, "Strength Block");
     return r2.templates as Templates;
   })();
@@ -73,7 +74,7 @@ describe("renameSessionType", () => {
   });
 
   it("renames a built-in session type by setting a label override", () => {
-    const result = renameSessionType(TEMPLATES, "gym", "My Gym");
+    const result = renameSessionType(SAMPLE_TEMPLATES, "gym", "My Gym");
 
     expect(result.status).toBe("success");
     expect(result.newSessionType).toBe("gym");
@@ -96,7 +97,7 @@ describe("renameSessionType", () => {
 
   it("rejects rename when new label collides with an existing label override", () => {
     const contrived: Templates = {
-      ...TEMPLATES,
+      ...SAMPLE_TEMPLATES,
       "my-session": { warmup: [], main: [] },
       yoga: { warmup: [], main: [], label: "Yoga Flow" },
     };

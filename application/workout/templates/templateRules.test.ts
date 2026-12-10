@@ -17,10 +17,16 @@ describe("templateRules", () => {
     });
 
     expect(result.gym.warmup[0].text).toBe("Bike");
-    // empty-text main rows are stripped; falls back to the built-in gym default
-    expect(result.gym.main.length).toBeGreaterThan(0);
+    // empty-text main rows are stripped; there are no built-in defaults to fall back to
+    expect(result.gym.main).toEqual([]);
     // sessions absent from the payload are not force-repopulated
     expect(result.tennis).toBeUndefined();
+  });
+
+  it("gives a session with no payload empty sections", () => {
+    const result = sanitizeTemplates({ tennis: undefined });
+    expect(result.tennis.warmup).toEqual([]);
+    expect(result.tennis.main).toEqual([]);
   });
 
   it("preserves custom session types while sanitizing their sections", () => {

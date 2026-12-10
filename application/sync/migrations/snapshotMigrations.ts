@@ -2,7 +2,7 @@ import {
   PLANS_SCHEMA_VERSION,
   STORAGE_SCHEMA_VERSION,
   TEMPLATE_SCHEMA_VERSION,
-  TEMPLATES,
+  NO_TEMPLATES,
 } from "../../../constants";
 import { sanitizeDayDataRecord } from "../../workout/data/dayDataRules";
 import { sanitizeTemplates } from "../../workout/templates/templateRules";
@@ -41,13 +41,13 @@ export function migrateRawWorkoutSnapshot(raw: unknown): {
     return {
       version: STORAGE_SCHEMA_VERSION,
       updatedAt: now,
-      data: sanitizeDayDataRecord(raw as Record<string, unknown>, TEMPLATES),
+      data: sanitizeDayDataRecord(raw as Record<string, unknown>, NO_TEMPLATES),
     };
   }
   return {
     version: STORAGE_SCHEMA_VERSION,
     updatedAt: typeof obj.updatedAt === "string" ? obj.updatedAt : now,
-    data: sanitizeDayDataRecord(obj.data as Record<string, unknown>, TEMPLATES),
+    data: sanitizeDayDataRecord(obj.data as Record<string, unknown>, NO_TEMPLATES),
   };
 }
 

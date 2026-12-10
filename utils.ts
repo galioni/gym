@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { DayData, SessionType, Templates } from "./types";
-import { EMPTY_TEMPLATE, TEMPLATES } from "./constants";
+import { EMPTY_TEMPLATE, NO_TEMPLATES } from "./constants";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -48,7 +48,7 @@ export function vibrate(pattern: number | number[] = 10) {
   }
 }
 
-export function createEmptyDay(date: string, sessionType: SessionType, templates: Templates = TEMPLATES): DayData {
+export function createEmptyDay(date: string, sessionType: SessionType, templates: Templates = NO_TEMPLATES): DayData {
   const template = templates[sessionType] ?? EMPTY_TEMPLATE;
   return {
     date,

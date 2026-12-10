@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useStaleReadGuard } from "../../sync/state/useStaleReadGuard";
 import { TemplateService } from "../../../application/workout/TemplateService";
-import { TEMPLATES } from "../../../constants";
+import { NO_TEMPLATES } from "../../../constants";
 import { SessionType, TemplateData, TemplateSectionKey, Templates } from "../../../types";
 import { TemplateValidationError, validateTemplateRows } from "../../../application/workout/templates/templateRules";
 import { CreateSessionTypeResult, DeleteSessionTypeResult, RenameSessionTypeResult } from "../../../application/workout/sessionTypes/sessionTypeRules";
@@ -28,7 +28,7 @@ interface UseTemplatesResult {
  * Manages editable session templates and persists user changes.
  */
 export function useTemplates(service: TemplateService, reloadToken = 0): UseTemplatesResult {
-  const [templates, setTemplates] = useState<Templates>(TEMPLATES);
+  const [templates, setTemplates] = useState<Templates>(NO_TEMPLATES);
   const { track, readFresh } = useStaleReadGuard();
   const [isLoaded, setIsLoaded] = useState(false);
   const [lastError, setLastError] = useState<string | null>(null);

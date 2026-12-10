@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { TemplateService } from "./TemplateService";
 import { TemplateRepository } from "../../interfaces/workout/TemplateRepository";
-import { TEMPLATES } from "../../constants";
+import { SAMPLE_TEMPLATES } from "./templates/sampleTemplates.testSupport";
 import { Templates } from "../../types";
 
 function makeRepository(overrides: Partial<Record<string, unknown>> = {}): TemplateRepository {
@@ -15,17 +15,17 @@ function makeRepository(overrides: Partial<Record<string, unknown>> = {}): Templ
 }
 
 describe("TemplateService", () => {
-  it("loadTemplates returns sanitized TEMPLATES when repository returns null", async () => {
+  it("loadTemplates returns {} when repository returns null", async () => {
     const service = new TemplateService(makeRepository());
 
     const result = await service.loadTemplates();
 
-    expect(result).toMatchObject({ gym: expect.any(Object), tennis: expect.any(Object) });
+    expect(result).toEqual({});
   });
 
   it("loadTemplates returns sanitized data from repository", async () => {
     const storedTemplates: Templates = {
-      ...TEMPLATES,
+      ...SAMPLE_TEMPLATES,
       custom: { warmup: [{ text: "Band pull-aparts", target: "2x15" }], main: [] },
     };
     const repo = makeRepository({ readTemplates: vi.fn().mockResolvedValue(storedTemplates) });
@@ -53,36 +53,28 @@ describe("TemplateService", () => {
     expect(written.gym.warmup[0].target).toBe("5 min");
   });
 
-  it("saveTemplates strips empty-text rows; falls back to section default when all rows are empty", async () => {
+  it("saveTemplates strips empty-text rows and leaves the section empty when all rows are empty", async () => {
     const repo = makeRepository();
     const service = new TemplateService(repo);
-    // All warmup rows have empty text → sanitizeTemplates falls back to the built-in gym warmup
+    // All warmup rows have empty text → no default rows exist, so the section is empty
     await service.saveTemplates({
       gym: { warmup: [{ text: "", target: "5 min" }], main: [] },
     });
 
     const [written] = (repo.writeTemplates as ReturnType<typeof vi.fn>).mock.calls[0] as [Templates];
-    // Falls back to default, not zero rows
-    expect(written.gym.warmup.length).toBeGreaterThan(0);
-    expect(written.gym.warmup.every((row) => row.text.length > 0)).toBe(true);
+    expect(written.gym.warmup).toEqual([]);
   });
 
-  it("getDefaultSection returns a cloned copy of the default template section", () => {
+  it("getDefaultSection returns an empty section", () => {
     const service = new TemplateService(makeRepository());
 
-    const rows = service.getDefaultSection("gym", "warmup");
-
-    expect(rows.length).toBeGreaterThan(0);
-    expect(rows[0].text).toBeTruthy();
-    // Mutation of the returned array should not affect subsequent calls
-    rows.splice(0);
-    expect(service.getDefaultSection("gym", "warmup").length).toBeGreaterThan(0);
+    expect(service.getDefaultSection("gym", "warmup")).toEqual([]);
   });
 
   it("createSessionType returns success result with empty template for new label", () => {
     const service = new TemplateService(makeRepository());
 
-    const result = service.createSessionType(TEMPLATES, "Yoga Flow");
+    const result = service.createSessionType(SAMPLE_TEMPLATES, "Yoga Flow");
 
     expect(result.status).toBe("success");
     expect(result.sessionType).toBe("yoga-flow");
@@ -92,7 +84,7 @@ describe("TemplateService", () => {
   it("createSessionType returns error when label normalizes to an existing key", () => {
     const service = new TemplateService(makeRepository());
 
-    const result = service.createSessionType(TEMPLATES, "Gym");
+    const result = service.createSessionType(SAMPLE_TEMPLATES, "Gym");
 
     expect(result.status).toBe("error");
     expect(result.message).toContain("already exists");

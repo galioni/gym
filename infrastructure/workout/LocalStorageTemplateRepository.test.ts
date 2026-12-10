@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LocalStorageTemplateRepository } from "./LocalStorageTemplateRepository";
-import { TEMPLATE_SCHEMA_VERSION, TEMPLATE_STORAGE_KEY, TEMPLATES } from "../../constants";
+import { TEMPLATE_SCHEMA_VERSION, TEMPLATE_STORAGE_KEY } from "../../constants";
+import { SAMPLE_TEMPLATES } from "../../application/workout/templates/sampleTemplates.testSupport";
 import { Templates } from "../../types";
 
 function makeLocalStorageMock() {
@@ -35,7 +36,7 @@ describe("LocalStorageTemplateRepository", () => {
   });
 
   it("readSnapshot parses envelope format and preserves version and updatedAt", async () => {
-    writeEnvelope(TEMPLATES, 2, "2026-03-15T10:00:00.000Z");
+    writeEnvelope(SAMPLE_TEMPLATES, 2, "2026-03-15T10:00:00.000Z");
     const repo = new LocalStorageTemplateRepository();
 
     const snapshot = await repo.readSnapshot();
@@ -74,7 +75,7 @@ describe("LocalStorageTemplateRepository", () => {
     const repo = new LocalStorageTemplateRepository();
     const now = "2026-04-01T12:00:00.000Z";
 
-    await repo.writeSnapshot({ version: 1, updatedAt: now, data: TEMPLATES });
+    await repo.writeSnapshot({ version: 1, updatedAt: now, data: SAMPLE_TEMPLATES });
 
     const raw = localStorage.getItem(TEMPLATE_STORAGE_KEY);
     expect(raw).not.toBeNull();
@@ -91,7 +92,7 @@ describe("LocalStorageTemplateRepository", () => {
   });
 
   it("readTemplates returns the templates from a stored snapshot", async () => {
-    writeEnvelope(TEMPLATES);
+    writeEnvelope(SAMPLE_TEMPLATES);
     const repo = new LocalStorageTemplateRepository();
 
     const templates = await repo.readTemplates();
@@ -116,7 +117,7 @@ describe("LocalStorageTemplateRepository", () => {
     const repo = new LocalStorageTemplateRepository();
 
     await expect(
-      repo.writeSnapshot({ version: TEMPLATE_SCHEMA_VERSION + 1, updatedAt: "2026-06-01T00:00:00.000Z", data: TEMPLATES })
+      repo.writeSnapshot({ version: TEMPLATE_SCHEMA_VERSION + 1, updatedAt: "2026-06-01T00:00:00.000Z", data: SAMPLE_TEMPLATES })
     ).rejects.toThrow(/schema version/);
   });
 });

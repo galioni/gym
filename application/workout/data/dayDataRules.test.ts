@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sanitizeDayDataRecord } from "./dayDataRules";
-import { TEMPLATES } from "../../../constants";
+import { SAMPLE_TEMPLATES } from "../templates/sampleTemplates.testSupport";
 
 describe("dayDataRules", () => {
   it("recovers malformed day payload", () => {
@@ -14,7 +14,7 @@ describe("dayDataRules", () => {
           warmupTimerMs: -20,
         },
       },
-      TEMPLATES
+      SAMPLE_TEMPLATES
     );
 
     expect(output[date].sessionType).toBe("gym");

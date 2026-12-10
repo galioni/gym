@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useWorkoutTracker } from "./useWorkoutTracker";
 import { WorkoutDataService } from "../../../application/workout/WorkoutDataService";
 import { WorkoutDataRepository } from "../../../interfaces/workout/WorkoutDataRepository";
-import { TEMPLATES } from "../../../constants";
+import { SAMPLE_TEMPLATES } from "../../../application/workout/templates/sampleTemplates.testSupport";
 import { createEmptyDay, toLocalDateKey } from "../../../utils";
 import { DayData } from "../../../types";
 
@@ -33,7 +33,7 @@ describe("useWorkoutTracker", () => {
     const repository: WorkoutDataRepository = {
       readAll: vi.fn().mockResolvedValue({
         [previousDate]: {
-          ...createEmptyDay(previousDate, "gym", TEMPLATES),
+          ...createEmptyDay(previousDate, "gym", SAMPLE_TEMPLATES),
           warmupNotes: "Prev warmup",
           mainNotes: "Prev main",
           checkNotes: "Prev check",
@@ -54,7 +54,7 @@ describe("useWorkoutTracker", () => {
     };
 
     const Harness = () => {
-      latest = useWorkoutTracker(service, TEMPLATES);
+      latest = useWorkoutTracker(service, SAMPLE_TEMPLATES);
       return null;
     };
 

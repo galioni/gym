@@ -9,7 +9,7 @@ import { EMPTY_SYNC_BASE, SyncBase } from "../../application/sync/syncMerge";
 import { dayContentHash } from "../../application/sync/contentHash";
 import { sanitizeDayData, sanitizeDayDataRecord } from "../../application/workout/data/dayDataRules";
 import { sanitizeTemplates } from "../../application/workout/templates/templateRules";
-import { TEMPLATES } from "../../constants";
+import { SAMPLE_TEMPLATES } from "../../application/workout/templates/sampleTemplates.testSupport";
 import { DayData, TemplateData, Templates } from "../../types";
 import { FakeGateway } from "./fakeGateway.testSupport";
 import { PostgresTemplateRepository, PostgresWorkoutDataRepository } from "./PostgresRepositories";
@@ -26,7 +26,7 @@ export const tpl = (text: string): TemplateData => ({ warmup: [], main: [{ text,
 export function day(date: string, notes: string): DayData {
   return sanitizeDayDataRecord(
     { [date]: { date, sessionType: "gym", warmup: [], main: [], warmupNotes: "", mainNotes: notes, warmupTimerMs: 0, mainTimerMs: 0, weight: "", checkNotes: "" } as DayData },
-    TEMPLATES
+    SAMPLE_TEMPLATES
   )[date];
 }
 
@@ -50,7 +50,7 @@ export class LocalDays implements WorkoutDataRepository {
   public async readAll() { return this.data; }
   public async writeAll(data: Record<string, DayData>) { await this.writeSnapshot({ version: 1, updatedAt: stamp(), data }); }
   public async readSnapshot(): Promise<WorkoutDataSnapshot | null> {
-    return { version: 1, updatedAt: stamp(), data: sanitizeDayDataRecord(clone(this.data), TEMPLATES), deletedDays: { ...this.tombstones } };
+    return { version: 1, updatedAt: stamp(), data: sanitizeDayDataRecord(clone(this.data), SAMPLE_TEMPLATES), deletedDays: { ...this.tombstones } };
   }
   public async writeSnapshot(next: WorkoutDataSnapshot) {
     this.data = clone(next.data);
@@ -59,7 +59,7 @@ export class LocalDays implements WorkoutDataRepository {
   }
   public userDeletes(date: string) {
     // Like LocalStorageWorkoutDataRepository: the tombstone is the hash of the sanitized day.
-    this.tombstones[date] = dayContentHash(sanitizeDayData(this.data[date], date, TEMPLATES));
+    this.tombstones[date] = dayContentHash(sanitizeDayData(this.data[date], date, SAMPLE_TEMPLATES));
     delete this.data[date];
   }
 }

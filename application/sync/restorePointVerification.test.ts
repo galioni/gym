@@ -6,7 +6,7 @@ import { TemplateRepository } from "../../interfaces/workout/TemplateRepository"
 import { PlansRepository } from "../../interfaces/workout/PlansRepository";
 import { WorkoutDataSnapshot, TemplateSnapshot, PlansSnapshot } from "./syncTypes";
 import { Plan } from "../../types";
-import { TEMPLATES } from "../../constants";
+import { SAMPLE_TEMPLATES } from "../workout/templates/sampleTemplates.testSupport";
 import { createEmptyDay } from "../../utils";
 
 class InMemoryWorkoutRepository implements WorkoutDataRepository {
@@ -70,7 +70,7 @@ describe("Restore-point verification", () => {
     const localTemplates: TemplateSnapshot = {
       version: 1,
       updatedAt: "2026-03-01T09:00:00.000Z",
-      data: { ...TEMPLATES, gym: { warmup: [{ text: "Pre-sync exercise", target: "" }], main: [] } },
+      data: { ...SAMPLE_TEMPLATES, gym: { warmup: [{ text: "Pre-sync exercise", target: "" }], main: [] } },
     };
 
     const service = new SyncService({
@@ -191,7 +191,7 @@ describe("Restore-point verification", () => {
     const validTemplates: TemplateSnapshot = {
       version: 1,
       updatedAt: "2026-03-01T10:00:00.000Z",
-      data: TEMPLATES,
+      data: SAMPLE_TEMPLATES,
     };
     settingsRepository.restorePoints = [
       {
@@ -224,7 +224,7 @@ describe("Restore-point verification", () => {
     const savedTemplates: TemplateSnapshot = {
       version: 1,
       updatedAt: "2026-03-01T10:00:00.000Z",
-      data: { ...TEMPLATES, gym: { warmup: [{ text: "Saved exercise", target: "" }], main: [] } },
+      data: { ...SAMPLE_TEMPLATES, gym: { warmup: [{ text: "Saved exercise", target: "" }], main: [] } },
     };
     settingsRepository.restorePoints = [
       {

@@ -2,7 +2,6 @@ import {
   EMPTY_TEMPLATE,
   TEMPLATE_TARGET_MAX_LENGTH,
   TEMPLATE_TEXT_MAX_LENGTH,
-  TEMPLATES,
 } from "../../../constants";
 import { TemplateData, Templates } from "../../../types";
 import { cloneTemplateData } from "../sessionTypes/sessionTypeRules";
@@ -122,9 +121,7 @@ export function sanitizeTemplates(payload: Partial<Templates> | null | undefined
 
   Object.entries(safe).forEach(([session, template]) => {
     if (session.trim().length === 0) return;
-    const fallback = TEMPLATES[session]
-      ? cloneTemplateData(TEMPLATES[session])
-      : cloneTemplateData(EMPTY_TEMPLATE);
+    const fallback = cloneTemplateData(EMPTY_TEMPLATE);
     nextTemplates[session] = sanitizeSessionTemplate(template, fallback);
   });
 

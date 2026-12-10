@@ -3,7 +3,7 @@ import { DayData, Plan, Templates } from "../../types";
 import { dayContentHash, stableSerialize } from "../../application/sync/contentHash";
 import { sanitizeDayDataRecord } from "../../application/workout/data/dayDataRules";
 import { sanitizeTemplates } from "../../application/workout/templates/templateRules";
-import { TEMPLATES } from "../../constants";
+import { SAMPLE_TEMPLATES } from "../../application/workout/templates/sampleTemplates.testSupport";
 import { CloudLimitError } from "../../application/sync/syncErrors";
 import { FakeGateway } from "./fakeGateway.testSupport";
 import {
@@ -27,7 +27,7 @@ function day(date: string, notes = "", extra: Partial<DayData> = {}): DayData {
     checkNotes: "slept well",
     ...extra,
   };
-  return sanitizeDayDataRecord({ [date]: raw }, TEMPLATES)[date];
+  return sanitizeDayDataRecord({ [date]: raw }, SAMPLE_TEMPLATES)[date];
 }
 
 const snap = (data: Record<string, DayData>, deletedDays?: Record<string, string>) => ({
