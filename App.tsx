@@ -391,6 +391,23 @@ function App() {
     setPage("dashboard");
   }, [confirm]);
 
+  const hasSessions = allSessionOptions.length > 0;
+
+  const handleCreateFirstSession = useCallback(
+    async (label: string) => {
+      const result = await addSessionType(label);
+      if (result.status === "success" && result.sessionType) changeSessionType(result.sessionType);
+      return result;
+    },
+    [addSessionType, changeSessionType]
+  );
+
+  // No confirm: with zero sessions there is no plan to lose.
+  const handleGenerateWithAi = useCallback(() => {
+    localStorage.removeItem(ONBOARDING_STORAGE_KEY);
+    setHasOnboarded(false);
+  }, []);
+
   if (!isLoaded || !areTemplatesLoaded) {
     return null;
   }
@@ -436,6 +453,7 @@ function App() {
         isSigningOut={isSigningOut}
         onUpgrade={!isLoadingSubscription && subscription.plan === "free" ? () => void startCheckout() : undefined}
         syncStatus={syncStatus}
+        hasSessions={hasSessions}
       />
       <OfflineBanner />
       <UpdateBanner visible={updateAvailable} onUpdate={applyUpdate} />
@@ -459,6 +477,9 @@ function App() {
           activePlan={activePlan}
           allData={allData}
           onSelectSessionType={changeSessionType}
+          hasSessions={hasSessions}
+          onCreateFirstSession={handleCreateFirstSession}
+          onGenerateWithAi={handleGenerateWithAi}
         />
       )}
 
