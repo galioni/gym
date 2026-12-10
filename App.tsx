@@ -50,6 +50,8 @@ function readStoredObject<T>(key: string): T | null {
   }
 }
 
+const noop = () => {};
+
 function App() {
   const { session, signOut, isWorking: isSigningOut } = useAuthSession();
   const { subscription, isLoading: isLoadingSubscription, startCheckout } = useSubscription();
@@ -111,6 +113,7 @@ function App() {
 
   const exerciseLibrary = useMemo(() => buildExerciseLibrary(allData), [allData]);
   const allSessionOptions = useMemo(() => getSessionOptions(templates), [templates]);
+  const hasSessions = allSessionOptions.length > 0;
   const activePlan = useMemo(
     () => plans.find((p) => p.id === activePlanId) ?? null,
     [plans, activePlanId]
@@ -370,9 +373,10 @@ function App() {
   const shortcutsDialogRef = useRef<HTMLDivElement | null>(null);
   useModalFocus(showShortcutsModal, shortcutsDialogRef, closeShortcutsModal);
 
+  // With no sessions the day is only a placeholder: the "D" shortcut must not write notes/weight into it.
   useWorkoutKeyboardShortcuts({
     onJumpToday: jumpToToday,
-    onDuplicatePreviousDayNotesAndWeight: handleDuplicatePreviousDayNotesAndWeight,
+    onDuplicatePreviousDayNotesAndWeight: hasSessions ? handleDuplicatePreviousDayNotesAndWeight : noop,
     onShowShortcuts: () => setShowShortcutsModal(true),
   });
 
@@ -390,8 +394,6 @@ function App() {
     setHasOnboarded(false);
     setPage("dashboard");
   }, [confirm]);
-
-  const hasSessions = allSessionOptions.length > 0;
 
   const handleCreateFirstSession = useCallback(
     async (label: string) => {
@@ -536,7 +538,7 @@ function App() {
         </React.Suspense>
       )}
 
-      {page === "dashboard" && (
+      {page === "dashboard" && hasSessions && (
         <StickyFooter
           day={currentDay}
           isSaving={isSaving}
