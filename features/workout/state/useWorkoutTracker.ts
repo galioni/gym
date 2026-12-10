@@ -180,6 +180,8 @@ export function useWorkoutTracker(
       setAllData((previousData) => {
         const existingDay = previousData[currentDate] || createEmptyDay(currentDate, UNASSIGNED_SESSION_TYPE, templates);
         const updatedDay = applyDayUpdates(existingDay, updates);
+        // An unassigned placeholder day is in-memory only: it is stored once a real session is chosen.
+        if (!previousData[currentDate] && updatedDay.sessionType === UNASSIGNED_SESSION_TYPE) return previousData;
         const nextData = { ...previousData, [currentDate]: updatedDay };
         schedulePersist(nextData, debounceMs);
         return nextData;

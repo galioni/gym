@@ -15,6 +15,9 @@ interface TrackerTestState {
   setCurrentDate: (date: string) => void;
   changeSessionType: (sessionType: string) => void;
   allData: Record<string, DayData>;
+  updateDay: (updates: Partial<DayData>) => void;
+  updateDayDebounced: (updates: Partial<DayData>) => void;
+  clearCurrentDay: () => void;
   duplicatePreviousDayNotesAndWeight: () => boolean;
 }
 
@@ -79,6 +82,11 @@ describe("useWorkoutTracker", () => {
       getLatest().setCurrentDate(date);
     });
 
+    // A day only exists once a session is chosen, so pick one before duplicating onto it.
+    act(() => {
+      getLatest().changeSessionType("gym");
+    });
+
     let duplicated = false;
     act(() => {
       duplicated = getLatest().duplicatePreviousDayNotesAndWeight();
@@ -94,10 +102,10 @@ describe("useWorkoutTracker", () => {
     expect(getLatest().currentDay.weight).toBe("81.2");
   });
 
-  async function mountEmptyTracker() {
+  async function mountEmptyTracker(stored: Record<string, DayData> = {}) {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const repository: WorkoutDataRepository = {
-      readAll: vi.fn().mockResolvedValue({}),
+      readAll: vi.fn().mockResolvedValue(stored),
       writeAll: vi.fn().mockResolvedValue(undefined),
       readSnapshot: vi.fn().mockResolvedValue(null),
       writeSnapshot: vi.fn().mockResolvedValue(undefined),
@@ -139,5 +147,45 @@ describe("useWorkoutTracker", () => {
     expect(getLatest().allData[date].sessionType).toBe("workout-a");
     expect(repository.writeAll).toHaveBeenCalledTimes(1);
     expect(vi.mocked(repository.writeAll).mock.calls[0][0][date].sessionType).toBe("workout-a");
+  });
+
+  it("never persists a placeholder day when edited before a session is chosen", async () => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayKey = toLocalDateKey(yesterday);
+    const { repository, getLatest } = await mountEmptyTracker({
+      [yesterdayKey]: { ...createEmptyDay(yesterdayKey, "workout-a", NO_TEMPLATES), mainNotes: "Prev", weight: "80" },
+    });
+    const date = getLatest().currentDate;
+
+    await act(async () => {
+      getLatest().updateDay({ weight: "81" });
+    });
+    await act(async () => {
+      getLatest().updateDayDebounced({ mainNotes: "typed" });
+    });
+    await act(async () => {
+      getLatest().clearCurrentDay();
+    });
+    await act(async () => {
+      getLatest().duplicatePreviousDayNotesAndWeight();
+    });
+
+    expect(repository.writeAll).not.toHaveBeenCalled();
+    expect(getLatest().allData[date]).toBeUndefined();
+  });
+
+  it("keeps a stored day editable even if its session type is unassigned", async () => {
+    const today = toLocalDateKey(new Date());
+    const { repository, getLatest } = await mountEmptyTracker({
+      [today]: createEmptyDay(today, UNASSIGNED_SESSION_TYPE, NO_TEMPLATES),
+    });
+
+    await act(async () => {
+      getLatest().updateDay({ weight: "82" });
+    });
+
+    expect(repository.writeAll).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(repository.writeAll).mock.calls[0][0][today].weight).toBe("82");
   });
 });
