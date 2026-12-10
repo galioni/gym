@@ -43,7 +43,7 @@ const norm = (value: unknown) => maskIds(JSON.parse(JSON.stringify(value ?? null
 const item = (extra: Record<string, unknown>) => ({ id: "ID-1", text: "Squat", done: false, ...extra });
 
 const dayInputs: Array<{ name: string; date: string; raw: unknown }> = [
-  { name: "null raw falls back to the default session", date: "2026-10-01", raw: null },
+  { name: "null raw falls back to the unassigned session", date: "2026-10-01", raw: null },
   { name: "string raw", date: "2026-10-01", raw: "junk" },
   { name: "empty object", date: "2026-10-01", raw: {} },
   { name: "blank session type", date: "2026-10-01", raw: { sessionType: "   " } },

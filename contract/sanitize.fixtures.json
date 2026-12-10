@@ -2,25 +2,25 @@
  "hashes": {
   "days": [
    {
-    "name": "null raw falls back to the default session",
+    "name": "null raw falls back to the unassigned session",
     "date": "2026-10-01",
     "raw": null,
-    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-01\",\"main\":[{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Strength (30 min): squat pattern\"},{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Strength hinge pattern\"},{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Strength push (press)\"},{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Strength pull (row)\"},{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Core: plank / deadbug\"},{\"done\":false,\"id\":\"i\",\"target\":\"Focus: consistency\",\"text\":\"Tennis session (60 min)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Downshift\",\"text\":\"Cool-down: walk + light stretch (5 min)\"}],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"tennis\",\"warmup\":[{\"done\":false,\"id\":\"i\",\"target\":\"Raise heart rate\",\"text\":\"2-3 min brisk walk / light jog\"},{\"done\":false,\"id\":\"i\",\"target\":\"Loosen up\",\"text\":\"Joint prep: ankles, hips, T-spine (30-60s)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Open hips\",\"text\":\"Dynamic legs: leg swings + lunges (2 x 6 each)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Shoulders ready\",\"text\":\"Shoulder prep: arm circles + band pull-aparts (2 x 10)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Tennis comfort\",\"text\":\"Wrist/forearm prep (30-60s)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Groove form\",\"text\":\"Easy shadow swings (1-2 min)\"}],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
-    "hash": "spihaklp06"
+    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-01\",\"main\":[],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"unassigned\",\"warmup\":[],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
+    "hash": "11j0u77u0hu"
    },
    {
     "name": "string raw",
     "date": "2026-10-01",
     "raw": "junk",
-    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-01\",\"main\":[{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Strength (30 min): squat pattern\"},{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Strength hinge pattern\"},{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Strength push (press)\"},{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Strength pull (row)\"},{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Core: plank / deadbug\"},{\"done\":false,\"id\":\"i\",\"target\":\"Focus: consistency\",\"text\":\"Tennis session (60 min)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Downshift\",\"text\":\"Cool-down: walk + light stretch (5 min)\"}],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"tennis\",\"warmup\":[{\"done\":false,\"id\":\"i\",\"target\":\"Raise heart rate\",\"text\":\"2-3 min brisk walk / light jog\"},{\"done\":false,\"id\":\"i\",\"target\":\"Loosen up\",\"text\":\"Joint prep: ankles, hips, T-spine (30-60s)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Open hips\",\"text\":\"Dynamic legs: leg swings + lunges (2 x 6 each)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Shoulders ready\",\"text\":\"Shoulder prep: arm circles + band pull-aparts (2 x 10)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Tennis comfort\",\"text\":\"Wrist/forearm prep (30-60s)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Groove form\",\"text\":\"Easy shadow swings (1-2 min)\"}],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
-    "hash": "spihaklp06"
+    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-01\",\"main\":[],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"unassigned\",\"warmup\":[],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
+    "hash": "11j0u77u0hu"
    },
    {
     "name": "empty object",
     "date": "2026-10-01",
     "raw": {},
-    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-01\",\"main\":[{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Strength (30 min): squat pattern\"},{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Strength hinge pattern\"},{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Strength push (press)\"},{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Strength pull (row)\"},{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Core: plank / deadbug\"},{\"done\":false,\"id\":\"i\",\"target\":\"Focus: consistency\",\"text\":\"Tennis session (60 min)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Downshift\",\"text\":\"Cool-down: walk + light stretch (5 min)\"}],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"tennis\",\"warmup\":[{\"done\":false,\"id\":\"i\",\"target\":\"Raise heart rate\",\"text\":\"2-3 min brisk walk / light jog\"},{\"done\":false,\"id\":\"i\",\"target\":\"Loosen up\",\"text\":\"Joint prep: ankles, hips, T-spine (30-60s)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Open hips\",\"text\":\"Dynamic legs: leg swings + lunges (2 x 6 each)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Shoulders ready\",\"text\":\"Shoulder prep: arm circles + band pull-aparts (2 x 10)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Tennis comfort\",\"text\":\"Wrist/forearm prep (30-60s)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Groove form\",\"text\":\"Easy shadow swings (1-2 min)\"}],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
-    "hash": "spihaklp06"
+    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-01\",\"main\":[],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"unassigned\",\"warmup\":[],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
+    "hash": "11j0u77u0hu"
    },
    {
     "name": "blank session type",
@@ -28,8 +28,8 @@
     "raw": {
      "sessionType": "   "
     },
-    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-01\",\"main\":[{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Strength (30 min): squat pattern\"},{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Strength hinge pattern\"},{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Strength push (press)\"},{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Strength pull (row)\"},{\"done\":false,\"id\":\"i\",\"target\":\"2-3 sets\",\"text\":\"Core: plank / deadbug\"},{\"done\":false,\"id\":\"i\",\"target\":\"Focus: consistency\",\"text\":\"Tennis session (60 min)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Downshift\",\"text\":\"Cool-down: walk + light stretch (5 min)\"}],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"tennis\",\"warmup\":[{\"done\":false,\"id\":\"i\",\"target\":\"Raise heart rate\",\"text\":\"2-3 min brisk walk / light jog\"},{\"done\":false,\"id\":\"i\",\"target\":\"Loosen up\",\"text\":\"Joint prep: ankles, hips, T-spine (30-60s)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Open hips\",\"text\":\"Dynamic legs: leg swings + lunges (2 x 6 each)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Shoulders ready\",\"text\":\"Shoulder prep: arm circles + band pull-aparts (2 x 10)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Tennis comfort\",\"text\":\"Wrist/forearm prep (30-60s)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Groove form\",\"text\":\"Easy shadow swings (1-2 min)\"}],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
-    "hash": "spihaklp06"
+    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-01\",\"main\":[],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"unassigned\",\"warmup\":[],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
+    "hash": "11j0u77u0hu"
    },
    {
     "name": "session type is trimmed",
@@ -37,8 +37,8 @@
     "raw": {
      "sessionType": "  gym  "
     },
-    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-01\",\"main\":[{\"done\":false,\"id\":\"i\",\"target\":\"3x8-12\",\"text\":\"Leg Press\"},{\"done\":false,\"id\":\"i\",\"target\":\"3x8-12\",\"text\":\"Chest Press\"},{\"done\":false,\"id\":\"i\",\"target\":\"3x8-12\",\"text\":\"Lat Pulldown\"},{\"done\":false,\"id\":\"i\",\"target\":\"3x8-12\",\"text\":\"Seated Row\"},{\"done\":false,\"id\":\"i\",\"target\":\"3 sets\",\"text\":\"Plank\"}],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"gym\",\"warmup\":[{\"done\":false,\"id\":\"i\",\"target\":\"Warm body\",\"text\":\"5 min easy cardio (walk/bike)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Move well\",\"text\":\"Mobility: hips + T-spine (2-3 min)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Prepare load\",\"text\":\"2 ramp-up sets for first lift\"}],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
-    "hash": "2a8nw8h55c3"
+    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-01\",\"main\":[],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"gym\",\"warmup\":[],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
+    "hash": "2al8mqi8whe"
    },
    {
     "name": "custom session keeps empty sections",
@@ -59,8 +59,8 @@
      "warmup": [],
      "main": []
     },
-    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-01\",\"main\":[{\"done\":false,\"id\":\"i\",\"target\":\"Recovery\",\"text\":\"10-20 min walk\"},{\"done\":false,\"id\":\"i\",\"target\":\"Loosen up\",\"text\":\"5-10 min mobility\"}],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"rest\",\"warmup\":[],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
-    "hash": "8uh713j9xu"
+    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-01\",\"main\":[],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"rest\",\"warmup\":[],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
+    "hash": "1u2ut44rl2a"
    },
    {
     "name": "items: junk dropped, ids and urls repaired, truthy done",
@@ -164,8 +164,8 @@
      ],
      "main": "not an array"
     },
-    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-02\",\"main\":[{\"done\":false,\"id\":\"i\",\"target\":\"Easy/moderate\",\"text\":\"Swim (30 min)\"},{\"done\":false,\"id\":\"i\",\"target\":\"Relax\",\"text\":\"Cool-down: easy float / stretch\"}],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"swim\",\"warmup\":[{\"done\":false,\"id\":\"i\",\"target\":\"Warm body\",\"text\":\"2-3 min brisk walk\"},{\"done\":false,\"id\":\"i\",\"target\":\"Protect shoulders\",\"text\":\"Shoulders: circles + light band work (2 x 10)\"}],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
-    "hash": "27xvbr1uwi1"
+    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-02\",\"main\":[],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"swim\",\"warmup\":[],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
+    "hash": "1ja0iffwjpu"
    },
    {
     "name": "scalars: negative and wrong-typed values",
@@ -242,8 +242,8 @@
     },
     "items": {
      "gym": {
-      "serialized": "{\"focus\":undefined,\"label\":undefined,\"main\":[{\"target\":\"3x8-12\",\"text\":\"Leg Press\"},{\"target\":\"3x8-12\",\"text\":\"Chest Press\"},{\"target\":\"3x8-12\",\"text\":\"Lat Pulldown\"},{\"target\":\"3x8-12\",\"text\":\"Seated Row\"},{\"target\":\"3 sets\",\"text\":\"Plank\"}],\"source\":undefined,\"videoUrl\":undefined,\"warmup\":[{\"target\":\"Warm body\",\"text\":\"5 min easy cardio (walk/bike)\"},{\"target\":\"Move well\",\"text\":\"Mobility: hips + T-spine (2-3 min)\"},{\"target\":\"Prepare load\",\"text\":\"2 ramp-up sets for first lift\"}]}",
-      "hash": "1qv4zqwf721"
+      "serialized": "{\"focus\":undefined,\"label\":undefined,\"main\":[],\"source\":undefined,\"videoUrl\":undefined,\"warmup\":[]}",
+      "hash": "3vmwhs7ujc"
      }
     }
    },
@@ -339,94 +339,14 @@
  },
  "sanitizeDay": [
   {
-   "name": "null raw falls back to the default session",
+   "name": "null raw falls back to the unassigned session",
    "date": "2026-10-01",
    "raw": null,
    "expected": {
     "date": "2026-10-01",
-    "sessionType": "tennis",
-    "warmup": [
-     {
-      "text": "2-3 min brisk walk / light jog",
-      "target": "Raise heart rate",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Joint prep: ankles, hips, T-spine (30-60s)",
-      "target": "Loosen up",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Dynamic legs: leg swings + lunges (2 x 6 each)",
-      "target": "Open hips",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Shoulder prep: arm circles + band pull-aparts (2 x 10)",
-      "target": "Shoulders ready",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Wrist/forearm prep (30-60s)",
-      "target": "Tennis comfort",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Easy shadow swings (1-2 min)",
-      "target": "Groove form",
-      "id": "<gen>",
-      "done": false
-     }
-    ],
-    "main": [
-     {
-      "text": "Strength (30 min): squat pattern",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Strength hinge pattern",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Strength push (press)",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Strength pull (row)",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Core: plank / deadbug",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Tennis session (60 min)",
-      "target": "Focus: consistency",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Cool-down: walk + light stretch (5 min)",
-      "target": "Downshift",
-      "id": "<gen>",
-      "done": false
-     }
-    ],
+    "sessionType": "unassigned",
+    "warmup": [],
+    "main": [],
     "warmupNotes": "",
     "mainNotes": "",
     "warmupTimerMs": 0,
@@ -441,89 +361,9 @@
    "raw": "junk",
    "expected": {
     "date": "2026-10-01",
-    "sessionType": "tennis",
-    "warmup": [
-     {
-      "text": "2-3 min brisk walk / light jog",
-      "target": "Raise heart rate",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Joint prep: ankles, hips, T-spine (30-60s)",
-      "target": "Loosen up",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Dynamic legs: leg swings + lunges (2 x 6 each)",
-      "target": "Open hips",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Shoulder prep: arm circles + band pull-aparts (2 x 10)",
-      "target": "Shoulders ready",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Wrist/forearm prep (30-60s)",
-      "target": "Tennis comfort",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Easy shadow swings (1-2 min)",
-      "target": "Groove form",
-      "id": "<gen>",
-      "done": false
-     }
-    ],
-    "main": [
-     {
-      "text": "Strength (30 min): squat pattern",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Strength hinge pattern",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Strength push (press)",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Strength pull (row)",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Core: plank / deadbug",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Tennis session (60 min)",
-      "target": "Focus: consistency",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Cool-down: walk + light stretch (5 min)",
-      "target": "Downshift",
-      "id": "<gen>",
-      "done": false
-     }
-    ],
+    "sessionType": "unassigned",
+    "warmup": [],
+    "main": [],
     "warmupNotes": "",
     "mainNotes": "",
     "warmupTimerMs": 0,
@@ -538,89 +378,9 @@
    "raw": {},
    "expected": {
     "date": "2026-10-01",
-    "sessionType": "tennis",
-    "warmup": [
-     {
-      "text": "2-3 min brisk walk / light jog",
-      "target": "Raise heart rate",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Joint prep: ankles, hips, T-spine (30-60s)",
-      "target": "Loosen up",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Dynamic legs: leg swings + lunges (2 x 6 each)",
-      "target": "Open hips",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Shoulder prep: arm circles + band pull-aparts (2 x 10)",
-      "target": "Shoulders ready",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Wrist/forearm prep (30-60s)",
-      "target": "Tennis comfort",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Easy shadow swings (1-2 min)",
-      "target": "Groove form",
-      "id": "<gen>",
-      "done": false
-     }
-    ],
-    "main": [
-     {
-      "text": "Strength (30 min): squat pattern",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Strength hinge pattern",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Strength push (press)",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Strength pull (row)",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Core: plank / deadbug",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Tennis session (60 min)",
-      "target": "Focus: consistency",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Cool-down: walk + light stretch (5 min)",
-      "target": "Downshift",
-      "id": "<gen>",
-      "done": false
-     }
-    ],
+    "sessionType": "unassigned",
+    "warmup": [],
+    "main": [],
     "warmupNotes": "",
     "mainNotes": "",
     "warmupTimerMs": 0,
@@ -637,89 +397,9 @@
    },
    "expected": {
     "date": "2026-10-01",
-    "sessionType": "tennis",
-    "warmup": [
-     {
-      "text": "2-3 min brisk walk / light jog",
-      "target": "Raise heart rate",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Joint prep: ankles, hips, T-spine (30-60s)",
-      "target": "Loosen up",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Dynamic legs: leg swings + lunges (2 x 6 each)",
-      "target": "Open hips",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Shoulder prep: arm circles + band pull-aparts (2 x 10)",
-      "target": "Shoulders ready",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Wrist/forearm prep (30-60s)",
-      "target": "Tennis comfort",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Easy shadow swings (1-2 min)",
-      "target": "Groove form",
-      "id": "<gen>",
-      "done": false
-     }
-    ],
-    "main": [
-     {
-      "text": "Strength (30 min): squat pattern",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Strength hinge pattern",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Strength push (press)",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Strength pull (row)",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Core: plank / deadbug",
-      "target": "2-3 sets",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Tennis session (60 min)",
-      "target": "Focus: consistency",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Cool-down: walk + light stretch (5 min)",
-      "target": "Downshift",
-      "id": "<gen>",
-      "done": false
-     }
-    ],
+    "sessionType": "unassigned",
+    "warmup": [],
+    "main": [],
     "warmupNotes": "",
     "mainNotes": "",
     "warmupTimerMs": 0,
@@ -737,58 +417,8 @@
    "expected": {
     "date": "2026-10-01",
     "sessionType": "gym",
-    "warmup": [
-     {
-      "text": "5 min easy cardio (walk/bike)",
-      "target": "Warm body",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Mobility: hips + T-spine (2-3 min)",
-      "target": "Move well",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "2 ramp-up sets for first lift",
-      "target": "Prepare load",
-      "id": "<gen>",
-      "done": false
-     }
-    ],
-    "main": [
-     {
-      "text": "Leg Press",
-      "target": "3x8-12",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Chest Press",
-      "target": "3x8-12",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Lat Pulldown",
-      "target": "3x8-12",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Seated Row",
-      "target": "3x8-12",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Plank",
-      "target": "3 sets",
-      "id": "<gen>",
-      "done": false
-     }
-    ],
+    "warmup": [],
+    "main": [],
     "warmupNotes": "",
     "mainNotes": "",
     "warmupTimerMs": 0,
@@ -830,20 +460,7 @@
     "date": "2026-10-01",
     "sessionType": "rest",
     "warmup": [],
-    "main": [
-     {
-      "text": "10-20 min walk",
-      "target": "Recovery",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "5-10 min mobility",
-      "target": "Loosen up",
-      "id": "<gen>",
-      "done": false
-     }
-    ],
+    "main": [],
     "warmupNotes": "",
     "mainNotes": "",
     "warmupTimerMs": 0,
@@ -1038,34 +655,8 @@
    "expected": {
     "date": "2026-10-02",
     "sessionType": "swim",
-    "warmup": [
-     {
-      "text": "2-3 min brisk walk",
-      "target": "Warm body",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Shoulders: circles + light band work (2 x 10)",
-      "target": "Protect shoulders",
-      "id": "<gen>",
-      "done": false
-     }
-    ],
-    "main": [
-     {
-      "text": "Swim (30 min)",
-      "target": "Easy/moderate",
-      "id": "<gen>",
-      "done": false
-     },
-     {
-      "text": "Cool-down: easy float / stretch",
-      "target": "Relax",
-      "id": "<gen>",
-      "done": false
-     }
-    ],
+    "warmup": [],
+    "main": [],
     "warmupNotes": "",
     "mainNotes": "",
     "warmupTimerMs": 0,
@@ -1169,42 +760,8 @@
    },
    "expected": {
     "gym": {
-     "warmup": [
-      {
-       "text": "5 min easy cardio (walk/bike)",
-       "target": "Warm body"
-      },
-      {
-       "text": "Mobility: hips + T-spine (2-3 min)",
-       "target": "Move well"
-      },
-      {
-       "text": "2 ramp-up sets for first lift",
-       "target": "Prepare load"
-      }
-     ],
-     "main": [
-      {
-       "text": "Leg Press",
-       "target": "3x8-12"
-      },
-      {
-       "text": "Chest Press",
-       "target": "3x8-12"
-      },
-      {
-       "text": "Lat Pulldown",
-       "target": "3x8-12"
-      },
-      {
-       "text": "Seated Row",
-       "target": "3x8-12"
-      },
-      {
-       "text": "Plank",
-       "target": "3 sets"
-      }
-     ]
+     "warmup": [],
+     "main": []
     }
    }
   },
@@ -1433,89 +990,9 @@
     "data": {
      "version": {
       "date": "version",
-      "sessionType": "tennis",
-      "warmup": [
-       {
-        "text": "2-3 min brisk walk / light jog",
-        "target": "Raise heart rate",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Joint prep: ankles, hips, T-spine (30-60s)",
-        "target": "Loosen up",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Dynamic legs: leg swings + lunges (2 x 6 each)",
-        "target": "Open hips",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Shoulder prep: arm circles + band pull-aparts (2 x 10)",
-        "target": "Shoulders ready",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Wrist/forearm prep (30-60s)",
-        "target": "Tennis comfort",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Easy shadow swings (1-2 min)",
-        "target": "Groove form",
-        "id": "<gen>",
-        "done": false
-       }
-      ],
-      "main": [
-       {
-        "text": "Strength (30 min): squat pattern",
-        "target": "2-3 sets",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Strength hinge pattern",
-        "target": "2-3 sets",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Strength push (press)",
-        "target": "2-3 sets",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Strength pull (row)",
-        "target": "2-3 sets",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Core: plank / deadbug",
-        "target": "2-3 sets",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Tennis session (60 min)",
-        "target": "Focus: consistency",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Cool-down: walk + light stretch (5 min)",
-        "target": "Downshift",
-        "id": "<gen>",
-        "done": false
-       }
-      ],
+      "sessionType": "unassigned",
+      "warmup": [],
+      "main": [],
       "warmupNotes": "",
       "mainNotes": "",
       "warmupTimerMs": 0,
@@ -1525,89 +1002,9 @@
      },
      "data": {
       "date": "data",
-      "sessionType": "tennis",
-      "warmup": [
-       {
-        "text": "2-3 min brisk walk / light jog",
-        "target": "Raise heart rate",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Joint prep: ankles, hips, T-spine (30-60s)",
-        "target": "Loosen up",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Dynamic legs: leg swings + lunges (2 x 6 each)",
-        "target": "Open hips",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Shoulder prep: arm circles + band pull-aparts (2 x 10)",
-        "target": "Shoulders ready",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Wrist/forearm prep (30-60s)",
-        "target": "Tennis comfort",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Easy shadow swings (1-2 min)",
-        "target": "Groove form",
-        "id": "<gen>",
-        "done": false
-       }
-      ],
-      "main": [
-       {
-        "text": "Strength (30 min): squat pattern",
-        "target": "2-3 sets",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Strength hinge pattern",
-        "target": "2-3 sets",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Strength push (press)",
-        "target": "2-3 sets",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Strength pull (row)",
-        "target": "2-3 sets",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Core: plank / deadbug",
-        "target": "2-3 sets",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Tennis session (60 min)",
-        "target": "Focus: consistency",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Cool-down: walk + light stretch (5 min)",
-        "target": "Downshift",
-        "id": "<gen>",
-        "done": false
-       }
-      ],
+      "sessionType": "unassigned",
+      "warmup": [],
+      "main": [],
       "warmupNotes": "",
       "mainNotes": "",
       "warmupTimerMs": 0,
@@ -1628,89 +1025,9 @@
     "data": {
      "version": {
       "date": "version",
-      "sessionType": "tennis",
-      "warmup": [
-       {
-        "text": "2-3 min brisk walk / light jog",
-        "target": "Raise heart rate",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Joint prep: ankles, hips, T-spine (30-60s)",
-        "target": "Loosen up",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Dynamic legs: leg swings + lunges (2 x 6 each)",
-        "target": "Open hips",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Shoulder prep: arm circles + band pull-aparts (2 x 10)",
-        "target": "Shoulders ready",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Wrist/forearm prep (30-60s)",
-        "target": "Tennis comfort",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Easy shadow swings (1-2 min)",
-        "target": "Groove form",
-        "id": "<gen>",
-        "done": false
-       }
-      ],
-      "main": [
-       {
-        "text": "Strength (30 min): squat pattern",
-        "target": "2-3 sets",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Strength hinge pattern",
-        "target": "2-3 sets",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Strength push (press)",
-        "target": "2-3 sets",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Strength pull (row)",
-        "target": "2-3 sets",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Core: plank / deadbug",
-        "target": "2-3 sets",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Tennis session (60 min)",
-        "target": "Focus: consistency",
-        "id": "<gen>",
-        "done": false
-       },
-       {
-        "text": "Cool-down: walk + light stretch (5 min)",
-        "target": "Downshift",
-        "id": "<gen>",
-        "done": false
-       }
-      ],
+      "sessionType": "unassigned",
+      "warmup": [],
+      "main": [],
       "warmupNotes": "",
       "mainNotes": "",
       "warmupTimerMs": 0,
