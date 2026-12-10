@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WorkoutDataService } from "../../../application/workout/WorkoutDataService";
 import { DayData, SessionType, Templates } from "../../../types";
+import { UNASSIGNED_SESSION_TYPE } from "../../../constants";
 import { createEmptyDay, fromLocalDateKey, toLocalDateKey } from "../../../utils";
 import {
   applyDayUpdates,
@@ -90,7 +91,7 @@ export function useWorkoutTracker(
   }, []);
 
   const currentDay = useMemo(
-    () => allData[currentDate] || createEmptyDay(currentDate, "tennis", templates),
+    () => allData[currentDate] || createEmptyDay(currentDate, UNASSIGNED_SESSION_TYPE, templates),
     [allData, currentDate, templates]
   );
 
@@ -177,7 +178,7 @@ export function useWorkoutTracker(
   const updateDay = useCallback(
     (updates: Partial<DayData>, debounceMs = 0) => {
       setAllData((previousData) => {
-        const existingDay = previousData[currentDate] || createEmptyDay(currentDate, "tennis", templates);
+        const existingDay = previousData[currentDate] || createEmptyDay(currentDate, UNASSIGNED_SESSION_TYPE, templates);
         const updatedDay = applyDayUpdates(existingDay, updates);
         const nextData = { ...previousData, [currentDate]: updatedDay };
         schedulePersist(nextData, debounceMs);

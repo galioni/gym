@@ -7,11 +7,14 @@ import { WorkoutDataRepository } from "../../../interfaces/workout/WorkoutDataRe
 import { SAMPLE_TEMPLATES } from "../../../application/workout/templates/sampleTemplates.testSupport";
 import { createEmptyDay, toLocalDateKey } from "../../../utils";
 import { DayData } from "../../../types";
+import { NO_TEMPLATES, UNASSIGNED_SESSION_TYPE } from "../../../constants";
 
 interface TrackerTestState {
   currentDate: string;
   currentDay: DayData;
   setCurrentDate: (date: string) => void;
+  changeSessionType: (sessionType: string) => void;
+  allData: Record<string, DayData>;
   duplicatePreviousDayNotesAndWeight: () => boolean;
 }
 
@@ -89,5 +92,52 @@ describe("useWorkoutTracker", () => {
     expect(getLatest().currentDay.mainNotes).toBe("Prev main");
     expect(getLatest().currentDay.checkNotes).toBe("Prev check");
     expect(getLatest().currentDay.weight).toBe("81.2");
+  });
+
+  async function mountEmptyTracker() {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    const repository: WorkoutDataRepository = {
+      readAll: vi.fn().mockResolvedValue({}),
+      writeAll: vi.fn().mockResolvedValue(undefined),
+      readSnapshot: vi.fn().mockResolvedValue(null),
+      writeSnapshot: vi.fn().mockResolvedValue(undefined),
+    };
+    const service = new WorkoutDataService(repository);
+    const state: { latest: TrackerTestState | null } = { latest: null };
+    const Harness = () => {
+      state.latest = useWorkoutTracker(service, NO_TEMPLATES);
+      return null;
+    };
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    const rootInstance = createRoot(container);
+    root = rootInstance;
+    await act(async () => {
+      rootInstance.render(<Harness />);
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    return { repository, getLatest: () => state.latest as TrackerTestState };
+  }
+
+  it("starts an empty day unassigned and persists nothing until the user changes it", async () => {
+    const { repository, getLatest } = await mountEmptyTracker();
+
+    expect(getLatest().currentDay.sessionType).toBe(UNASSIGNED_SESSION_TYPE);
+    expect(repository.writeAll).not.toHaveBeenCalled();
+  });
+
+  it("stores the chosen session type once the user changes it", async () => {
+    const { repository, getLatest } = await mountEmptyTracker();
+
+    await act(async () => {
+      getLatest().changeSessionType("workout-a");
+    });
+
+    const date = getLatest().currentDate;
+    expect(getLatest().allData[date].sessionType).toBe("workout-a");
+    expect(repository.writeAll).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(repository.writeAll).mock.calls[0][0][date].sessionType).toBe("workout-a");
   });
 });

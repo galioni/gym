@@ -118,6 +118,7 @@ function App() {
   // Auto-set session type from plan schedule when starting a fresh day
   useEffect(() => {
     if (!activePlan?.schedule || !isLoaded) return;
+    if (allSessionOptions.length === 0) return; // nothing to schedule
     if (allData[currentDate] !== undefined) return; // day already has data — respect user's choice
     const today = toLocalDateKey(new Date());
     if (currentDate !== today) return; // only auto-set for today
@@ -126,7 +127,7 @@ function App() {
     const scheduled = activePlan.schedule[monIdx];
     if (!scheduled) return;
     changeSessionType(scheduled);
-  }, [currentDate, activePlan, allData, isLoaded, changeSessionType]);
+  }, [currentDate, activePlan, allData, isLoaded, changeSessionType, allSessionOptions]);
 
   const sessionOptions = useMemo(() => {
     if (!activePlan || activePlan.sessionIds.length === 0) return allSessionOptions;
