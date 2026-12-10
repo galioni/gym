@@ -4,12 +4,35 @@ import {
   renameSessionType,
   getSessionLabel,
   getSessionOptions,
+  getValidSessionType,
   normalizeSessionTypeId,
 } from "./sessionTypeRules";
 import { SAMPLE_TEMPLATES } from "../templates/sampleTemplates.testSupport";
 import type { Templates } from "../../../types";
 
 describe("sessionTypeRules", () => {
+  it("getValidSessionType returns unassigned for blank or non-string input", () => {
+    expect(getValidSessionType("  ")).toBe("unassigned");
+    expect(getValidSessionType("")).toBe("unassigned");
+    expect(getValidSessionType(undefined)).toBe("unassigned");
+    expect(getValidSessionType(42)).toBe("unassigned");
+    expect(getValidSessionType(" gym ")).toBe("gym");
+  });
+
+  it("getSessionOptions returns no options for empty templates", () => {
+    expect(getSessionOptions({})).toEqual([]);
+  });
+
+  it("getSessionOptions sorts options by label with no built-in ordering", () => {
+    const empty = { warmup: [], main: [] };
+    const options = getSessionOptions({ zeta: empty, alpha: empty });
+    expect(options.map((o) => o.value)).toEqual(["alpha", "zeta"]);
+  });
+
+  it("getSessionLabel derives the label from the id", () => {
+    expect(getSessionLabel("tennis")).toBe("Tennis");
+  });
+
   it("creates a new custom session type with an empty template", () => {
     const result = createSessionType(SAMPLE_TEMPLATES, "Mobility Flow");
 
