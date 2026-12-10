@@ -105,7 +105,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Desktop nav */}
           <div className="hidden md:flex items-end gap-3 bg-surface/60 border border-border rounded-2xl px-3 py-2">
             <div className="flex flex-col gap-1">
-              <label className="text-[10px] text-labelTertiary font-bold uppercase tracking-[0.14em] flex items-center gap-1.5">
+              <label className="h-4 text-[10px] text-labelTertiary font-bold uppercase tracking-[0.14em] flex items-center gap-1.5">
                 Date
                 {isToday && (
                   <span className="text-[9px] font-bold uppercase tracking-wider text-primary border border-primary/30 bg-primary/10 px-1 py-0 rounded">Today</span>
@@ -120,7 +120,7 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-[10px] text-labelTertiary font-bold uppercase tracking-[0.14em]">Session</label>
+              <label className="h-4 text-[10px] text-labelTertiary font-bold uppercase tracking-[0.14em] flex items-center">Session</label>
               <select
                 value={sessionType}
                 onChange={onSessionTypeChange}
