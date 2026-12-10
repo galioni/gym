@@ -11,8 +11,10 @@ import 'package:flutter/foundation.dart';
 
 import '../data/repositories.dart';
 import '../domain/dates.dart';
+import '../domain/defaults.dart';
 import '../domain/models.dart';
 import '../domain/rules.dart';
+import '../domain/session_types.dart';
 import '../domain/templates.dart';
 import '../domain/week_plan.dart';
 import '../domain/workout_transitions.dart';
@@ -78,7 +80,14 @@ class WorkoutTracker extends ChangeNotifier {
   Map<String, DayData> get allData => _allData;
 
   /// The day on screen. A day nobody has touched yet is a fresh one from its template and is only stored once edited.
-  DayData get currentDay => _allData[_currentDate] ?? createEmptyDay(_currentDate, 'tennis', templates: _templates(), idGen: _idGen);
+  DayData get currentDay => _allData[_currentDate] ?? _placeholderDay();
+
+  /// An unstored day shows the first session by label; only with no sessions at all is it the in-memory "unassigned" placeholder.
+  DayData _placeholderDay() {
+    final templates = _templates();
+    final first = getSessionOptions(templates).firstOrNull?.value ?? unassignedSessionType;
+    return createEmptyDay(_currentDate, first, templates: templates, idGen: _idGen);
+  }
 
   Set<String> get usedSessionTypes => {for (final d in _allData.values) d.sessionType};
 
@@ -133,6 +142,8 @@ class WorkoutTracker extends ChangeNotifier {
   /// Applies [change] to the day on screen. [debounce] delays the save (typing); zero saves now.
   void updateDay(DayData Function(DayData day) change, {Duration debounce = Duration.zero}) {
     final updated = change(currentDay);
+    // An unassigned placeholder day is in-memory only: it is stored once a real session is chosen.
+    if (!_allData.containsKey(_currentDate) && updated.sessionType == unassignedSessionType) return;
     _editRevision++;
     _allData = {..._allData, _currentDate: updated};
     _dirty.add(_currentDate);

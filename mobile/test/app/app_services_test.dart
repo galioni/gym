@@ -174,7 +174,7 @@ void main() {
         rig.up();
         expect(rig.cloudDays, 0);
 
-        rig.services.tracker.updateDay((d) => d.copyWith(mainNotes: 'felt strong'));
+        rig.services.tracker.updateDay((d) => d.copyWith(sessionType: 'yoga', mainNotes: 'felt strong'));
         async.flushMicrotasks();
         rig.elapse(const Duration(seconds: 2));
         expect(rig.cloudDays, 0);
@@ -193,7 +193,7 @@ void main() {
         phone.up();
         tablet.up();
 
-        phone.services.tracker.updateDay((d) => d.copyWith(mainNotes: 'logged on the phone'));
+        phone.services.tracker.updateDay((d) => d.copyWith(sessionType: 'yoga', mainNotes: 'logged on the phone'));
         async.flushMicrotasks();
         phone.elapse(const Duration(seconds: 4));
         expect(cloud.tables[UserTable.workoutDays]!.length, 1);
@@ -217,8 +217,8 @@ void main() {
         b.up();
         expect(b.services.tracker.currentDay.mainNotes, 'v1');
 
-        a.services.tracker.updateDay((d) => d.copyWith(mainNotes: 'from a'));
-        b.services.tracker.updateDay((d) => d.copyWith(mainNotes: 'from b'));
+        a.services.tracker.updateDay((d) => d.copyWith(sessionType: 'yoga', mainNotes: 'from a'));
+        b.services.tracker.updateDay((d) => d.copyWith(sessionType: 'yoga', mainNotes: 'from b'));
         async.flushMicrotasks();
         a.elapse(const Duration(seconds: 4));
         b.elapse(const Duration(seconds: 4));
@@ -241,10 +241,10 @@ void main() {
         rig.services.workoutRepo.saveDay(mkDay('2026-10-01', 'a'));
         rig.services.workoutRepo.saveDay(mkDay('2026-10-02', 'b'));
         rig.up();
-        rig.services.tracker.updateDay((d) => d.copyWith(mainNotes: 'c'));
+        rig.services.tracker.updateDay((d) => d.copyWith(sessionType: 'yoga', mainNotes: 'c'));
         async.flushMicrotasks();
         rig.elapse(const Duration(seconds: 4));
-        rig.services.tracker.updateDay((d) => d.copyWith(mainNotes: 'd'));
+        rig.services.tracker.updateDay((d) => d.copyWith(sessionType: 'yoga', mainNotes: 'd'));
         async.flushMicrotasks();
         rig.elapse(const Duration(seconds: 4));
 
@@ -271,7 +271,7 @@ void main() {
         async.flushMicrotasks();
         expect(rig.services.tracker.allData, isEmpty, reason: 'the other account\'s workouts were removed from the device');
 
-        rig.services.tracker.updateDay((d) => d.copyWith(mainNotes: 'mine'));
+        rig.services.tracker.updateDay((d) => d.copyWith(sessionType: 'yoga', mainNotes: 'mine'));
         async.flushMicrotasks();
         rig.elapse(const Duration(seconds: 4));
         expect(rig.cloudDays, 1);
@@ -323,7 +323,7 @@ void main() {
       fakeAsync((async) {
         final rig = rigFor(async);
         rig.up();
-        rig.services.tracker.updateDay((d) => d.copyWith(mainNotes: 'late'));
+        rig.services.tracker.updateDay((d) => d.copyWith(sessionType: 'yoga', mainNotes: 'late'));
         rig.services.dispose();
         rig.elapse(const Duration(minutes: 10));
         expect(rig.cloudDays, 0);

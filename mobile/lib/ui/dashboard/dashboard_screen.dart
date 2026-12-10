@@ -15,6 +15,7 @@ import '../feedback.dart';
 import '../history/history_screen.dart';
 import '../settings/settings_screen.dart';
 import 'daily_check_card.dart';
+import 'no_sessions_card.dart';
 import 'date_bar.dart';
 import 'progress_footer.dart';
 import 'session_picker.dart';
@@ -147,6 +148,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  Future<SessionTypeResult> _createFirstSession(String label) async {
+    final result = await _services!.workspace.addSessionType(label);
+    if (result.ok && result.sessionType != null) _services!.tracker.changeSessionType(result.sessionType!);
+    return result;
+  }
+
+  // No confirmation: with no sessions there is no plan to lose.
+  void _generateWithAi() => _services!.startPlanRebuild();
+
   void _goToTimer(WorkoutSection section) {
     final context = (section == WorkoutSection.warmup ? _warmupKey : _mainKey).currentContext;
     if (context != null) Scrollable.ensureVisible(context, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
@@ -161,6 +171,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return ListenableBuilder(
       listenable: Listenable.merge([tracker, workspace, services.sync, services.allowanceState, services.timers, services.online]),
       builder: (context, _) {
+        final hasSessions = workspace.templates.isNotEmpty;
         final day = tracker.currentDay;
         final options = workspace.sessionOptions;
         final plan = workspace.activePlan;
@@ -231,9 +242,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   }
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(value: _MenuAction.copyYesterday, child: Text("Copy yesterday's notes & weight")),
-                  const PopupMenuItem(value: _MenuAction.clearDay, child: Text('Clear day')),
-                  const PopupMenuDivider(),
+                  if (hasSessions) ...[
+                    const PopupMenuItem(value: _MenuAction.copyYesterday, child: Text("Copy yesterday's notes & weight")),
+                    const PopupMenuItem(value: _MenuAction.clearDay, child: Text('Clear day')),
+                    const PopupMenuDivider(),
+                  ],
                   const PopupMenuItem(value: _MenuAction.history, child: Text('History')),
                   const PopupMenuItem(value: _MenuAction.settings, child: Text('Settings')),
                   PopupMenuItem(value: _MenuAction.signOut, child: Text('Sign out${widget.auth.session?.user.email == null ? '' : ' (${widget.auth.session!.user.email})'}')),
@@ -250,6 +263,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     constraints: const BoxConstraints(maxWidth: 1000),
                     child: LayoutBuilder(
                       builder: (context, box) {
+                        if (!hasSessions) {
+                          return ListView(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                            children: [NoSessionsCard(onCreate: _createFirstSession, onGenerateWithAi: _generateWithAi)],
+                          );
+                        }
                         final wide = box.maxWidth >= 720;
                         return ListView(
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -331,7 +350,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-          bottomNavigationBar: ProgressFooter(
+          bottomNavigationBar: !hasSessions ? null : ProgressFooter(
             percent: dayProgress(day),
             isSaving: tracker.isSaving,
             saveError: tracker.lastSaveError,

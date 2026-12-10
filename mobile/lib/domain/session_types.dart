@@ -26,25 +26,13 @@ class SessionOption {
       };
 }
 
-/// The built-in sessions, in the order they are listed.
-const _builtInLabels = {
-  'tennis': 'Tennis day (warm-up + strength mini)',
-  'gym': 'Gym day (full session)',
-  'swim': 'Swim day (short warm-up)',
-  'rest': 'Rest / Recovery',
-};
-
 const _sessionTypeIdMaxLength = 32;
 
-bool isBuiltInSessionType(String sessionType) => _builtInLabels.containsKey(sessionType);
-
-TemplateData getDefaultTemplate(String sessionType) => defaultTemplates[sessionType] ?? emptyTemplate;
+TemplateData getDefaultTemplate(String sessionType) => emptyTemplate;
 
 final _separators = RegExp(r'[-_\s]+');
 
 String getSessionLabel(String sessionType) {
-  final builtIn = _builtInLabels[sessionType];
-  if (builtIn != null) return builtIn;
   return sessionType
       .split(_separators)
       .where((p) => p.isNotEmpty)
@@ -59,14 +47,13 @@ List<SessionOption> getSessionOptions(Templates templates) {
         focus: templates[type]?.focus,
         source: templates[type]?.source,
       );
-  final builtIns = [for (final v in _builtInLabels.keys) if (templates.containsKey(v)) toOption(v)];
-  final customTypes = [for (final k in templates.keys) if (!isBuiltInSessionType(k)) k];
+  final options = [for (final k in templates.keys) toOption(k)];
   // Dart's sort is not stable, JavaScript's is: equal labels keep their original order.
-  final custom = [for (var i = 0; i < customTypes.length; i++) (i, toOption(customTypes[i]))]..sort((a, b) {
+  final indexed = [for (var i = 0; i < options.length; i++) (i, options[i])]..sort((a, b) {
       final c = localeCompare(a.$2.label, b.$2.label);
       return c != 0 ? c : a.$1.compareTo(b.$1);
     });
-  return [...builtIns, for (final c in custom) c.$2];
+  return [for (final o in indexed) o.$2];
 }
 
 final _notIdChars = RegExp(r'[^a-z0-9]+');

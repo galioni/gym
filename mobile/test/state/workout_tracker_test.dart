@@ -96,9 +96,9 @@ void main() {
   });
 
   group('the day on screen', () {
-    test('an untouched day is a fresh one from the default session and is not stored until edited', () async {
+    test('an untouched day is a fresh one from the first session by label and is not stored until edited', () async {
       final t = await loaded();
-      expect(t.currentDay.sessionType, 'tennis');
+      expect(t.currentDay.sessionType, 'run');
       expect(t.currentDay.main, isNotEmpty);
       expect(t.hasUnsavedChanges, isFalse);
       expect(await repo.readAll(), isEmpty);
@@ -299,7 +299,7 @@ void main() {
       expect(t.duplicatePreviousDayNotesAndWeight(), isTrue);
       final d = t.currentDay;
       expect([d.mainNotes, d.warmupNotes, d.checkNotes, d.weight], ['felt strong', 'w', 'slept well', '79.5']);
-      expect(d.sessionType, 'tennis');
+      expect(d.sessionType, 'run');
       t.dispose();
     });
 
