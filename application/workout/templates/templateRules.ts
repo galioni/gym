@@ -2,6 +2,7 @@ import {
   EMPTY_TEMPLATE,
   TEMPLATE_TARGET_MAX_LENGTH,
   TEMPLATE_TEXT_MAX_LENGTH,
+  UNASSIGNED_SESSION_TYPE,
 } from "../../../constants";
 import { TemplateData, Templates } from "../../../types";
 import { cloneTemplateData } from "../sessionTypes/sessionTypeRules";
@@ -121,6 +122,8 @@ export function sanitizeTemplates(payload: Partial<Templates> | null | undefined
 
   Object.entries(safe).forEach(([session, template]) => {
     if (session.trim().length === 0) return;
+    // The placeholder id of a day with no session: never a real template, however it arrives (sync, AI plan, storage).
+    if (session.trim() === UNASSIGNED_SESSION_TYPE) return;
     const fallback = cloneTemplateData(EMPTY_TEMPLATE);
     nextTemplates[session] = sanitizeSessionTemplate(template, fallback);
   });

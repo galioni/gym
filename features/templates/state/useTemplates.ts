@@ -3,7 +3,7 @@ import { useStaleReadGuard } from "../../sync/state/useStaleReadGuard";
 import { TemplateService } from "../../../application/workout/TemplateService";
 import { NO_TEMPLATES } from "../../../constants";
 import { SessionType, TemplateData, TemplateSectionKey, Templates } from "../../../types";
-import { TemplateValidationError, validateTemplateRows } from "../../../application/workout/templates/templateRules";
+import { sanitizeTemplates, TemplateValidationError, validateTemplateRows } from "../../../application/workout/templates/templateRules";
 import { CreateSessionTypeResult, DeleteSessionTypeResult, RenameSessionTypeResult } from "../../../application/workout/sessionTypes/sessionTypeRules";
 
 interface UseTemplatesResult {
@@ -186,8 +186,9 @@ export function useTemplates(service: TemplateService, reloadToken = 0): UseTemp
 
   const replaceTemplates = useCallback(
     async (newTemplates: Templates): Promise<void> => {
-      setTemplates(newTemplates);
-      await track(service.saveTemplates(newTemplates));
+      const clean = sanitizeTemplates(newTemplates);
+      setTemplates(clean);
+      await track(service.saveTemplates(clean));
     },
     [service, track]
   );

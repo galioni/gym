@@ -196,6 +196,22 @@
     },
     "serialized": "{\"checkNotes\":\"c\",\"date\":\"2026-10-03\",\"main\":[],\"mainNotes\":\"m\",\"mainTimerMs\":0,\"sessionType\":\"yoga\",\"warmup\":[],\"warmupNotes\":\"w\",\"warmupTimerMs\":1234,\"weight\":\"79,5\"}",
     "hash": "1ud5yirtfbe"
+   },
+   {
+    "name": "a stored day keeps the reserved unassigned session type",
+    "date": "2026-10-03",
+    "raw": {
+     "sessionType": "unassigned",
+     "mainNotes": "kept",
+     "main": [
+      {
+       "id": "ID-1",
+       "text": "Row"
+      }
+     ]
+    },
+    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-03\",\"main\":[{\"done\":false,\"id\":\"ID-1\",\"target\":undefined,\"text\":\"Row\",\"videoUrl\":undefined}],\"mainNotes\":\"kept\",\"mainTimerMs\":0,\"sessionType\":\"unassigned\",\"warmup\":[],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
+    "hash": "1wf1rfx9xj7"
    }
   ],
   "templates": [
@@ -227,6 +243,34 @@
     },
     "items": {
      "ok": {
+      "serialized": "{\"focus\":undefined,\"label\":undefined,\"main\":[],\"source\":undefined,\"videoUrl\":undefined,\"warmup\":[]}",
+      "hash": "3vmwhs7ujc"
+     }
+    }
+   },
+   {
+    "name": "reserved unassigned id dropped, other sessions kept",
+    "raw": {
+     "unassigned": {
+      "warmup": [],
+      "main": [
+       {
+        "id": "ID-1",
+        "text": "Sneaky"
+       }
+      ]
+     },
+     " unassigned ": {
+      "warmup": [],
+      "main": []
+     },
+     "yoga": {
+      "warmup": [],
+      "main": []
+     }
+    },
+    "items": {
+     "yoga": {
       "serialized": "{\"focus\":undefined,\"label\":undefined,\"main\":[],\"source\":undefined,\"videoUrl\":undefined,\"warmup\":[]}",
       "hash": "3vmwhs7ujc"
      }
@@ -714,6 +758,38 @@
     "weight": "79,5",
     "checkNotes": "c"
    }
+  },
+  {
+   "name": "a stored day keeps the reserved unassigned session type",
+   "date": "2026-10-03",
+   "raw": {
+    "sessionType": "unassigned",
+    "mainNotes": "kept",
+    "main": [
+     {
+      "id": "ID-1",
+      "text": "Row"
+     }
+    ]
+   },
+   "expected": {
+    "date": "2026-10-03",
+    "sessionType": "unassigned",
+    "warmup": [],
+    "main": [
+     {
+      "id": "ID-1",
+      "text": "Row",
+      "done": false
+     }
+    ],
+    "warmupNotes": "",
+    "mainNotes": "kept",
+    "warmupTimerMs": 0,
+    "mainTimerMs": 0,
+    "weight": "",
+    "checkNotes": ""
+   }
   }
  ],
  "sanitizeTemplates": [
@@ -745,6 +821,34 @@
    },
    "expected": {
     "ok": {
+     "warmup": [],
+     "main": []
+    }
+   }
+  },
+  {
+   "name": "reserved unassigned id dropped, other sessions kept",
+   "raw": {
+    "unassigned": {
+     "warmup": [],
+     "main": [
+      {
+       "id": "ID-1",
+       "text": "Sneaky"
+      }
+     ]
+    },
+    " unassigned ": {
+     "warmup": [],
+     "main": []
+    },
+    "yoga": {
+     "warmup": [],
+     "main": []
+    }
+   },
+   "expected": {
+    "yoga": {
      "warmup": [],
      "main": []
     }

@@ -181,6 +181,22 @@ describe("useTemplates", () => {
     expect(service.saveTemplates).toHaveBeenCalled();
   });
 
+  it("replaceTemplates never lets the reserved 'unassigned' id into memory or storage", async () => {
+    const service = makeService({ loadTemplates: vi.fn().mockResolvedValue({}) });
+    const { result } = renderHook(() => useTemplates(service));
+    await waitFor(() => expect(result.current.isLoaded).toBe(true));
+
+    await act(async () => {
+      await result.current.replaceTemplates({
+        unassigned: { warmup: [], main: [] },
+        push: { warmup: [], main: [] },
+      } as Templates);
+    });
+
+    expect(Object.keys(result.current.templates)).toEqual(["push"]);
+    expect(service.saveTemplates).toHaveBeenCalledWith(expect.not.objectContaining({ unassigned: expect.anything() }));
+  });
+
   it("addSessionType rolls the new session back out of memory when the save fails", async () => {
     const service = makeService({
       loadTemplates: vi.fn().mockResolvedValue({}),

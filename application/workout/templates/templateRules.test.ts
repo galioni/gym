@@ -29,6 +29,16 @@ describe("templateRules", () => {
     expect(result.tennis.main).toEqual([]);
   });
 
+  it("drops the reserved 'unassigned' placeholder id and keeps every other session", () => {
+    const result = sanitizeTemplates({
+      unassigned: { warmup: [], main: [{ text: "Sneaky" }] },
+      " unassigned ": { warmup: [], main: [] },
+      yoga: { warmup: [], main: [] },
+    });
+
+    expect(Object.keys(result)).toEqual(["yoga"]);
+  });
+
   it("preserves custom session types while sanitizing their sections", () => {
     const result = sanitizeTemplates({
       mobility: {

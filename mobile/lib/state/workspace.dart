@@ -198,7 +198,8 @@ class Workspace extends ChangeNotifier {
   /// Replaces every template at once (a freshly generated plan).
   Future<void> replaceTemplates(Templates next) async {
     _history.clear();
-    if (!await _persistTemplates(next)) throw StateError(templateSaveFailed);
+    // Same treatment as stored data, so nothing the storage would drop (the reserved "unassigned" id) shows up meanwhile.
+    if (!await _persistTemplates(sanitizeTemplates(templatesToJson(next)))) throw StateError(templateSaveFailed);
   }
 
   Future<SessionTypeResult> addSessionType(String label) async {

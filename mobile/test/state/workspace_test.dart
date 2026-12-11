@@ -207,6 +207,15 @@ void main() {
       expect(await ws.undoSection('yoga', WorkoutSection.main), isFalse);
     });
 
+    test('a generated plan cannot bring in the reserved "unassigned" id', () async {
+      await ws.replaceTemplates({
+        'unassigned': const TemplateData(main: [TemplateRow(id: 'u', text: 'Sneaky')]),
+        'push': const TemplateData(label: 'Push', source: 'ai', main: [TemplateRow(id: 'p', text: 'Bench')]),
+      });
+      expect(ws.templates.keys, ['push']);
+      expect((await templateRepo.readTemplates())!.keys, ['push']);
+    });
+
     test('replacing fails loudly when it cannot be saved', () async {
       flaky.failWrites = true;
       await expectLater(ws.replaceTemplates({'a': const TemplateData()}), throwsStateError);

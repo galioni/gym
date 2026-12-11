@@ -184,6 +184,8 @@ Templates sanitizeTemplates(Object? payload, {IdGenerator idGen = generateId}) {
   for (final e in payload.entries) {
     final session = e.key as String;
     if (session.trim().isEmpty) continue;
+    // The placeholder id of a day with no session: never a real template, however it arrives (sync, AI plan, storage).
+    if (session.trim() == unassignedSessionType) continue;
     out[session] = _sanitizeSessionTemplate(e.value, emptyTemplate, idGen);
   }
   return out;

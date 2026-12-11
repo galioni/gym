@@ -105,12 +105,21 @@ const dayInputs: Array<{ name: string; date: string; raw: unknown }> = [
       sessionType: "yoga", warmupNotes: "w", mainNotes: "m", warmupTimerMs: 1234, mainTimerMs: 0, weight: "79,5", checkNotes: "c",
     },
   },
+  {
+    name: "a stored day keeps the reserved unassigned session type",
+    date: "2026-10-03",
+    raw: { sessionType: "unassigned", mainNotes: "kept", main: [{ id: "ID-1", text: "Row" }] },
+  },
 ];
 
 const templateInputs: Array<{ name: string; raw: unknown }> = [
   { name: "null", raw: null },
   { name: "empty", raw: {} },
   { name: "blank session name skipped", raw: { "  ": { warmup: [{ text: "x" }], main: [] }, ok: { warmup: [], main: [] } } },
+  {
+    name: "reserved unassigned id dropped, other sessions kept",
+    raw: { unassigned: { warmup: [], main: [{ id: "ID-1", text: "Sneaky" }] }, " unassigned ": { warmup: [], main: [] }, yoga: { warmup: [], main: [] } },
+  },
   {
     name: "session with empty sections stays empty",
     raw: { gym: { warmup: [], main: [] } },
