@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://gym-galioni.vercel.app/sitemap.xml
+Sitemap: https://gym.galioni.com/sitemap.xml

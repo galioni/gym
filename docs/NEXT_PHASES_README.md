@@ -5,7 +5,7 @@ Operational items for the AI-provider feature live in [`PENDING.md`](../PENDING.
 
 ## Where things stand
 
-**Live in production since 2026-10-01** (`https://gym-galioni.vercel.app`, Supabase project `supabase-gym-prod`): Postgres with
+**Live in production since 2026-10-01** (`https://gym.galioni.com`, Supabase project `supabase-gym-prod`): Postgres with
 row level security is the source of truth for every signed-in user, sync is automatic, auth emails go through Resend, deleted days are
 blanked and purged after 90 days, and billing and the AI provider setting live in Postgres. What remains is retiring the last KV use
 (rate limiting), the Free/Pro plan limits, and follow-up work. **Migrations apply to production automatically when their PR merges**,
@@ -33,7 +33,7 @@ intentionally left behind.
 - [x] Back up the hosted database: skipped by decision, the project was empty (fresh database, no KV import)
 - [x] Run Supabase advisors (security and performance) on the project (2026-10-01, after the migrations)
 - [x] Review hosted Auth settings (2026-10-01): email confirmation on, anonymous sign-ins off, Google + email only,
-  password policy tightened, Site URL `https://gym-galioni.vercel.app`, redirect allow-list reduced to that domain
+  password policy tightened, Site URL `https://gym.galioni.com`, redirect allow-list reduced to that domain
   and the team's preview wildcard (`localhost` removed), Google callback URI confirmed
   - Accepted warning: leaked-password protection needs the Pro plan; mitigated by the stronger password policy
   - Accepted warning: GraphQL lists the table names to signed-in users; RLS still limits rows to their owner

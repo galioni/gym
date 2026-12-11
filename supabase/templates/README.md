@@ -16,4 +16,4 @@ Notes
 - Uses the template variables `{{ .ConfirmationURL }}`, `{{ .Email }}` and `{{ .NewEmail }}`. Keep them exactly as written.
 - Tables and inline styles are deliberate: Gmail and Outlook ignore most modern CSS. The dark-mode block is a progressive
   enhancement (Apple Mail, Gmail app); other clients show the light version.
-- The logo is `https://gym-galioni.vercel.app/icon-192.png`; change `SITE` in the files if the domain changes.
+- The logo is `https://gym.galioni.com/icon-192.png`; change `SITE` in the files if the domain changes.
