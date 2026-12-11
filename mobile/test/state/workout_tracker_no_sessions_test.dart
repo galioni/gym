@@ -54,6 +54,18 @@ void main() {
     t.dispose();
   });
 
+  test('a plan schedule does nothing while there are no sessions', () async {
+    templates = {};
+    final t = await loaded();
+    // 2026-10-03 is a Saturday: index 5.
+    t.applyScheduledSession(const Plan(id: 'p', label: 'P', sessionIds: [], schedule: {'5': 'ghost'}));
+    await t.flush();
+    expect(t.hasUnsavedChanges, isFalse);
+    expect(t.allData, isEmpty);
+    expect(await repo.readAll(), isEmpty);
+    t.dispose();
+  });
+
   test('choosing a session on the placeholder day stores it', () async {
     templates = {'run': const TemplateData(label: 'Easy run', main: [TemplateRow(id: 'r', text: 'Run 5k')])};
     final t = await loaded();

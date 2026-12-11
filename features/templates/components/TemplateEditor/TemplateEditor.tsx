@@ -46,7 +46,7 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
   exerciseLibrary,
 }) => {
   const { showToast } = useFeedback();
-  const [session, setSession] = useState<SessionType>(sessionOptions[0]?.value ?? "gym");
+  const [session, setSession] = useState<SessionType>(sessionOptions[0]?.value ?? "");
   const [section, setSection] = useState<TemplateSectionKey>("main");
   const [rows, setRows] = useState<TemplateData[TemplateSectionKey]>([]);
   const [errors, setErrors] = useState<TemplateValidationError[]>([]);
@@ -64,7 +64,7 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
   const renameLabelRef = useRef<HTMLInputElement>(null);
 
   // Session video URL
-  const [videoUrl, setVideoUrl] = useState(templates[sessionOptions[0]?.value ?? "gym"]?.videoUrl ?? "");
+  const [videoUrl, setVideoUrl] = useState(templates[sessionOptions[0]?.value ?? ""]?.videoUrl ?? "");
 
   useEffect(() => {
     if (sessionOptions.some((option) => option.value === session)) {
@@ -164,6 +164,49 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
   };
 
   const currentOption = sessionOptions.find((o) => o.value === session);
+
+  const createForm = (
+    <div className="flex items-center gap-2 mb-4">
+      <input
+        ref={newLabelRef}
+        type="text"
+        value={newLabel}
+        maxLength={50}
+        onChange={(e) => setNewLabel(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") void handleCreateSubmit();
+          if (e.key === "Escape") { setIsCreating(false); setNewLabel(""); }
+        }}
+        placeholder="e.g. Morning Yoga"
+        className="flex-1 bg-background/70 border border-border rounded-xl px-3 py-2 text-sm text-label outline-none focus:ring-2 focus:ring-primary/50"
+      />
+      <Button
+        variant="primary"
+        size="sm"
+        onClick={() => void handleCreateSubmit()}
+        disabled={isSubmittingCreate || newLabel.trim().length === 0}
+      >
+        Create
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => { setIsCreating(false); setNewLabel(""); }}
+      >
+        Cancel
+      </Button>
+    </div>
+  );
+
+  // Nothing to edit yet: no row editing, reset or video controls, only a way to create the first session.
+  if (sessionOptions.length === 0) {
+    return (
+      <Card className="motion-rise" title="Session Templates">
+        <p className="text-sm text-labelSecondary mb-3">No sessions yet.</p>
+        {createForm}
+      </Card>
+    );
+  }
 
   return (
     <Card className="motion-rise" title="Session Templates">
@@ -308,38 +351,7 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
       )}
 
       {/* New session inline form */}
-      {isCreating && !isRenaming && (
-        <div className="flex items-center gap-2 mb-4">
-          <input
-            ref={newLabelRef}
-            type="text"
-            value={newLabel}
-            maxLength={50}
-            onChange={(e) => setNewLabel(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") void handleCreateSubmit();
-              if (e.key === "Escape") { setIsCreating(false); setNewLabel(""); }
-            }}
-            placeholder="e.g. Morning Yoga"
-            className="flex-1 bg-background/70 border border-border rounded-xl px-3 py-2 text-sm text-label outline-none focus:ring-2 focus:ring-primary/50"
-          />
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => void handleCreateSubmit()}
-            disabled={isSubmittingCreate || newLabel.trim().length === 0}
-          >
-            Create
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => { setIsCreating(false); setNewLabel(""); }}
-          >
-            Cancel
-          </Button>
-        </div>
-      )}
+      {isCreating && !isRenaming && createForm}
 
       {/* Section tabs + secondary actions */}
       <div className="flex items-center justify-between gap-2 mb-4">

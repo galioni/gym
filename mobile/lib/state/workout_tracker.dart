@@ -197,7 +197,8 @@ class WorkoutTracker extends ChangeNotifier {
   /// When today has no data yet and the active plan schedules a session for this weekday, start the day with it. Does
   /// nothing for another date or a day the user has already started.
   void applyScheduledSession(Plan? plan) {
-    if (!_isLoaded || _allData.containsKey(_currentDate) || _currentDate != toLocalDateKey(_now())) return;
+    if (!_isLoaded || _templates().isEmpty) return;
+    if (_allData.containsKey(_currentDate) || _currentDate != toLocalDateKey(_now())) return;
     final scheduled = scheduledSessionFor(plan, _now());
     if (scheduled != null) changeSessionType(scheduled);
   }

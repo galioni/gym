@@ -63,6 +63,25 @@ Future<void> save(WidgetTester tester) async {
 }
 
 void main() {
+  group('template editor with no sessions', () {
+    uiTest('keeps the message and still offers the create form, without editing controls', (tester) async {
+      final h = await pumpDashboard(tester);
+      await h.openSettings(tester);
+
+      expect(find.text('No sessions yet.'), findsOneWidget);
+      expect(find.text('Session video URL'), findsNothing);
+      expect(find.text('Reset'), findsNothing);
+
+      await tester.enterText(find.widgetWithText(TextField, 'e.g. Morning Yoga'), 'Yoga');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Create'));
+      await tester.pumpAndSettle();
+
+      expect(h.services.workspace.templates.keys, ['yoga']);
+      expect(find.text('No sessions yet.'), findsNothing);
+    });
+  });
+
   group('template editor', () {
     uiTest('shows the exercises of the chosen session and section', (tester) async {
       await openEditor(tester);

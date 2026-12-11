@@ -148,6 +148,23 @@ describe("useTemplates", () => {
     expect(service.saveTemplates).toHaveBeenCalled();
   });
 
+  it("writers are safe no-ops for a session that does not exist", async () => {
+    const service = makeService({ loadTemplates: vi.fn().mockResolvedValue({}) });
+    const { result } = renderHook(() => useTemplates(service));
+    await waitFor(() => expect(result.current.isLoaded).toBe(true));
+
+    let errors: ReturnType<typeof result.current.saveSectionTemplate> | undefined;
+    act(() => {
+      errors = result.current.saveSectionTemplate("gym", "main", [{ id: "a", text: "Squat", target: "5x5" }]);
+      result.current.resetSectionTemplate("gym", "main");
+      result.current.saveTemplateVideoUrl("gym", "https://youtu.be/abcdefghijk");
+    });
+
+    expect(errors).toEqual([]);
+    expect(result.current.templates).toEqual({});
+    expect(service.saveTemplates).not.toHaveBeenCalled();
+  });
+
   it("addSessionType adds the new session type and saves", async () => {
     const service = makeService();
     const { result } = renderHook(() => useTemplates(service));

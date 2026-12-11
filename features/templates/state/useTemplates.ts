@@ -74,6 +74,7 @@ export function useTemplates(service: TemplateService, reloadToken = 0): UseTemp
 
       setLastError(null);
       setTemplates((previous) => {
+        if (!previous[session]) return previous;
         setHistory((historyState) => ({
           ...historyState,
           [session]: {
@@ -108,6 +109,7 @@ export function useTemplates(service: TemplateService, reloadToken = 0): UseTemp
 
       setLastError(null);
       setTemplates((current) => {
+        if (!current[session]) return current;
         const next = {
           ...current,
           [session]: {
@@ -136,6 +138,7 @@ export function useTemplates(service: TemplateService, reloadToken = 0): UseTemp
     (session: SessionType, section: TemplateSectionKey) => {
       setLastError(null);
       setTemplates((current) => {
+        if (!current[session]) return current;
         setHistory((historyState) => ({
           ...historyState,
           [session]: {
@@ -164,6 +167,7 @@ export function useTemplates(service: TemplateService, reloadToken = 0): UseTemp
     (session: SessionType, videoUrl: string | undefined) => {
       setLastError(null);
       setTemplates((previous) => {
+        if (!previous[session]) return previous;
         const next = {
           ...previous,
           [session]: {
