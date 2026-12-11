@@ -179,13 +179,14 @@ function App() {
   // The wizard is open for an account that is regenerating its plan ("Rebuild your plan"). It must not be
   // dismissed just because data arrived from the cloud.
   const isRebuildingPlanRef = useRef(false);
-  // Same protection for the wizard opened from the empty state ("generate with AI"), where no plan params exist yet.
-  const isWizardOpenedFromEmptyStateRef = useRef(false);
+  // Same protection for a wizard the user opened with no saved plan params: "generate with AI" from the empty state,
+  // or Regenerate in Settings for a plan that was built by hand.
+  const isWizardOpenedByUserRef = useRef(false);
   useEffect(() => {
     isRebuildingPlanRef.current = isPlanWizardProtected({
       hasOnboarded,
       hasSavedPlanParams: savedPlanParams !== null,
-      openedFromEmptyState: isWizardOpenedFromEmptyStateRef.current,
+      openedByUser: isWizardOpenedByUserRef.current,
     });
   });
   const reloadFromStorage = useCallback(() => {
@@ -399,6 +400,9 @@ function App() {
       tone: "danger",
     });
     if (!confirmed) return;
+    // Protect the wizard now, before state settles (see handleGenerateWithAi).
+    isWizardOpenedByUserRef.current = true;
+    isRebuildingPlanRef.current = true;
     localStorage.removeItem(ONBOARDING_STORAGE_KEY);
     setHasOnboarded(false);
     setPage("dashboard");
@@ -410,7 +414,7 @@ function App() {
   const handleGenerateWithAi = useCallback(() => {
     // Mark the wizard as open before state settles, so a reload/sync cannot dismiss it mid-flow.
     // The render effect would only protect it after the next render, so protect it now too.
-    isWizardOpenedFromEmptyStateRef.current = true;
+    isWizardOpenedByUserRef.current = true;
     isRebuildingPlanRef.current = true;
     localStorage.removeItem(ONBOARDING_STORAGE_KEY);
     setHasOnboarded(false);
@@ -434,12 +438,12 @@ function App() {
               localStorage.setItem(PLAN_META_STORAGE_KEY, JSON.stringify(meta));
               setSavedPlanMeta(meta);
             }
-            isWizardOpenedFromEmptyStateRef.current = false;
+            isWizardOpenedByUserRef.current = false;
             setHasOnboarded(true);
           }}
           onSkip={() => {
             localStorage.setItem(ONBOARDING_STORAGE_KEY, "true");
-            isWizardOpenedFromEmptyStateRef.current = false;
+            isWizardOpenedByUserRef.current = false;
             setHasOnboarded(true);
           }}
         />
