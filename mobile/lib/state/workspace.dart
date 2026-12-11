@@ -205,6 +205,12 @@ class Workspace extends ChangeNotifier {
     final result = createSessionType(_templates, label);
     if (!result.ok || result.templates == null) return result;
     if (!await _persistTemplates(result.templates!)) {
+      // Not persisted: take the new session back out so it cannot appear (and the account cannot gain its first one).
+      _templates = {
+        for (final e in _templates.entries)
+          if (e.key != result.sessionType) e.key: e.value,
+      };
+      _changed();
       return const SessionTypeResult(RuleStatus.error, templateSaveFailed);
     }
     return result;
