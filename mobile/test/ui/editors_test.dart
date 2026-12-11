@@ -222,7 +222,7 @@ void main() {
       final h = await openEditor(tester, session: 'Push day');
       await tester.tap(find.text('Reset'));
       await tester.pumpAndSettle();
-      expect(find.text('Section reset to defaults'), findsOneWidget);
+      expect(find.text('Section cleared'), findsOneWidget);
       expect((await h.services.templateRepo.readTemplates())!['push']!.main, isEmpty);
     });
 

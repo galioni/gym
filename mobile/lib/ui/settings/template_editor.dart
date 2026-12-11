@@ -359,7 +359,7 @@ class _TemplateEditorState extends State<TemplateEditor> {
                       label: const Text('Reset'),
                       onPressed: () async {
                         await workspace.resetSection(session, _section);
-                        if (context.mounted) showToast(context, 'Section reset to defaults');
+                        if (context.mounted) showToast(context, 'Section cleared');
                       },
                     ),
                   ]),
