@@ -48,6 +48,20 @@ describe("sessionTypeRules", () => {
     expect(result.message).toContain("already exists");
   });
 
+  it("rejects the reserved placeholder id when creating a session", () => {
+    const result = createSessionType(SAMPLE_TEMPLATES, "Unassigned");
+
+    expect(result.status).toBe("error");
+    expect(result.templates).toBeUndefined();
+  });
+
+  it("rejects renaming a session to a label that normalises to the reserved id", () => {
+    const result = renameSessionType(SAMPLE_TEMPLATES, "gym", " Unassigned ");
+
+    expect(result.status).toBe("error");
+    expect(result.templates).toBeUndefined();
+  });
+
   it("returns all options sorted by label", () => {
     const options = getSessionOptions({
       ...SAMPLE_TEMPLATES,

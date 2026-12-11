@@ -34,6 +34,16 @@ void main() {
       expect(d.main, isEmpty);
     });
 
+    test('the reserved id "unassigned" cannot be created or renamed to', () {
+      final created = createSessionType(noTemplates, 'Unassigned');
+      expect(created.ok, isFalse);
+      expect(created.templates, isNull);
+
+      final renamed = renameSessionType({'gym': const TemplateData()}, 'gym', ' Unassigned ');
+      expect(renamed.ok, isFalse);
+      expect(renamed.templates, isNull);
+    });
+
     test('former built-in sections are not refilled when templates are sanitised', () {
       final t = sanitizeTemplates({'gym': {'warmup': [], 'main': []}});
       expect(t['gym']!.warmup, isEmpty);

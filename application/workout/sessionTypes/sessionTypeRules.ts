@@ -23,6 +23,7 @@ export interface RenameSessionTypeResult {
 }
 
 const SESSION_TYPE_ID_MAX_LENGTH = 32;
+const RESERVED_NAME_MESSAGE = 'The name "Unassigned" is reserved. Choose another name.';
 
 export function cloneTemplateData(template: TemplateData): TemplateData {
   return {
@@ -72,6 +73,10 @@ export function createSessionType(templates: Templates, label: string): CreateSe
       status: "error",
       message: "Enter a session type name using letters or numbers.",
     };
+  }
+
+  if (sessionType === UNASSIGNED_SESSION_TYPE) {
+    return { status: "error", message: RESERVED_NAME_MESSAGE };
   }
 
   if (templates[sessionType]) {
@@ -129,6 +134,10 @@ export function renameSessionType(
   const trimmed = newLabel.trim();
   if (trimmed.length === 0 || !/[a-zA-Z0-9]/.test(trimmed)) {
     return { status: "error", message: "Enter a session type name using letters or numbers." };
+  }
+
+  if (normalizeSessionTypeId(trimmed) === UNASSIGNED_SESSION_TYPE) {
+    return { status: "error", message: RESERVED_NAME_MESSAGE };
   }
 
   const currentLabel = templates[oldType]?.label ?? getSessionLabel(oldType);

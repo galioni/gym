@@ -27,6 +27,7 @@ class SessionOption {
 }
 
 const _sessionTypeIdMaxLength = 32;
+const _reservedNameMessage = 'The name "Unassigned" is reserved. Choose another name.';
 
 TemplateData getDefaultTemplate(String sessionType) => emptyTemplate;
 
@@ -97,6 +98,7 @@ SessionTypeResult createSessionType(Templates templates, String label) {
   if (sessionType == null) {
     return const SessionTypeResult(RuleStatus.error, 'Enter a session type name using letters or numbers.');
   }
+  if (sessionType == unassignedSessionType) return const SessionTypeResult(RuleStatus.error, _reservedNameMessage);
   if (templates.containsKey(sessionType)) {
     return SessionTypeResult(RuleStatus.error, 'Session type "${getSessionLabel(sessionType)}" already exists.');
   }
@@ -130,6 +132,9 @@ SessionTypeResult renameSessionType(Templates templates, String oldType, String 
   final trimmed = newLabel.trim();
   if (trimmed.isEmpty || !_hasAlnum.hasMatch(trimmed)) {
     return const SessionTypeResult(RuleStatus.error, 'Enter a session type name using letters or numbers.');
+  }
+  if (normalizeSessionTypeId(trimmed) == unassignedSessionType) {
+    return const SessionTypeResult(RuleStatus.error, _reservedNameMessage);
   }
   final currentLabel = templates[oldType]?.label ?? getSessionLabel(oldType);
   if (trimmed.toLowerCase() == currentLabel.toLowerCase()) {
