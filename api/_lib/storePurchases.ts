@@ -62,8 +62,8 @@ export type VerifyResult =
   | { ok: true; subscription: SubscriptionInfo }
   | { ok: false; status: 403 | 404 | 409 | 422 | 503; error: string };
 
-function statusFor(state: StoreSubscriptionState): string {
-  if (storeStateGrantsPro(state)) return state.access === "grace" ? "past_due" : "active";
+function statusFor(state: StoreSubscriptionState, nowMs: number): string {
+  if (storeStateGrantsPro(state, nowMs)) return state.access === "grace" ? "past_due" : "active";
   switch (state.access) {
     case "retry":
       return "past_due";
@@ -79,7 +79,7 @@ function statusFor(state: StoreSubscriptionState): string {
 async function save(userId: string, state: StoreSubscriptionState, deps: StoreDeps): Promise<SubscriptionInfo> {
   const info = {
     plan: storeStateGrantsPro(state, deps.now()) ? ("pro" as const) : ("free" as const),
-    status: statusFor(state),
+    status: statusFor(state, deps.now()),
     currentPeriodEnd: state.expiresAt,
   };
   await deps.setStoreSubscription(userId, state.platform, state.transactionId, info);
