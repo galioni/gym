@@ -32,10 +32,6 @@ export function cloneTemplateData(template: TemplateData): TemplateData {
   };
 }
 
-export function getDefaultTemplate(_sessionType: SessionType): TemplateData {
-  return cloneTemplateData(EMPTY_TEMPLATE);
-}
-
 export function getSessionLabel(sessionType: SessionType): string {
   return sessionType
     .split(/[-_\s]+/)

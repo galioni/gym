@@ -125,6 +125,7 @@ localStorage keys:
 | AI plan generation | 1 per rolling day, Gemini | 10 per rolling hour, choice of Gemini / Claude / ChatGPT |
 
 - The facts shown to people live in `application/plans/planCatalog.ts` (landing page, Settings, upgrade prompts); the enforced numbers live in `api/_lib/planLimits.ts` (AI) and the `*_plan_row_limits` and `*_sync_allowance` migrations. A test keeps the TypeScript ones equal.
+- The Free cap of 5 templates means five of your own sessions: the app ships no built-in sessions, so a new account starts with none.
 - **If Pro ends, nothing is deleted.** Everything stays on the device and in the cloud and can still be edited; the account just cannot add beyond the Free limits until it upgrades or deletes something.
 - Upgrade prompts appear where a limit is met: the plan-generation message, the storage-limit notice, the used monthly sync, and the locked AI providers.
 - Subscription state is stored in Postgres (table `subscriptions`, one row per user; the Stripe customer id on that row is how the webhook finds the user). Only the server writes it, with the service-role key; a user can read their own row. What is charged is the Stripe Price behind `STRIPE_PRO_PRICE_ID`.

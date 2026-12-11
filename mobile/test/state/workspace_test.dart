@@ -178,12 +178,42 @@ void main() {
       expect([result.ok, result.message], [false, 'Failed to save template changes.']);
     });
 
+    test('a session that could not be saved is rolled back out of memory', () async {
+      flaky.failWrites = true;
+      await ws.addSessionType('New thing');
+      expect(ws.templates.keys, ['yoga', 'tennis'], reason: 'an unsaved session must not appear');
+      expect(ws.allSessionOptions.map((o) => o.value), isNot(contains('new-thing')));
+      expect(ws.lastTemplateError, 'Failed to save template changes.');
+    });
+
+    test('a failed first session leaves the account with no sessions', () async {
+      final emptyDb = LocalDatabase.inMemory();
+      final failing = FailingTemplates(SqliteTemplateRepository(emptyDb))..failWrites = true;
+      final empty = Workspace(templates: failing, plans: SqlitePlansRepository(emptyDb));
+      await empty.load();
+      final result = await empty.addSessionType('Workout A');
+      expect(result.ok, isFalse);
+      expect(empty.templates, isEmpty);
+      expect(empty.allSessionOptions, isEmpty);
+      empty.dispose();
+      emptyDb.close();
+    });
+
     test('replacing every template at once (a generated plan) stores them all and forgets undo history', () async {
       await ws.saveSection('yoga', WorkoutSection.main, [const TemplateRow(id: 'x', text: 'X')]);
       await ws.replaceTemplates({'push': const TemplateData(label: 'Push', source: 'ai', main: [TemplateRow(id: 'p', text: 'Bench')])});
       expect(ws.templates.keys, ['push']);
       expect((await templateRepo.readTemplates())!['push']!.source, 'ai');
       expect(await ws.undoSection('yoga', WorkoutSection.main), isFalse);
+    });
+
+    test('a generated plan cannot bring in the reserved "unassigned" id', () async {
+      await ws.replaceTemplates({
+        'unassigned': const TemplateData(main: [TemplateRow(id: 'u', text: 'Sneaky')]),
+        'push': const TemplateData(label: 'Push', source: 'ai', main: [TemplateRow(id: 'p', text: 'Bench')]),
+      });
+      expect(ws.templates.keys, ['push']);
+      expect((await templateRepo.readTemplates())!.keys, ['push']);
     });
 
     test('replacing fails loudly when it cannot be saved', () async {

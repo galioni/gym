@@ -209,6 +209,7 @@ class AppServices {
   /// This device's setup flag, except that templates or workouts already in storage (from an earlier install, or arriving from the
   /// cloud) mean the account is set up: the wizard is skipped.
   Future<void> _resolveOnboarded() async {
+    _wizardOpenedByUser = false; // a new account (or a fresh read) starts without a wizard the user opened
     onboarded.value = database.readDoc(_onboardedKey) == true;
     await _markOnboardedIfDataExists();
   }
@@ -222,10 +223,16 @@ class AppServices {
   void _setOnboarded(bool value) {
     database.writeDoc(_onboardedKey, value);
     onboarded.value = value;
+    if (value) _wizardOpenedByUser = false;
   }
 
-  /// The wizard is open to regenerate an existing plan (the account already has plan details).
-  bool get isRebuildingPlan => !onboarded.value && workspace.planParams != null;
+  /// The user opened the wizard (Settings "Regenerate plan", or "generate with AI" on the empty state, where no plan details
+  /// exist yet). In memory only: after a restart the stored flag decides, as before. Cleared when it is completed or skipped.
+  bool _wizardOpenedByUser = false;
+
+  /// The wizard is open on purpose: to regenerate an existing plan (the account already has plan details), or because the user
+  /// opened it. Arriving data must not dismiss it.
+  bool get isRebuildingPlan => !onboarded.value && (workspace.planParams != null || _wizardOpenedByUser);
 
   /// Stores a generated plan as the account's templates and remembers what it was generated from.
   Future<void> completeOnboarding(GeneratedPlan plan, PlanParams params) async {
@@ -239,7 +246,10 @@ class AppServices {
   void skipOnboarding() => _setOnboarded(true);
 
   /// Open the wizard again to replace the templates with a new generated plan.
-  void startPlanRebuild() => _setOnboarded(false);
+  void startPlanRebuild() {
+    _wizardOpenedByUser = true;
+    _setOnboarded(false);
+  }
 
   void _inputsChanged() {
     if (_disposed) return;
@@ -287,6 +297,7 @@ class AppServices {
   /// Removes all of this device's data (the account is being deleted) and empties what the screens show.
   Future<void> wipeLocalData() async {
     owner.clearAll();
+    _wizardOpenedByUser = false;
     onboarded.value = false;
     await Future.wait([workspace.load(), tracker.reload(), sync.load()]);
   }

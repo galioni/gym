@@ -3,7 +3,7 @@ import { useStaleReadGuard } from "../../sync/state/useStaleReadGuard";
 import { TemplateService } from "../../../application/workout/TemplateService";
 import { NO_TEMPLATES } from "../../../constants";
 import { SessionType, TemplateData, TemplateSectionKey, Templates } from "../../../types";
-import { TemplateValidationError, validateTemplateRows } from "../../../application/workout/templates/templateRules";
+import { sanitizeTemplates, TemplateValidationError, validateTemplateRows } from "../../../application/workout/templates/templateRules";
 import { CreateSessionTypeResult, DeleteSessionTypeResult, RenameSessionTypeResult } from "../../../application/workout/sessionTypes/sessionTypeRules";
 
 interface UseTemplatesResult {
@@ -151,7 +151,7 @@ export function useTemplates(service: TemplateService, reloadToken = 0): UseTemp
           ...current,
           [session]: {
             ...current[session],
-            [section]: service.getDefaultSection(session, section),
+            [section]: [],
           },
         };
         void track(service.saveTemplates(next)).catch(() => {
@@ -186,8 +186,9 @@ export function useTemplates(service: TemplateService, reloadToken = 0): UseTemp
 
   const replaceTemplates = useCallback(
     async (newTemplates: Templates): Promise<void> => {
-      setTemplates(newTemplates);
-      await track(service.saveTemplates(newTemplates));
+      const clean = sanitizeTemplates(newTemplates);
+      setTemplates(clean);
+      await track(service.saveTemplates(clean));
     },
     [service, track]
   );
@@ -205,6 +206,12 @@ export function useTemplates(service: TemplateService, reloadToken = 0): UseTemp
         await track(service.saveTemplates(result.templates));
         return result;
       } catch {
+        // Not persisted: take the new session back out so it cannot appear (and hasSessions cannot flip).
+        const { sessionType } = result;
+        setTemplates((current) => {
+          const { [sessionType]: _unsaved, ...rest } = current;
+          return rest as Templates;
+        });
         setLastError("Failed to save template changes.");
         return {
           status: "error",

@@ -388,7 +388,7 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
             className="gap-1.5 text-xs"
             onClick={() => {
               onResetSection(session, section);
-              showToast({ tone: "info", title: "Section reset to defaults" });
+              showToast({ tone: "info", title: "Section cleared" });
             }}
           >
             <RotateCcw size={13} />

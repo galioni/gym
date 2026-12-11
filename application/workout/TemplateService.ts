@@ -1,13 +1,12 @@
 import { NO_TEMPLATES } from "../../constants";
 import { TemplateRepository } from "../../interfaces/workout/TemplateRepository";
-import { SessionType, TemplateData, TemplateSectionKey, Templates } from "../../types";
+import { SessionType, Templates } from "../../types";
 import { sanitizeTemplates } from "./templates/templateRules";
 import {
   createSessionType,
   CreateSessionTypeResult,
   deleteSessionType,
   DeleteSessionTypeResult,
-  getDefaultTemplate,
   renameSessionType,
   RenameSessionTypeResult,
 } from "./sessionTypes/sessionTypeRules";
@@ -24,13 +23,6 @@ export class TemplateService {
 
   public async saveTemplates(templates: Templates): Promise<void> {
     await this.repository.writeTemplates(sanitizeTemplates(templates));
-  }
-
-  public getDefaultSection(
-    session: SessionType,
-    section: TemplateSectionKey
-  ): TemplateData["warmup"] {
-    return getDefaultTemplate(session)[section].map((row) => ({ ...row }));
   }
 
   public createSessionType(templates: Templates, label: string): CreateSessionTypeResult {

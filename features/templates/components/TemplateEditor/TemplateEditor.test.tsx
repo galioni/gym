@@ -54,3 +54,34 @@ describe("TemplateEditor with no sessions", () => {
     await waitFor(() => expect(onCreateSessionType).toHaveBeenCalledWith("Yoga"));
   });
 });
+
+describe("TemplateEditor reset", () => {
+  afterEach(cleanup);
+
+  it("says the section was cleared, since reset now empties it", () => {
+    const onResetSection = vi.fn();
+    const feedback = { showToast: vi.fn(), confirm: vi.fn() } as unknown as FeedbackContextValue;
+    render(
+      <FeedbackContext.Provider value={feedback}>
+        <TemplateEditor
+          templates={{ yoga: { warmup: [], main: [] } }}
+          sessionOptions={[{ value: "yoga", label: "Yoga" }]}
+          saveError={null}
+          exerciseLibrary={[]}
+          onSaveSection={vi.fn().mockReturnValue([])}
+          onSaveVideoUrl={vi.fn()}
+          onUndoSection={vi.fn()}
+          onResetSection={onResetSection}
+          onCreateSessionType={vi.fn()}
+          onRenameSessionType={vi.fn()}
+          onDeleteSessionType={vi.fn()}
+        />
+      </FeedbackContext.Provider>
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Reset/ }));
+
+    expect(onResetSection).toHaveBeenCalledWith("yoga", "main");
+    expect(feedback.showToast).toHaveBeenCalledWith({ tone: "info", title: "Section cleared" });
+  });
+});

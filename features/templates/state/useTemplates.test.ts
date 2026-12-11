@@ -9,7 +9,6 @@ function makeService(overrides: Partial<Record<string, unknown>> = {}): Template
   return {
     loadTemplates: vi.fn().mockResolvedValue({ ...SAMPLE_TEMPLATES }),
     saveTemplates: vi.fn().mockResolvedValue(undefined),
-    getDefaultSection: vi.fn().mockReturnValue([]),
     createSessionType: vi.fn().mockReturnValue({
       status: "success",
       sessionType: "yoga",
@@ -130,11 +129,8 @@ describe("useTemplates", () => {
     });
   });
 
-  it("resetSectionTemplate reverts section to service default", async () => {
-    const defaultRows = [{ text: "Default warmup", target: "2 min" }];
-    const service = makeService({
-      getDefaultSection: vi.fn().mockReturnValue(defaultRows),
-    });
+  it("resetSectionTemplate empties the section and saves", async () => {
+    const service = makeService();
     const { result } = renderHook(() => useTemplates(service));
     await waitFor(() => expect(result.current.isLoaded).toBe(true));
 
@@ -143,7 +139,7 @@ describe("useTemplates", () => {
     });
 
     await waitFor(() => {
-      expect(result.current.templates.gym.warmup).toEqual(defaultRows);
+      expect(result.current.templates.gym.warmup).toEqual([]);
     });
     expect(service.saveTemplates).toHaveBeenCalled();
   });
@@ -179,6 +175,47 @@ describe("useTemplates", () => {
     expect(addResult!.sessionType).toBe("yoga");
     expect(result.current.templates).toHaveProperty("yoga");
     expect(service.saveTemplates).toHaveBeenCalled();
+  });
+
+  it("replaceTemplates never lets the reserved 'unassigned' id into memory or storage", async () => {
+    const service = makeService({ loadTemplates: vi.fn().mockResolvedValue({}) });
+    const { result } = renderHook(() => useTemplates(service));
+    await waitFor(() => expect(result.current.isLoaded).toBe(true));
+
+    await act(async () => {
+      await result.current.replaceTemplates({
+        unassigned: { warmup: [], main: [] },
+        push: { warmup: [], main: [] },
+      } as Templates);
+    });
+
+    expect(Object.keys(result.current.templates)).toEqual(["push"]);
+    expect(service.saveTemplates).toHaveBeenCalledWith(expect.not.objectContaining({ unassigned: expect.anything() }));
+  });
+
+  it("addSessionType rolls the new session back out of memory when the save fails", async () => {
+    const service = makeService({
+      loadTemplates: vi.fn().mockResolvedValue({}),
+      saveTemplates: vi.fn().mockRejectedValue(new Error("offline")),
+      createSessionType: vi.fn().mockReturnValue({
+        status: "success",
+        sessionType: "yoga",
+        message: 'Session type "Yoga" added.',
+        templates: { yoga: { warmup: [], main: [] } } as Templates,
+      }),
+    });
+    const { result } = renderHook(() => useTemplates(service));
+    await waitFor(() => expect(result.current.isLoaded).toBe(true));
+
+    let addResult: Awaited<ReturnType<typeof result.current.addSessionType>>;
+    await act(async () => {
+      addResult = await result.current.addSessionType("Yoga");
+    });
+
+    expect(addResult!.status).toBe("error");
+    expect(addResult!.message).toBe("Failed to save template changes.");
+    expect(result.current.templates).toEqual({});
+    expect(result.current.lastError).toBe("Failed to save template changes.");
   });
 
   it("addSessionType returns error without updating state when creation fails", async () => {

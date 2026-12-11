@@ -18,6 +18,7 @@ import { deriveSyncStatus } from "./application/sync/syncStatus";
 import { useWorkoutKeyboardShortcuts } from "./features/app-shell/hooks/useWorkoutKeyboardShortcuts";
 import { useModalFocus } from "./features/app-shell/hooks/useModalFocus";
 import { useCreateFirstSession } from "./features/app-shell/hooks/useCreateFirstSession";
+import { isPlanWizardProtected, shouldMarkOnboardedOnReload } from "./features/app-shell/planWizardGuard";
 import { DashboardContent } from "./features/app-shell/components/DashboardContent/DashboardContent";
 import { OfflineBanner } from "./components/OfflineBanner";
 import { UpdateBanner } from "./components/UpdateBanner";
@@ -181,12 +182,16 @@ function App() {
   // Same protection for the wizard opened from the empty state ("generate with AI"), where no plan params exist yet.
   const isWizardOpenedFromEmptyStateRef = useRef(false);
   useEffect(() => {
-    isRebuildingPlanRef.current =
-      !hasOnboarded && (savedPlanParams !== null || isWizardOpenedFromEmptyStateRef.current);
+    isRebuildingPlanRef.current = isPlanWizardProtected({
+      hasOnboarded,
+      hasSavedPlanParams: savedPlanParams !== null,
+      openedFromEmptyState: isWizardOpenedFromEmptyStateRef.current,
+    });
   });
   const reloadFromStorage = useCallback(() => {
     // Templates or workouts arriving from the cloud mean this account is already set up: skip onboarding.
-    if (!isRebuildingPlanRef.current && !isWizardOpenedFromEmptyStateRef.current && (localStorage.getItem(TEMPLATE_STORAGE_KEY) || localStorage.getItem(STORAGE_KEY))) {
+    const hasStoredData = Boolean(localStorage.getItem(TEMPLATE_STORAGE_KEY) || localStorage.getItem(STORAGE_KEY));
+    if (shouldMarkOnboardedOnReload({ isWizardProtected: isRebuildingPlanRef.current, hasStoredData })) {
       localStorage.setItem(ONBOARDING_STORAGE_KEY, "true");
       setHasOnboarded(true);
     }
@@ -404,7 +409,9 @@ function App() {
   // No confirm: with zero sessions there is no plan to lose.
   const handleGenerateWithAi = useCallback(() => {
     // Mark the wizard as open before state settles, so a reload/sync cannot dismiss it mid-flow.
+    // The render effect would only protect it after the next render, so protect it now too.
     isWizardOpenedFromEmptyStateRef.current = true;
+    isRebuildingPlanRef.current = true;
     localStorage.removeItem(ONBOARDING_STORAGE_KEY);
     setHasOnboarded(false);
   }, []);

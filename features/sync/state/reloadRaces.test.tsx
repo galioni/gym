@@ -40,7 +40,6 @@ describe("useTemplates re-reading while the person edits", () => {
       saveTemplates: vi.fn(async (next: Templates) => {
         stored = structuredClone(next);
       }),
-      getDefaultSection: vi.fn().mockReturnValue([]),
     } as unknown as TemplateService;
     return { service, hold: () => (holdNext = true), release: held.open, stored: () => stored };
   }

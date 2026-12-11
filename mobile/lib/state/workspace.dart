@@ -173,8 +173,7 @@ class Workspace extends ChangeNotifier {
   Future<void> resetSection(String session, WorkoutSection section) async {
     final current = _templateOf(session);
     _history.putIfAbsent(session, () => {})[section] = _rows(current, section);
-    final defaults = _rows(getDefaultTemplate(session), section);
-    await _persistTemplates({..._templates, session: _withRows(current, section, defaults)});
+    await _persistTemplates({..._templates, session: _withRows(current, section, _rows(emptyTemplate, section))});
   }
 
   /// Sets or clears (null or empty) the "Watch" link of a whole session.
@@ -198,13 +197,20 @@ class Workspace extends ChangeNotifier {
   /// Replaces every template at once (a freshly generated plan).
   Future<void> replaceTemplates(Templates next) async {
     _history.clear();
-    if (!await _persistTemplates(next)) throw StateError(templateSaveFailed);
+    // Same treatment as stored data, so nothing the storage would drop (the reserved "unassigned" id) shows up meanwhile.
+    if (!await _persistTemplates(sanitizeTemplates(templatesToJson(next)))) throw StateError(templateSaveFailed);
   }
 
   Future<SessionTypeResult> addSessionType(String label) async {
     final result = createSessionType(_templates, label);
     if (!result.ok || result.templates == null) return result;
     if (!await _persistTemplates(result.templates!)) {
+      // Not persisted: take the new session back out so it cannot appear (and the account cannot gain its first one).
+      _templates = {
+        for (final e in _templates.entries)
+          if (e.key != result.sessionType) e.key: e.value,
+      };
+      _changed();
       return const SessionTypeResult(RuleStatus.error, templateSaveFailed);
     }
     return result;

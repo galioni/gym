@@ -46,8 +46,9 @@ test.describe("No sessions yet (empty state)", () => {
     await page.getByLabel("Session name").fill("!!!");
     await page.getByRole("button", { name: "Create session" }).click();
 
-    await expect(page.getByRole("alert").filter({ hasText: /\S/ }).first()).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "Enter a session type name using letters or numbers." })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Create your first session" })).toBeVisible();
+    await expect(page.getByLabel("Session name")).toHaveValue("!!!");
   });
 
   test("a stored swim day with no sessions is still listed in History", async ({ page }) => {

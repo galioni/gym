@@ -1,43 +1,29 @@
-import React, { act } from "react";
-import { createRoot, Root } from "react-dom/client";
+import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useWorkoutTracker } from "./useWorkoutTracker";
-import { WorkoutDataService } from "../../../application/workout/WorkoutDataService";
-import { WorkoutDataRepository } from "../../../interfaces/workout/WorkoutDataRepository";
+import { mountTracker } from "./trackerHarness.testSupport";
 import { SAMPLE_TEMPLATES } from "../../../application/workout/templates/sampleTemplates.testSupport";
 import { createEmptyDay, toLocalDateKey } from "../../../utils";
 import { DayData, Templates } from "../../../types";
 import { NO_TEMPLATES, UNASSIGNED_SESSION_TYPE } from "../../../constants";
 
-interface TrackerTestState {
-  currentDate: string;
-  currentDay: DayData;
-  setCurrentDate: (date: string) => void;
-  changeSessionType: (sessionType: string) => void;
-  allData: Record<string, DayData>;
-  updateDay: (updates: Partial<DayData>) => void;
-  updateDayDebounced: (updates: Partial<DayData>) => void;
-  clearCurrentDay: () => void;
-  duplicatePreviousDayNotesAndWeight: () => boolean;
-}
-
 describe("useWorkoutTracker", () => {
-  let container: HTMLDivElement | null = null;
-  let root: Root | null = null;
+  let unmount: (() => void) | null = null;
+  const mountEmptyTracker = async (...args: Parameters<typeof mountTracker>) => {
+    const mounted = await mountTracker(...args);
+    unmount = mounted.unmount;
+    return mounted;
+  };
 
   afterEach(() => {
-    act(() => {
-      root?.unmount();
-    });
-    container?.remove();
+    unmount?.();
+    unmount = null;
   });
 
   it("uses local date keys and duplicates previous-day notes/weight", async () => {
-    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const date = "2026-02-18";
     const previousDate = "2026-02-17";
-    const repository: WorkoutDataRepository = {
-      readAll: vi.fn().mockResolvedValue({
+    const { getLatest } = await mountEmptyTracker(
+      {
         [previousDate]: {
           ...createEmptyDay(previousDate, "gym", SAMPLE_TEMPLATES),
           warmupNotes: "Prev warmup",
@@ -45,36 +31,9 @@ describe("useWorkoutTracker", () => {
           checkNotes: "Prev check",
           weight: "81.2",
         },
-      }),
-      writeAll: vi.fn().mockResolvedValue(undefined),
-      readSnapshot: vi.fn().mockResolvedValue(null),
-      writeSnapshot: vi.fn().mockResolvedValue(undefined),
-    };
-    const service = new WorkoutDataService(repository);
-    let latest: TrackerTestState | null = null;
-    const getLatest = () => {
-      if (!latest) {
-        throw new Error("Hook state is not ready");
-      }
-      return latest;
-    };
-
-    const Harness = () => {
-      latest = useWorkoutTracker(service, SAMPLE_TEMPLATES);
-      return null;
-    };
-
-    container = document.createElement("div");
-    document.body.appendChild(container);
-    const rootInstance = createRoot(container);
-    root = rootInstance;
-
-    await act(async () => {
-      rootInstance.render(<Harness />);
-    });
-    await act(async () => {
-      await Promise.resolve();
-    });
+      },
+      SAMPLE_TEMPLATES
+    );
 
     expect(getLatest().currentDate).toBe(toLocalDateKey(new Date()));
 
@@ -101,33 +60,6 @@ describe("useWorkoutTracker", () => {
     expect(getLatest().currentDay.checkNotes).toBe("Prev check");
     expect(getLatest().currentDay.weight).toBe("81.2");
   });
-
-  async function mountEmptyTracker(stored: Record<string, DayData> = {}, templates: Templates = NO_TEMPLATES) {
-    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-    const repository: WorkoutDataRepository = {
-      readAll: vi.fn().mockResolvedValue(stored),
-      writeAll: vi.fn().mockResolvedValue(undefined),
-      readSnapshot: vi.fn().mockResolvedValue(null),
-      writeSnapshot: vi.fn().mockResolvedValue(undefined),
-    };
-    const service = new WorkoutDataService(repository);
-    const state: { latest: TrackerTestState | null } = { latest: null };
-    const Harness = () => {
-      state.latest = useWorkoutTracker(service, templates);
-      return null;
-    };
-    container = document.createElement("div");
-    document.body.appendChild(container);
-    const rootInstance = createRoot(container);
-    root = rootInstance;
-    await act(async () => {
-      rootInstance.render(<Harness />);
-    });
-    await act(async () => {
-      await Promise.resolve();
-    });
-    return { repository, getLatest: () => state.latest as TrackerTestState };
-  }
 
   it("starts an empty day unassigned and persists nothing until the user changes it", async () => {
     const { repository, getLatest } = await mountEmptyTracker();

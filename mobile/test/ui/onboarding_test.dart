@@ -176,6 +176,30 @@ void main() {
     });
   });
 
+  group('generate with AI from the empty state', () {
+    uiTest('is not dismissed by synced data, and is cleared by skipping', (tester) async {
+      final h = await openWizard(tester);
+      await tester.tap(find.text("Skip — I'll set up my plan manually"));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('or generate a plan with AI'));
+      await tester.pumpAndSettle();
+      expect(find.text('Build your plan'), findsOneWidget);
+      expect(h.services.workspace.planParams, isNull, reason: 'no plan details exist yet, unlike a rebuild');
+
+      await h.services.templateRepo.writeTemplates({'yoga': const TemplateData(main: [TemplateRow(id: 'm', text: 'Flow')])});
+      await h.services.workoutRepo.saveDay(mkDay('2026-10-02', 'synced from another device'));
+      await h.services.reloadFromStorage();
+      await tester.pumpAndSettle();
+      expect(find.text('Build your plan'), findsOneWidget, reason: 'data arriving must not close the wizard mid-flow');
+      expect(h.services.onboarded.value, isFalse);
+
+      await tester.tap(find.text("Skip — I'll set up my plan manually"));
+      await tester.pumpAndSettle();
+      expect(find.text('Build your plan'), findsNothing);
+      expect(h.services.onboarded.value, isTrue);
+    });
+  });
+
   group('AI plan in Settings', () {
     Future<Harness> signedInWithPlan(WidgetTester tester) async {
       final h = await openWizard(tester);
