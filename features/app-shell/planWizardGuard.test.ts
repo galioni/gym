@@ -3,20 +3,20 @@ import { isPlanWizardProtected, shouldMarkOnboardedOnReload } from "./planWizard
 
 describe("isPlanWizardProtected", () => {
   it("protects the wizard opened to rebuild an existing plan", () => {
-    expect(isPlanWizardProtected({ hasOnboarded: false, hasSavedPlanParams: true, openedFromEmptyState: false })).toBe(true);
+    expect(isPlanWizardProtected({ hasOnboarded: false, hasSavedPlanParams: true, openedByUser: false })).toBe(true);
   });
 
-  it("protects the wizard opened from the empty state, where no plan params exist yet", () => {
-    expect(isPlanWizardProtected({ hasOnboarded: false, hasSavedPlanParams: false, openedFromEmptyState: true })).toBe(true);
+  it("protects the wizard the user opened (empty state, or Regenerate in Settings for a hand-built plan) when no plan params exist", () => {
+    expect(isPlanWizardProtected({ hasOnboarded: false, hasSavedPlanParams: false, openedByUser: true })).toBe(true);
   });
 
   it("does not protect the first-run wizard of an account with nothing saved", () => {
-    expect(isPlanWizardProtected({ hasOnboarded: false, hasSavedPlanParams: false, openedFromEmptyState: false })).toBe(false);
+    expect(isPlanWizardProtected({ hasOnboarded: false, hasSavedPlanParams: false, openedByUser: false })).toBe(false);
   });
 
   it("protects nothing once onboarded, even with plan params saved", () => {
-    expect(isPlanWizardProtected({ hasOnboarded: true, hasSavedPlanParams: true, openedFromEmptyState: false })).toBe(false);
-    expect(isPlanWizardProtected({ hasOnboarded: true, hasSavedPlanParams: false, openedFromEmptyState: true })).toBe(false);
+    expect(isPlanWizardProtected({ hasOnboarded: true, hasSavedPlanParams: true, openedByUser: false })).toBe(false);
+    expect(isPlanWizardProtected({ hasOnboarded: true, hasSavedPlanParams: false, openedByUser: true })).toBe(false);
   });
 });
 
@@ -34,12 +34,12 @@ describe("shouldMarkOnboardedOnReload", () => {
   });
 
   it("wizard opened from the empty state stays open across a reload with data", () => {
-    const protectedWizard = isPlanWizardProtected({ hasOnboarded: false, hasSavedPlanParams: false, openedFromEmptyState: true });
+    const protectedWizard = isPlanWizardProtected({ hasOnboarded: false, hasSavedPlanParams: false, openedByUser: true });
     expect(shouldMarkOnboardedOnReload({ isWizardProtected: protectedWizard, hasStoredData: true })).toBe(false);
   });
 
   it("once the wizard is completed or skipped (flag cleared, onboarded) it is no longer protected", () => {
-    const afterFinish = isPlanWizardProtected({ hasOnboarded: true, hasSavedPlanParams: false, openedFromEmptyState: false });
+    const afterFinish = isPlanWizardProtected({ hasOnboarded: true, hasSavedPlanParams: false, openedByUser: false });
     expect(afterFinish).toBe(false);
     expect(shouldMarkOnboardedOnReload({ isWizardProtected: afterFinish, hasStoredData: true })).toBe(true);
   });
