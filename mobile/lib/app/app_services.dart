@@ -209,6 +209,7 @@ class AppServices {
   /// This device's setup flag, except that templates or workouts already in storage (from an earlier install, or arriving from the
   /// cloud) mean the account is set up: the wizard is skipped.
   Future<void> _resolveOnboarded() async {
+    _wizardOpenedByUser = false; // a new account (or a fresh read) starts without a wizard the user opened
     onboarded.value = database.readDoc(_onboardedKey) == true;
     await _markOnboardedIfDataExists();
   }
