@@ -205,6 +205,12 @@ export function useTemplates(service: TemplateService, reloadToken = 0): UseTemp
         await track(service.saveTemplates(result.templates));
         return result;
       } catch {
+        // Not persisted: take the new session back out so it cannot appear (and hasSessions cannot flip).
+        const { sessionType } = result;
+        setTemplates((current) => {
+          const { [sessionType]: _unsaved, ...rest } = current;
+          return rest as Templates;
+        });
         setLastError("Failed to save template changes.");
         return {
           status: "error",

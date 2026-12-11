@@ -181,6 +181,31 @@ describe("useTemplates", () => {
     expect(service.saveTemplates).toHaveBeenCalled();
   });
 
+  it("addSessionType rolls the new session back out of memory when the save fails", async () => {
+    const service = makeService({
+      loadTemplates: vi.fn().mockResolvedValue({}),
+      saveTemplates: vi.fn().mockRejectedValue(new Error("offline")),
+      createSessionType: vi.fn().mockReturnValue({
+        status: "success",
+        sessionType: "yoga",
+        message: 'Session type "Yoga" added.',
+        templates: { yoga: { warmup: [], main: [] } } as Templates,
+      }),
+    });
+    const { result } = renderHook(() => useTemplates(service));
+    await waitFor(() => expect(result.current.isLoaded).toBe(true));
+
+    let addResult: Awaited<ReturnType<typeof result.current.addSessionType>>;
+    await act(async () => {
+      addResult = await result.current.addSessionType("Yoga");
+    });
+
+    expect(addResult!.status).toBe("error");
+    expect(addResult!.message).toBe("Failed to save template changes.");
+    expect(result.current.templates).toEqual({});
+    expect(result.current.lastError).toBe("Failed to save template changes.");
+  });
+
   it("addSessionType returns error without updating state when creation fails", async () => {
     const service = makeService({
       createSessionType: vi.fn().mockReturnValue({
