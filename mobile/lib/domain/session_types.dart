@@ -29,8 +29,6 @@ class SessionOption {
 const _sessionTypeIdMaxLength = 32;
 const _reservedNameMessage = 'The name "Unassigned" is reserved. Choose another name.';
 
-TemplateData getDefaultTemplate(String sessionType) => emptyTemplate;
-
 final _separators = RegExp(r'[-_\s]+');
 
 String getSessionLabel(String sessionType) {

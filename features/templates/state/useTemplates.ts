@@ -151,7 +151,7 @@ export function useTemplates(service: TemplateService, reloadToken = 0): UseTemp
           ...current,
           [session]: {
             ...current[session],
-            [section]: service.getDefaultSection(session, section),
+            [section]: [],
           },
         };
         void track(service.saveTemplates(next)).catch(() => {

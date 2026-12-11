@@ -173,8 +173,7 @@ class Workspace extends ChangeNotifier {
   Future<void> resetSection(String session, WorkoutSection section) async {
     final current = _templateOf(session);
     _history.putIfAbsent(session, () => {})[section] = _rows(current, section);
-    final defaults = _rows(getDefaultTemplate(session), section);
-    await _persistTemplates({..._templates, session: _withRows(current, section, defaults)});
+    await _persistTemplates({..._templates, session: _withRows(current, section, _rows(emptyTemplate, section))});
   }
 
   /// Sets or clears (null or empty) the "Watch" link of a whole session.

@@ -65,12 +65,6 @@ describe("TemplateService", () => {
     expect(written.gym.warmup).toEqual([]);
   });
 
-  it("getDefaultSection returns an empty section", () => {
-    const service = new TemplateService(makeRepository());
-
-    expect(service.getDefaultSection("gym", "warmup")).toEqual([]);
-  });
-
   it("createSessionType returns success result with empty template for new label", () => {
     const service = new TemplateService(makeRepository());
 

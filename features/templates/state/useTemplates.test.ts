@@ -9,7 +9,6 @@ function makeService(overrides: Partial<Record<string, unknown>> = {}): Template
   return {
     loadTemplates: vi.fn().mockResolvedValue({ ...SAMPLE_TEMPLATES }),
     saveTemplates: vi.fn().mockResolvedValue(undefined),
-    getDefaultSection: vi.fn().mockReturnValue([]),
     createSessionType: vi.fn().mockReturnValue({
       status: "success",
       sessionType: "yoga",
@@ -130,11 +129,8 @@ describe("useTemplates", () => {
     });
   });
 
-  it("resetSectionTemplate reverts section to service default", async () => {
-    const defaultRows = [{ text: "Default warmup", target: "2 min" }];
-    const service = makeService({
-      getDefaultSection: vi.fn().mockReturnValue(defaultRows),
-    });
+  it("resetSectionTemplate empties the section and saves", async () => {
+    const service = makeService();
     const { result } = renderHook(() => useTemplates(service));
     await waitFor(() => expect(result.current.isLoaded).toBe(true));
 
@@ -143,7 +139,7 @@ describe("useTemplates", () => {
     });
 
     await waitFor(() => {
-      expect(result.current.templates.gym.warmup).toEqual(defaultRows);
+      expect(result.current.templates.gym.warmup).toEqual([]);
     });
     expect(service.saveTemplates).toHaveBeenCalled();
   });
