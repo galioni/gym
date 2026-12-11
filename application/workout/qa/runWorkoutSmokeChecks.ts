@@ -1,6 +1,6 @@
 import { WorkoutDataService } from "../WorkoutDataService";
 import { WorkoutDataRepository } from "../../../interfaces/workout/WorkoutDataRepository";
-import { DayData } from "../../../types";
+import { DayData, Templates } from "../../../types";
 import { createEmptyDay } from "../../../utils";
 import {
   clearDayKeepingSession,
@@ -39,12 +39,19 @@ class InMemoryWorkoutRepository implements WorkoutDataRepository {
   }
 }
 
+const SMOKE_TEMPLATES: Templates = {
+  tennis: {
+    warmup: [{ text: "Smoke warm-up", target: "" }],
+    main: [{ text: "Smoke main", target: "" }],
+  },
+};
+
 /**
  * Shared smoke-check suite used by the QA panel to avoid duplicating transition assertions.
  */
 export async function runWorkoutSmokeChecks(date = "2026-02-17"): Promise<SmokeCaseResult[]> {
   const results: SmokeCaseResult[] = [];
-  const baseDay = createEmptyDay(date, "tennis");
+  const baseDay = createEmptyDay(date, "tennis", SMOKE_TEMPLATES);
 
   const toggledDay = toggleItemInSection(baseDay, "warmup", baseDay.warmup[0]?.id ?? "", true);
   results.push({

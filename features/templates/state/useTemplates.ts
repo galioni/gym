@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useStaleReadGuard } from "../../sync/state/useStaleReadGuard";
 import { TemplateService } from "../../../application/workout/TemplateService";
-import { TEMPLATES } from "../../../constants";
+import { NO_TEMPLATES } from "../../../constants";
 import { SessionType, TemplateData, TemplateSectionKey, Templates } from "../../../types";
 import { TemplateValidationError, validateTemplateRows } from "../../../application/workout/templates/templateRules";
 import { CreateSessionTypeResult, DeleteSessionTypeResult, RenameSessionTypeResult } from "../../../application/workout/sessionTypes/sessionTypeRules";
@@ -28,7 +28,7 @@ interface UseTemplatesResult {
  * Manages editable session templates and persists user changes.
  */
 export function useTemplates(service: TemplateService, reloadToken = 0): UseTemplatesResult {
-  const [templates, setTemplates] = useState<Templates>(TEMPLATES);
+  const [templates, setTemplates] = useState<Templates>(NO_TEMPLATES);
   const { track, readFresh } = useStaleReadGuard();
   const [isLoaded, setIsLoaded] = useState(false);
   const [lastError, setLastError] = useState<string | null>(null);
@@ -74,6 +74,7 @@ export function useTemplates(service: TemplateService, reloadToken = 0): UseTemp
 
       setLastError(null);
       setTemplates((previous) => {
+        if (!previous[session]) return previous;
         setHistory((historyState) => ({
           ...historyState,
           [session]: {
@@ -108,6 +109,7 @@ export function useTemplates(service: TemplateService, reloadToken = 0): UseTemp
 
       setLastError(null);
       setTemplates((current) => {
+        if (!current[session]) return current;
         const next = {
           ...current,
           [session]: {
@@ -136,6 +138,7 @@ export function useTemplates(service: TemplateService, reloadToken = 0): UseTemp
     (session: SessionType, section: TemplateSectionKey) => {
       setLastError(null);
       setTemplates((current) => {
+        if (!current[session]) return current;
         setHistory((historyState) => ({
           ...historyState,
           [session]: {
@@ -164,6 +167,7 @@ export function useTemplates(service: TemplateService, reloadToken = 0): UseTemp
     (session: SessionType, videoUrl: string | undefined) => {
       setLastError(null);
       setTemplates((previous) => {
+        if (!previous[session]) return previous;
         const next = {
           ...previous,
           [session]: {

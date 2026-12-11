@@ -27,7 +27,7 @@ export const MobileSessionControls: React.FC<MobileSessionControlsProps> = ({
     <div className="md:hidden bg-surface/50 border border-border rounded-2xl p-3 space-y-3 motion-rise">
       <div className="flex items-end gap-3">
         <div className="space-y-1">
-          <label className="text-xs text-labelTertiary font-medium uppercase tracking-[0.14em] flex items-center gap-1.5">
+          <label className="h-5 text-xs text-labelTertiary font-medium uppercase tracking-[0.14em] flex items-center gap-1.5">
             <Calendar size={12} /> Date
             {isToday && (
               <span className="text-[9px] font-bold uppercase tracking-wider text-primary border border-primary/30 bg-primary/10 px-1 py-0 rounded">
@@ -45,7 +45,7 @@ export const MobileSessionControls: React.FC<MobileSessionControlsProps> = ({
           />
         </div>
         <div className="flex-1 space-y-1 min-w-0">
-          <label className="text-xs text-labelTertiary font-medium uppercase tracking-[0.14em] flex items-center gap-1.5">
+          <label className="h-5 text-xs text-labelTertiary font-medium uppercase tracking-[0.14em] flex items-center gap-1.5">
             <Activity size={12} /> Session
           </label>
           <select

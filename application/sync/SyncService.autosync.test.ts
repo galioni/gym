@@ -11,7 +11,7 @@ import { EMPTY_SYNC_BASE, SyncBase } from "./syncMerge";
 import { CloudLimitError, describeLimit } from "./syncErrors";
 import { DayData, Plan } from "../../types";
 import { createEmptyDay } from "../../utils";
-import { TEMPLATES } from "../../constants";
+import { SAMPLE_TEMPLATES } from "../workout/templates/sampleTemplates.testSupport";
 
 const D1 = "2026-10-01";
 const D2 = "2026-10-02";
@@ -19,7 +19,7 @@ const D3 = "2026-10-03";
 
 // createEmptyDay generates random item ids; fixtures must be deterministic so equal days hash equal.
 function day(date: string, notes = ""): DayData {
-  const base = createEmptyDay(date, "gym", TEMPLATES);
+  const base = createEmptyDay(date, "gym", SAMPLE_TEMPLATES);
   return {
     ...base,
     warmup: base.warmup.map((item, i) => ({ ...item, id: `${date}-w${i}` })),

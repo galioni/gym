@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createEmptyDay } from "../../../utils";
+import { SAMPLE_TEMPLATES } from "../templates/sampleTemplates.testSupport";
 import {
   applyDayUpdates,
   clearDayKeepingSession,
@@ -10,7 +11,7 @@ import {
 
 describe("WorkoutStateTransitions", () => {
   it("applies partial updates without mutating unrelated fields", () => {
-    const day = createEmptyDay("2026-02-17", "tennis");
+    const day = createEmptyDay("2026-02-17", "tennis", SAMPLE_TEMPLATES);
     const updated = applyDayUpdates(day, { warmupNotes: "Felt good" });
 
     expect(updated.warmupNotes).toBe("Felt good");
@@ -19,7 +20,7 @@ describe("WorkoutStateTransitions", () => {
   });
 
   it("toggles a warmup item state", () => {
-    const day = createEmptyDay("2026-02-17", "tennis");
+    const day = createEmptyDay("2026-02-17", "tennis", SAMPLE_TEMPLATES);
     const id = day.warmup[0].id;
 
     const updated = toggleItemInSection(day, "warmup", id, true);
@@ -28,7 +29,7 @@ describe("WorkoutStateTransitions", () => {
   });
 
   it("deletes an item from main section", () => {
-    const day = createEmptyDay("2026-02-17", "tennis");
+    const day = createEmptyDay("2026-02-17", "tennis", SAMPLE_TEMPLATES);
     const id = day.main[0].id;
 
     const updated = deleteItemInSection(day, "main", id);

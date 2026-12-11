@@ -7,7 +7,7 @@ import {
   getProgress,
   toLocalDateKey,
 } from "./utils";
-import { TEMPLATES } from "./constants";
+import { SAMPLE_TEMPLATES } from "./application/workout/templates/sampleTemplates.testSupport";
 import { DayData } from "./types";
 
 describe("generateId", () => {
@@ -78,13 +78,13 @@ describe("formatTimer", () => {
 
 describe("getProgress", () => {
   it("returns 0 when there are no items", () => {
-    const day = createEmptyDay("2026-01-01", "rest", TEMPLATES);
+    const day = createEmptyDay("2026-01-01", "rest", SAMPLE_TEMPLATES);
     expect(getProgress(day)).toBe(0);
   });
 
   it("returns 100 when all items are done", () => {
     const day: DayData = {
-      ...createEmptyDay("2026-01-01", "rest", TEMPLATES),
+      ...createEmptyDay("2026-01-01", "rest", SAMPLE_TEMPLATES),
       warmup: [{ id: "1", text: "Stretch", done: true }],
       main: [{ id: "2", text: "Run", done: true }],
     };
@@ -93,7 +93,7 @@ describe("getProgress", () => {
 
   it("returns 0 when no items are done", () => {
     const day: DayData = {
-      ...createEmptyDay("2026-01-01", "rest", TEMPLATES),
+      ...createEmptyDay("2026-01-01", "rest", SAMPLE_TEMPLATES),
       warmup: [{ id: "1", text: "Stretch", done: false }],
       main: [{ id: "2", text: "Run", done: false }],
     };
@@ -102,7 +102,7 @@ describe("getProgress", () => {
 
   it("returns rounded percentage for partial completion", () => {
     const day: DayData = {
-      ...createEmptyDay("2026-01-01", "rest", TEMPLATES),
+      ...createEmptyDay("2026-01-01", "rest", SAMPLE_TEMPLATES),
       warmup: [{ id: "1", text: "A", done: true }],
       main: [
         { id: "2", text: "B", done: false },
@@ -116,30 +116,30 @@ describe("getProgress", () => {
 
 describe("createEmptyDay", () => {
   it("creates a day with the correct date and session type", () => {
-    const day = createEmptyDay("2026-06-01", "gym", TEMPLATES);
+    const day = createEmptyDay("2026-06-01", "gym", SAMPLE_TEMPLATES);
     expect(day.date).toBe("2026-06-01");
     expect(day.sessionType).toBe("gym");
   });
 
   it("populates warmup and main from the template", () => {
-    const day = createEmptyDay("2026-06-01", "gym", TEMPLATES);
-    expect(day.warmup.length).toBe(TEMPLATES.gym.warmup.length);
-    expect(day.main.length).toBe(TEMPLATES.gym.main.length);
+    const day = createEmptyDay("2026-06-01", "gym", SAMPLE_TEMPLATES);
+    expect(day.warmup.length).toBe(SAMPLE_TEMPLATES.gym.warmup.length);
+    expect(day.main.length).toBe(SAMPLE_TEMPLATES.gym.main.length);
   });
 
   it("assigns unique ids to every item", () => {
-    const day = createEmptyDay("2026-06-01", "gym", TEMPLATES);
+    const day = createEmptyDay("2026-06-01", "gym", SAMPLE_TEMPLATES);
     const allIds = [...day.warmup, ...day.main].map((item) => item.id);
     expect(new Set(allIds).size).toBe(allIds.length);
   });
 
   it("initialises all items as not done", () => {
-    const day = createEmptyDay("2026-06-01", "gym", TEMPLATES);
+    const day = createEmptyDay("2026-06-01", "gym", SAMPLE_TEMPLATES);
     expect([...day.warmup, ...day.main].every((item) => !item.done)).toBe(true);
   });
 
   it("uses empty template when session type is unknown", () => {
-    const day = createEmptyDay("2026-06-01", "unknown-session", TEMPLATES);
+    const day = createEmptyDay("2026-06-01", "unknown-session", SAMPLE_TEMPLATES);
     expect(day.warmup).toEqual([]);
     expect(day.main).toEqual([]);
   });

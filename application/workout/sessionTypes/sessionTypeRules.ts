@@ -1,9 +1,4 @@
-import {
-  DEFAULT_SESSION_OPTIONS,
-  DEFAULT_SESSION_TYPE,
-  EMPTY_TEMPLATE,
-  TEMPLATES,
-} from "../../../constants";
+import { EMPTY_TEMPLATE, UNASSIGNED_SESSION_TYPE } from "../../../constants";
 import { SessionOption, SessionType, TemplateData, Templates } from "../../../types";
 
 export interface CreateSessionTypeResult {
@@ -28,8 +23,7 @@ export interface RenameSessionTypeResult {
 }
 
 const SESSION_TYPE_ID_MAX_LENGTH = 32;
-const BUILT_IN_LABELS = new Map(DEFAULT_SESSION_OPTIONS.map((option) => [option.value, option.label]));
-const BUILT_IN_ORDER = DEFAULT_SESSION_OPTIONS.map((option) => option.value);
+const RESERVED_NAME_MESSAGE = 'The name "Unassigned" is reserved. Choose another name.';
 
 export function cloneTemplateData(template: TemplateData): TemplateData {
   return {
@@ -38,16 +32,11 @@ export function cloneTemplateData(template: TemplateData): TemplateData {
   };
 }
 
-export function getDefaultTemplate(sessionType: SessionType): TemplateData {
-  return cloneTemplateData(TEMPLATES[sessionType] ?? EMPTY_TEMPLATE);
+export function getDefaultTemplate(_sessionType: SessionType): TemplateData {
+  return cloneTemplateData(EMPTY_TEMPLATE);
 }
 
 export function getSessionLabel(sessionType: SessionType): string {
-  const builtIn = BUILT_IN_LABELS.get(sessionType);
-  if (builtIn) {
-    return builtIn;
-  }
-
   return sessionType
     .split(/[-_\s]+/)
     .filter((part) => part.length > 0)
@@ -56,21 +45,14 @@ export function getSessionLabel(sessionType: SessionType): string {
 }
 
 export function getSessionOptions(templates: Templates): SessionOption[] {
-  const builtInSet = new Set(BUILT_IN_ORDER);
-  const toOption = (sessionType: string) => ({
-    value: sessionType,
-    label: templates[sessionType]?.label ?? getSessionLabel(sessionType),
-    focus: templates[sessionType]?.focus,
-    source: templates[sessionType]?.source,
-  });
-  const builtIns = BUILT_IN_ORDER
-    .filter((v) => templates[v] !== undefined)
-    .map(toOption);
-  const custom = Object.keys(templates)
-    .filter((v) => !builtInSet.has(v))
-    .map(toOption)
+  return Object.keys(templates)
+    .map((sessionType) => ({
+      value: sessionType,
+      label: templates[sessionType]?.label ?? getSessionLabel(sessionType),
+      focus: templates[sessionType]?.focus,
+      source: templates[sessionType]?.source,
+    }))
     .sort((a, b) => a.label.localeCompare(b.label));
-  return [...builtIns, ...custom];
 }
 
 export function normalizeSessionTypeId(value: string): SessionType | null {
@@ -91,6 +73,10 @@ export function createSessionType(templates: Templates, label: string): CreateSe
       status: "error",
       message: "Enter a session type name using letters or numbers.",
     };
+  }
+
+  if (sessionType === UNASSIGNED_SESSION_TYPE) {
+    return { status: "error", message: RESERVED_NAME_MESSAGE };
   }
 
   if (templates[sessionType]) {
@@ -120,9 +106,6 @@ export function createSessionType(templates: Templates, label: string): CreateSe
   };
 }
 
-export function isBuiltInSessionType(sessionType: SessionType): boolean {
-  return BUILT_IN_LABELS.has(sessionType);
-}
 
 export function deleteSessionType(
   templates: Templates,
@@ -151,6 +134,10 @@ export function renameSessionType(
   const trimmed = newLabel.trim();
   if (trimmed.length === 0 || !/[a-zA-Z0-9]/.test(trimmed)) {
     return { status: "error", message: "Enter a session type name using letters or numbers." };
+  }
+
+  if (normalizeSessionTypeId(trimmed) === UNASSIGNED_SESSION_TYPE) {
+    return { status: "error", message: RESERVED_NAME_MESSAGE };
   }
 
   const currentLabel = templates[oldType]?.label ?? getSessionLabel(oldType);
@@ -184,5 +171,5 @@ export function getValidSessionType(value: unknown): SessionType {
   if (typeof value === "string" && value.trim().length > 0) {
     return value.trim();
   }
-  return DEFAULT_SESSION_TYPE;
+  return UNASSIGNED_SESSION_TYPE;
 }

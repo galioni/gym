@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WorkoutDataService } from "../../../application/workout/WorkoutDataService";
 import { DayData, SessionType, Templates } from "../../../types";
+import { UNASSIGNED_SESSION_TYPE } from "../../../constants";
+import { getSessionOptions } from "../../../application/workout/sessionTypes/sessionTypeRules";
 import { createEmptyDay, fromLocalDateKey, toLocalDateKey } from "../../../utils";
 import {
   applyDayUpdates,
@@ -89,9 +91,15 @@ export function useWorkoutTracker(
     };
   }, []);
 
+  // An unstored day shows the first session by label; only with no sessions at all is it the in-memory "unassigned" placeholder.
+  const placeholderSessionType = useMemo(
+    () => getSessionOptions(templates)[0]?.value ?? UNASSIGNED_SESSION_TYPE,
+    [templates]
+  );
+
   const currentDay = useMemo(
-    () => allData[currentDate] || createEmptyDay(currentDate, "tennis", templates),
-    [allData, currentDate, templates]
+    () => allData[currentDate] || createEmptyDay(currentDate, placeholderSessionType, templates),
+    [allData, currentDate, placeholderSessionType, templates]
   );
 
   const usedSessionTypes = useMemo(
@@ -177,14 +185,16 @@ export function useWorkoutTracker(
   const updateDay = useCallback(
     (updates: Partial<DayData>, debounceMs = 0) => {
       setAllData((previousData) => {
-        const existingDay = previousData[currentDate] || createEmptyDay(currentDate, "tennis", templates);
+        const existingDay = previousData[currentDate] || createEmptyDay(currentDate, placeholderSessionType, templates);
         const updatedDay = applyDayUpdates(existingDay, updates);
+        // An unassigned placeholder day is in-memory only: it is stored once a real session is chosen.
+        if (!previousData[currentDate] && updatedDay.sessionType === UNASSIGNED_SESSION_TYPE) return previousData;
         const nextData = { ...previousData, [currentDate]: updatedDay };
         schedulePersist(nextData, debounceMs);
         return nextData;
       });
     },
-    [currentDate, schedulePersist, templates]
+    [currentDate, placeholderSessionType, schedulePersist, templates]
   );
 
   const updateDayDebounced = useCallback(

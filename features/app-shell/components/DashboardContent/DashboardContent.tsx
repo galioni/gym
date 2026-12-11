@@ -1,8 +1,10 @@
 import React from "react";
 import { Youtube } from "lucide-react";
 import { DayData, Plan, SessionOption } from "../../../../types";
+import { CreateSessionTypeResult } from "../../../../application/workout/sessionTypes/sessionTypeRules";
 import { DashboardWorkoutGrid } from "./DashboardWorkoutGrid";
 import { MobileSessionControls } from "./MobileSessionControls";
+import { NoSessionsEmptyState } from "./NoSessionsEmptyState";
 import { WeekPlanBar } from "./WeekPlanBar";
 
 interface DashboardContentProps {
@@ -24,6 +26,9 @@ interface DashboardContentProps {
   activePlan?: Plan | null;
   allData?: Record<string, DayData>;
   onSelectSessionType?: (sessionType: string) => void;
+  hasSessions: boolean;
+  onCreateFirstSession: (label: string) => Promise<CreateSessionTypeResult>;
+  onGenerateWithAi: () => void;
 }
 
 export const DashboardContent: React.FC<DashboardContentProps> = ({
@@ -44,11 +49,25 @@ export const DashboardContent: React.FC<DashboardContentProps> = ({
   activePlan,
   allData,
   onSelectSessionType,
+  hasSessions,
+  onCreateFirstSession,
+  onGenerateWithAi,
 }) => {
   const activeOption = sessionOptions.find((o) => o.value === currentDay.sessionType);
   const sessionLabel = activeOption?.label ?? currentDay.sessionType;
   const sessionFocus = activeOption?.focus;
   const isAiSession = activeOption?.source === "ai";
+
+  if (!hasSessions) {
+    return (
+      <main
+        className="max-w-5xl mx-auto p-4 md:p-6 space-y-5 sm:space-y-6"
+        style={{ paddingBottom: "calc(var(--sticky-footer-height, 0px) + 1rem)" }}
+      >
+        <NoSessionsEmptyState onCreate={onCreateFirstSession} onGenerateWithAi={onGenerateWithAi} />
+      </main>
+    );
+  }
 
   return (
     <main

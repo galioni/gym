@@ -4,9 +4,7 @@
 /// contract/sanitize.fixtures.json.
 ///
 /// Quirks carried over on purpose (changing them is a web + Dart + fixture change together):
-///  * day items lose `equipment` and `description` when sanitised;
-///  * a built-in session (tennis, gym, swim, rest) whose section is empty is refilled from the defaults;
-///  * a template section that sanitises to empty falls back to the built-in default for that session.
+///  * day items lose `equipment` and `description` when sanitised.
 ///
 /// One deliberate difference: where the web code would throw on a non-string `text`, this treats it as "".
 library;
@@ -43,12 +41,12 @@ String? _nonBlank(Object? v) {
   return t.isEmpty ? null : t;
 }
 
-String getValidSessionType(Object? value) => _nonBlank(value) ?? defaultSessionType;
+String getValidSessionType(Object? value) => _nonBlank(value) ?? unassignedSessionType;
 
 DayData createEmptyDay(
   String date,
   String sessionType, {
-  Templates templates = defaultTemplates,
+  Templates templates = noTemplates,
   IdGenerator idGen = generateId,
 }) {
   final template = templates[sessionType] ?? emptyTemplate;
@@ -95,7 +93,7 @@ List<WorkoutItem> _normalizeItems(Object? items, List<WorkoutItem> fallback, Str
 DayData sanitizeDayData(
   Object? raw,
   String date, {
-  Templates templates = defaultTemplates,
+  Templates templates = noTemplates,
   IdGenerator idGen = generateId,
 }) {
   final record = raw is Map ? raw.cast<String, Object?>() : const <String, Object?>{};
@@ -124,7 +122,7 @@ DayData sanitizeDayData(
 
 Map<String, DayData> sanitizeDayDataRecord(
   Object? raw, {
-  Templates templates = defaultTemplates,
+  Templates templates = noTemplates,
   IdGenerator idGen = generateId,
 }) {
   if (raw is! Map) return {};
@@ -186,7 +184,7 @@ Templates sanitizeTemplates(Object? payload, {IdGenerator idGen = generateId}) {
   for (final e in payload.entries) {
     final session = e.key as String;
     if (session.trim().isEmpty) continue;
-    out[session] = _sanitizeSessionTemplate(e.value, defaultTemplates[session] ?? emptyTemplate, idGen);
+    out[session] = _sanitizeSessionTemplate(e.value, emptyTemplate, idGen);
   }
   return out;
 }

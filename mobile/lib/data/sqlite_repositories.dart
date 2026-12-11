@@ -168,8 +168,8 @@ class SqliteTemplateRepository implements TemplateRepository {
     });
   }
 
-  /// Gives every stored row an id. The sanitiser refills an emptied built-in section from defaults that have none, and a row
-  /// without an id gets a new random one on every read, so the template would look changed to sync on every run. (The web
+  /// Gives every stored row an id. A row without an id gets a new random one on every read, so the template would look changed to
+  /// sync on every run. (The web
   /// app has the same quirk and avoids it only because its editor always saves ids.) Stored ids make reads stable.
   Templates _withRowIds(Templates templates) {
     List<TemplateRow> withIds(List<TemplateRow> rows) => [

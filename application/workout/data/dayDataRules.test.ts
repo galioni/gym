@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { sanitizeDayDataRecord } from "./dayDataRules";
-import { TEMPLATES } from "../../../constants";
+import { sanitizeDayData, sanitizeDayDataRecord } from "./dayDataRules";
+import { NO_TEMPLATES } from "../../../constants";
+import { SAMPLE_TEMPLATES } from "../templates/sampleTemplates.testSupport";
 
 describe("dayDataRules", () => {
   it("recovers malformed day payload", () => {
@@ -14,7 +15,7 @@ describe("dayDataRules", () => {
           warmupTimerMs: -20,
         },
       },
-      TEMPLATES
+      SAMPLE_TEMPLATES
     );
 
     expect(output[date].sessionType).toBe("gym");
@@ -22,5 +23,12 @@ describe("dayDataRules", () => {
     expect(output[date].main.length).toBeGreaterThan(0);
     expect(output[date].warmupTimerMs).toBe(0);
   });
-});
 
+  it("gives an empty warmup and main when no templates exist", () => {
+    const day = sanitizeDayData({ sessionType: "gym" }, "2026-02-18", NO_TEMPLATES);
+
+    expect(day.sessionType).toBe("gym");
+    expect(day.warmup).toEqual([]);
+    expect(day.main).toEqual([]);
+  });
+});

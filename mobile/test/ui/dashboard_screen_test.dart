@@ -3,7 +3,9 @@ import 'package:daily_grind/app/app_services.dart';
 import 'package:daily_grind/domain/models.dart';
 import 'package:daily_grind/domain/templates.dart';
 import 'package:daily_grind/sync/sync_types.dart';
+import 'package:daily_grind/ui/dashboard/no_sessions_card.dart';
 import 'package:daily_grind/ui/dashboard/notes_field.dart';
+import 'package:daily_grind/ui/dashboard/progress_footer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -55,10 +57,48 @@ void main() {
       expect(find.text('0%'), findsOneWidget);
     });
 
-    uiTest('an empty account starts on the built-in default session, ready to use', (tester) async {
+    uiTest('an empty account is asked for its first session, with no day controls', (tester) async {
       await pumpDashboard(tester);
-      expect(find.text('Tennis day (warm-up + strength mini)'), findsWidgets);
-      expect(find.text('2-3 min brisk walk / light jog'), findsOneWidget);
+      expect(find.byType(NoSessionsCard), findsOneWidget);
+      expect(find.text('Create your first session'), findsOneWidget);
+      expect(find.byType(ProgressFooter), findsNothing);
+      expect(find.text('Today'), findsNothing);
+    });
+
+    uiTest('creating the first session opens a day on it', (tester) async {
+      await pumpDashboard(tester);
+      await tester.enterText(find.byType(TextField), 'Workout A');
+      await tester.pump();
+      await tester.tap(find.text('Create session'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NoSessionsCard), findsNothing);
+      expect(find.text('Workout A'), findsWidgets);
+    });
+
+    uiTest('creating the first session leaves a stored orphan day alone and moves to today', (tester) async {
+      const orphanDate = '2026-09-20';
+      final orphan = DayData(
+        date: orphanDate,
+        sessionType: 'swim',
+        main: const [WorkoutItem(id: 'o1', text: '10 lengths')],
+        mainNotes: 'kept',
+      );
+      final h = await pumpDashboard(tester, seed: (s) => s.workoutRepo.saveDay(orphan));
+      h.services.tracker.setCurrentDate(orphanDate);
+      await tester.pumpAndSettle();
+      expect(find.byType(NoSessionsCard), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'Workout A');
+      await tester.pump();
+      await tester.tap(find.text('Create session'));
+      await tester.pumpAndSettle();
+
+      expect(h.services.tracker.currentDate, today);
+      final stored = await h.stored();
+      expect(stored[orphanDate]!.sessionType, 'swim');
+      expect(stored[orphanDate]!.main.single.text, '10 lengths');
+      expect(stored[orphanDate]!.mainNotes, 'kept');
+      expect(stored.containsKey(today), isFalse);
     });
 
     uiTest('a session with nothing in it says so', (tester) async {

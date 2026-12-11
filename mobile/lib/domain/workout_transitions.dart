@@ -24,7 +24,7 @@ DayData resetSectionsFromTemplate(
   String date,
   String sessionType,
   DayData day, {
-  Templates templates = defaultTemplates,
+  Templates templates = noTemplates,
   IdGenerator idGen = generateId,
 }) {
   final fresh = createEmptyDay(date, sessionType, templates: templates, idGen: idGen);
@@ -41,7 +41,7 @@ DayData resetSectionsFromTemplate(
 DayData clearDayKeepingSession(
   String date,
   String sessionType, {
-  Templates templates = defaultTemplates,
+  Templates templates = noTemplates,
   IdGenerator idGen = generateId,
 }) =>
     createEmptyDay(date, sessionType, templates: templates, idGen: idGen);

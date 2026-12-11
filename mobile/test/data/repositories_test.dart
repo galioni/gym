@@ -127,17 +127,13 @@ void main() {
       expect((await repo.readSnapshot())!.updatedAt, '2026-10-03T00:00:00.000Z');
     });
 
-    test('an emptied built-in section is refilled with ids that stay the same on every read', () async {
-      // The sanitiser refills it from defaults that have no ids, and a row without an id would get a new random one on
-      // every read (so sync would see the template as changed each time).
-      await repo.writeTemplates({'tennis': const TemplateData(main: [TemplateRow(id: 'm', text: 'Rally')])});
-      final first = (await repo.readTemplates())!['tennis']!;
-      final second = (await repo.readTemplates())!['tennis']!;
-      expect(first.warmup, isNotEmpty);
-      expect(first.warmup.every((r) => r.id != null && r.id!.isNotEmpty), isTrue);
-      expect(first.warmup.map((r) => r.id), second.warmup.map((r) => r.id));
-      expect(first.warmup.map((r) => r.text), contains('2-3 min brisk walk / light jog'));
+    test('an emptied section stays empty (nothing is refilled from defaults)', () async {
+      await repo.writeTemplates({'gym': const TemplateData(main: [TemplateRow(id: 'm', text: 'Rally')])});
+      final read = (await repo.readTemplates())!['gym']!;
+      expect(read.warmup, isEmpty);
+      expect(read.main.map((r) => r.text), ['Rally']);
     });
+
 
     test('keeps session order', () async {
       await repo.writeTemplates({'b': const TemplateData(), 'a': const TemplateData(), 'c': const TemplateData()});

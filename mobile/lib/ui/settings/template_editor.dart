@@ -204,6 +204,24 @@ class _TemplateEditorState extends State<TemplateEditor> {
     showToast(context, result.message, tone: result.ok ? ToastTone.success : ToastTone.error);
   }
 
+  Widget _createForm({required bool autofocus}) {
+    return Row(children: [
+      Expanded(
+        child: TextField(
+          controller: _newLabel,
+          autofocus: autofocus,
+          maxLength: 50,
+          decoration: const InputDecoration(hintText: 'e.g. Morning Yoga', counterText: '', border: OutlineInputBorder()),
+          onChanged: (_) => setState(() {}),
+          onSubmitted: (_) => _create(),
+        ),
+      ),
+      const SizedBox(width: 8),
+      FilledButton(onPressed: _submitting || _newLabel.text.trim().isEmpty ? null : _create, child: const Text('Create')),
+      if (autofocus) TextButton(onPressed: () => setState(() => _creating = false), child: const Text('Cancel')),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final services = AppScope.of(context);
@@ -213,7 +231,17 @@ class _TemplateEditorState extends State<TemplateEditor> {
       builder: (context, _) {
         final options = workspace.allSessionOptions;
         if (options.isEmpty) {
-          return const _EditorCard(child: Text('No sessions yet.'));
+          // Nothing to edit yet: no rows, reset or video controls, only a way to create the first session.
+          return _EditorCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('No sessions yet.'),
+                const SizedBox(height: 12),
+                _createForm(autofocus: false),
+              ],
+            ),
+          );
         }
         if (_session == null || !options.any((o) => o.value == _session)) _session = options.first.value;
         final session = _session!;
@@ -299,21 +327,7 @@ class _TemplateEditorState extends State<TemplateEditor> {
               ],
               if (_creating && !_renaming) ...[
                 const SizedBox(height: 12),
-                Row(children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _newLabel,
-                      autofocus: true,
-                      maxLength: 50,
-                      decoration: const InputDecoration(hintText: 'e.g. Morning Yoga', counterText: '', border: OutlineInputBorder()),
-                      onChanged: (_) => setState(() {}),
-                      onSubmitted: (_) => _create(),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(onPressed: _submitting || _newLabel.text.trim().isEmpty ? null : _create, child: const Text('Create')),
-                  TextButton(onPressed: () => setState(() => _creating = false), child: const Text('Cancel')),
-                ]),
+                _createForm(autofocus: true),
               ],
               const SizedBox(height: 16),
               Wrap(

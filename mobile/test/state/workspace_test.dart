@@ -103,11 +103,10 @@ void main() {
       expect(ws.templates['yoga']!.main.single.text, 'Changed main');
     });
 
-    test('reset puts the built-in rows back for a built-in session, and can be undone', () async {
+    test('reset empties the section, and can be undone', () async {
       await ws.saveSection('tennis', WorkoutSection.main, rows(['My own']));
       await ws.resetSection('tennis', WorkoutSection.main);
-      expect(ws.templates['tennis']!.main.map((r) => r.text), contains('Tennis session (60 min)'));
-      expect(ws.templates['tennis']!.main.every((r) => r.id != null), isTrue, reason: 'stored rows always have ids');
+      expect(ws.templates['tennis']!.main, isEmpty, reason: 'there are no built-in rows to put back');
 
       await ws.undoSection('tennis', WorkoutSection.main);
       expect(ws.templates['tennis']!.main.single.text, 'My own');

@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { TEMPLATES } from "../constants";
+import { NO_TEMPLATES } from "../constants";
 import { sanitizeDayData } from "../application/workout/data/dayDataRules";
 import { sanitizeTemplates } from "../application/workout/templates/templateRules";
 import { dayContentHash, stableSerialize } from "../application/sync/contentHash";
@@ -43,14 +43,14 @@ const norm = (value: unknown) => maskIds(JSON.parse(JSON.stringify(value ?? null
 const item = (extra: Record<string, unknown>) => ({ id: "ID-1", text: "Squat", done: false, ...extra });
 
 const dayInputs: Array<{ name: string; date: string; raw: unknown }> = [
-  { name: "null raw falls back to the default session", date: "2026-10-01", raw: null },
+  { name: "null raw falls back to the unassigned session", date: "2026-10-01", raw: null },
   { name: "string raw", date: "2026-10-01", raw: "junk" },
   { name: "empty object", date: "2026-10-01", raw: {} },
   { name: "blank session type", date: "2026-10-01", raw: { sessionType: "   " } },
   { name: "session type is trimmed", date: "2026-10-01", raw: { sessionType: "  gym  " } },
   { name: "custom session keeps empty sections", date: "2026-10-01", raw: { sessionType: "yoga", warmup: [], main: [] } },
   {
-    name: "built-in session with empty sections is refilled from defaults",
+    name: "named session with empty sections stays empty",
     date: "2026-10-01",
     raw: { sessionType: "rest", warmup: [], main: [] },
   },
@@ -87,7 +87,7 @@ const dayInputs: Array<{ name: string; date: string; raw: unknown }> = [
     },
   },
   {
-    name: "all items blank falls back to the session default",
+    name: "all items blank leaves the sections empty",
     date: "2026-10-02",
     raw: { sessionType: "swim", warmup: [{ id: "ID-1", text: " " }], main: "not an array" },
   },
@@ -112,7 +112,7 @@ const templateInputs: Array<{ name: string; raw: unknown }> = [
   { name: "empty", raw: {} },
   { name: "blank session name skipped", raw: { "  ": { warmup: [{ text: "x" }], main: [] }, ok: { warmup: [], main: [] } } },
   {
-    name: "built-in session with empty sections refills from defaults",
+    name: "session with empty sections stays empty",
     raw: { gym: { warmup: [], main: [] } },
   },
   {
@@ -178,7 +178,7 @@ function hashes() {
   try {
     return {
       days: dayInputs.map(({ name, date, raw }) => {
-        const day = sanitizeDayData(raw, date, TEMPLATES);
+        const day = sanitizeDayData(raw, date, NO_TEMPLATES);
         return { name, date, raw, serialized: stableSerialize(day), hash: dayContentHash(day) };
       }),
       templates: templateInputs.map(({ name, raw }) => {
@@ -201,7 +201,7 @@ function build() {
   return {
     hashes: hashes(),
     sanitizeDay: dayInputs.map(({ name, date, raw }) => ({
-      name, date, raw, expected: norm(sanitizeDayData(raw, date, TEMPLATES)),
+      name, date, raw, expected: norm(sanitizeDayData(raw, date, NO_TEMPLATES)),
     })),
     sanitizeTemplates: templateInputs.map(({ name, raw }) => ({
       name, raw, expected: norm(sanitizeTemplates(raw as never)),

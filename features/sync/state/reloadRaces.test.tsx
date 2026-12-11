@@ -4,7 +4,7 @@ import { useTemplates } from "../../templates/state/useTemplates";
 import { usePlans } from "../../plans/state/usePlans";
 import { TemplateService } from "../../../application/workout/TemplateService";
 import { PlanService } from "../../../application/workout/PlanService";
-import { TEMPLATES } from "../../../constants";
+import { SAMPLE_TEMPLATES } from "../../../application/workout/templates/sampleTemplates.testSupport";
 import { Plan, Templates } from "../../../types";
 
 /**
@@ -24,7 +24,7 @@ function gate() {
 
 describe("useTemplates re-reading while the person edits", () => {
   function setup() {
-    let stored: Templates = structuredClone(TEMPLATES);
+    let stored: Templates = structuredClone(SAMPLE_TEMPLATES);
     const held = gate();
     let holdNext = false;
     const service = {
@@ -73,7 +73,7 @@ describe("useTemplates re-reading while the person edits", () => {
     const { result, rerender } = renderHook(({ token }) => useTemplates(t.service, token), { initialProps: { token: 0 } });
     await waitFor(() => expect(result.current.isLoaded).toBe(true));
 
-    const changed = structuredClone(TEMPLATES);
+    const changed = structuredClone(SAMPLE_TEMPLATES);
     changed.gym.warmup = [{ text: "From another device", target: "" }];
     await t.service.saveTemplates(changed);
     rerender({ token: 1 });

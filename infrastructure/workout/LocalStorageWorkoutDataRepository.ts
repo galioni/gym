@@ -1,4 +1,4 @@
-import { DELETED_DAYS_STORAGE_KEY, STORAGE_KEY, STORAGE_SCHEMA_VERSION, TEMPLATES } from "../../constants";
+import { DELETED_DAYS_STORAGE_KEY, STORAGE_KEY, STORAGE_SCHEMA_VERSION, NO_TEMPLATES } from "../../constants";
 import { DayData } from "../../types";
 import { WorkoutDataRepository } from "../../interfaces/workout/WorkoutDataRepository";
 import { sanitizeDayData, sanitizeDayDataRecord } from "../../application/workout/data/dayDataRules";
@@ -51,7 +51,7 @@ export class LocalStorageWorkoutDataRepository implements WorkoutDataRepository 
         `Cannot write workout data schema version ${snapshot.version}: app supports up to v${STORAGE_SCHEMA_VERSION}.`
       );
     }
-    const data = sanitizeDayDataRecord(snapshot.data, TEMPLATES);
+    const data = sanitizeDayDataRecord(snapshot.data, NO_TEMPLATES);
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
@@ -74,7 +74,7 @@ export class LocalStorageWorkoutDataRepository implements WorkoutDataRepository 
 
   public async recordDeletion(date: string, day: DayData): Promise<void> {
     const tombstones = readTombstones();
-    tombstones[date] = dayContentHash(sanitizeDayData(day, date, TEMPLATES));
+    tombstones[date] = dayContentHash(sanitizeDayData(day, date, NO_TEMPLATES));
     writeTombstones(tombstones);
   }
 
@@ -90,7 +90,7 @@ export class LocalStorageWorkoutDataRepository implements WorkoutDataRepository 
     await this.writeSnapshot({
       version: STORAGE_SCHEMA_VERSION,
       updatedAt: new Date().toISOString(),
-      data: sanitizeDayDataRecord(data, TEMPLATES),
+      data: sanitizeDayDataRecord(data, NO_TEMPLATES),
     });
   }
 }

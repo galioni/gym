@@ -1,4 +1,4 @@
-import { TEMPLATES } from "../../constants";
+import { NO_TEMPLATES } from "../../constants";
 import { TemplateRepository } from "../../interfaces/workout/TemplateRepository";
 import { SessionType, TemplateData, TemplateSectionKey, Templates } from "../../types";
 import { sanitizeTemplates } from "./templates/templateRules";
@@ -19,7 +19,7 @@ export class TemplateService {
   public constructor(private readonly repository: TemplateRepository) {}
 
   public async loadTemplates(): Promise<Templates> {
-    return sanitizeTemplates((await this.repository.readTemplates()) ?? TEMPLATES);
+    return sanitizeTemplates((await this.repository.readTemplates()) ?? NO_TEMPLATES);
   }
 
   public async saveTemplates(templates: Templates): Promise<void> {

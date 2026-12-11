@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { useWorkoutTracker } from "./useWorkoutTracker";
 import { WorkoutDataService } from "../../../application/workout/WorkoutDataService";
 import { WorkoutDataRepository } from "../../../interfaces/workout/WorkoutDataRepository";
-import { TEMPLATES } from "../../../constants";
+import { SAMPLE_TEMPLATES } from "../../../application/workout/templates/sampleTemplates.testSupport";
 import { createEmptyDay, toLocalDateKey } from "../../../utils";
 import { DayData } from "../../../types";
 
@@ -31,7 +31,7 @@ describe("useWorkoutTracker reloading while the person edits", () => {
   async function setup() {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     const today = toLocalDateKey(new Date());
-    const day: DayData = createEmptyDay(today, "gym", TEMPLATES);
+    const day: DayData = createEmptyDay(today, "gym", SAMPLE_TEMPLATES);
     const itemId = day.main[0].id;
 
     let stored: Record<string, DayData> = { [today]: day };
@@ -66,7 +66,7 @@ describe("useWorkoutTracker reloading while the person edits", () => {
 
     let latest: Tracker | null = null;
     const Harness = ({ token }: { token: number }) => {
-      latest = useWorkoutTracker(service, TEMPLATES, token);
+      latest = useWorkoutTracker(service, SAMPLE_TEMPLATES, token);
       return null;
     };
     container = document.createElement("div");

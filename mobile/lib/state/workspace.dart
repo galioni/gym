@@ -38,7 +38,7 @@ class Workspace extends ChangeNotifier {
   final IdGenerator idGen;
   bool _disposed = false;
 
-  Templates _templates = defaultTemplates;
+  Templates _templates = noTemplates;
   List<Plan> _plans = const [];
   String? _activePlanId;
   Json? _planParams;
@@ -50,7 +50,7 @@ class Workspace extends ChangeNotifier {
   // The rows a section had before its last save or reset, so "Undo" can put them back.
   final _history = <String, Map<WorkoutSection, List<TemplateRow>>>{};
 
-  /// Session type -> template. Until something is stored this is the built-in set, as on the web.
+  /// Session type -> template. Empty until the user creates (or generates) a session.
   Templates get templates => _templates;
   List<Plan> get plans => _plans;
   String? get activePlanId => _activePlanId;
@@ -74,7 +74,7 @@ class Workspace extends ChangeNotifier {
     return null;
   }
 
-  /// Every session the account has, built-ins first.
+  /// Every session the account has, sorted by label.
   List<SessionOption> get allSessionOptions => getSessionOptions(_templates);
 
   /// The sessions the day screen's picker offers: with an active plan, only the ones it includes.
@@ -102,7 +102,7 @@ class Workspace extends ChangeNotifier {
       if (_disposed) return;
       _planParams = account?.data.planParams;
       _planMeta = account?.data.planMeta;
-      _templates = sanitizeTemplates(templatesToJson(stored ?? defaultTemplates));
+      _templates = sanitizeTemplates(templatesToJson(stored ?? noTemplates));
       _plans = plans;
       _activePlanId = active;
     } catch (e) {
@@ -169,7 +169,7 @@ class Workspace extends ChangeNotifier {
     return true;
   }
 
-  /// Replaces a section with the built-in rows for that session (empty for a session the user made).
+  /// Empties a section (an undo brings the rows back).
   Future<void> resetSection(String session, WorkoutSection section) async {
     final current = _templateOf(session);
     _history.putIfAbsent(session, () => {})[section] = _rows(current, section);

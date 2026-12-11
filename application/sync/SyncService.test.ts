@@ -7,7 +7,7 @@ import { PlansRepository } from "../../interfaces/workout/PlansRepository";
 import { WorkoutDataSnapshot, TemplateSnapshot, PlansSnapshot } from "./syncTypes";
 import { Plan } from "../../types";
 import { createEmptyDay } from "../../utils";
-import { TEMPLATES } from "../../constants";
+import { SAMPLE_TEMPLATES } from "../workout/templates/sampleTemplates.testSupport";
 
 class InMemoryWorkoutRepository implements WorkoutDataRepository {
   public constructor(private snapshot: WorkoutDataSnapshot | null) {}
@@ -182,12 +182,12 @@ describe("SyncService", () => {
     const localTemplateRepository = new InMemoryTemplateRepository({
       version: 1,
       updatedAt: "2026-02-18T08:00:00.000Z",
-      data: { ...TEMPLATES, gym: { warmup: [{ text: "Local exercise", target: "" }], main: [] } },
+      data: { ...SAMPLE_TEMPLATES, gym: { warmup: [{ text: "Local exercise", target: "" }], main: [] } },
     });
     const cloudTemplateRepository = new InMemoryTemplateRepository({
       version: 1,
       updatedAt: "2026-02-18T09:00:00.000Z",
-      data: { ...TEMPLATES, gym: { warmup: [{ text: "Cloud exercise", target: "" }], main: [] } },
+      data: { ...SAMPLE_TEMPLATES, gym: { warmup: [{ text: "Cloud exercise", target: "" }], main: [] } },
     });
 
     const service = new SyncService({
@@ -210,7 +210,7 @@ describe("SyncService", () => {
     const localSnapshot: TemplateSnapshot = {
       version: 1,
       updatedAt: "2026-02-18T10:00:00.000Z",
-      data: TEMPLATES,
+      data: SAMPLE_TEMPLATES,
     };
     const localTemplateRepository = new InMemoryTemplateRepository(localSnapshot);
     const cloudTemplateRepository = new InMemoryTemplateRepository(null);
@@ -226,7 +226,7 @@ describe("SyncService", () => {
     const result = await service.syncNow();
 
     expect(result.status).toBe("success");
-    expect(await cloudTemplateRepository.readSnapshot()).toMatchObject({ data: TEMPLATES });
+    expect(await cloudTemplateRepository.readSnapshot()).toMatchObject({ data: SAMPLE_TEMPLATES });
   });
 
   it("detects plans conflict when local and cloud plans differ", async () => {
@@ -473,12 +473,12 @@ describe("SyncService", () => {
     const localTemplateRepository = new InMemoryTemplateRepository({
       version: 1,
       updatedAt: "2026-02-18T10:00:00.000Z",
-      data: TEMPLATES,
+      data: SAMPLE_TEMPLATES,
     });
     const cloudTemplateRepository = new InMemoryTemplateRepository({
       version: 1,
       updatedAt: "2026-02-18T10:00:00.000Z",
-      data: TEMPLATES,
+      data: SAMPLE_TEMPLATES,
     });
 
     const service = new SyncService({

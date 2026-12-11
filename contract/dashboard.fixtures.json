@@ -137,19 +137,19 @@
  "sessionLabels": [
   {
    "id": "tennis",
-   "label": "Tennis day (warm-up + strength mini)"
+   "label": "Tennis"
   },
   {
    "id": "gym",
-   "label": "Gym day (full session)"
+   "label": "Gym"
   },
   {
    "id": "swim",
-   "label": "Swim day (short warm-up)"
+   "label": "Swim"
   },
   {
    "id": "rest",
-   "label": "Rest / Recovery"
+   "label": "Rest"
   },
   {
    "id": "leg-day",
@@ -186,7 +186,7 @@
  ],
  "sessionOptions": [
   {
-   "name": "builtInsOnly",
+   "name": "plainSessionsOnly",
    "templates": {
     "tennis": {
      "warmup": [],
@@ -227,25 +227,25 @@
    },
    "options": [
     {
-     "value": "tennis",
-     "label": "Tennis day (warm-up + strength mini)"
-    },
-    {
      "value": "gym",
-     "label": "Gym day (full session)"
-    },
-    {
-     "value": "swim",
-     "label": "Swim day (short warm-up)"
+     "label": "Gym"
     },
     {
      "value": "rest",
-     "label": "Rest / Recovery"
+     "label": "Rest"
+    },
+    {
+     "value": "swim",
+     "label": "Swim"
+    },
+    {
+     "value": "tennis",
+     "label": "Tennis"
     }
    ]
   },
   {
-   "name": "builtInsInOddOrder",
+   "name": "insertionOrderDiffersFromLabelOrder",
    "templates": {
     "rest": {
      "warmup": [],
@@ -277,16 +277,16 @@
    },
    "options": [
     {
-     "value": "tennis",
-     "label": "Tennis day (warm-up + strength mini)"
-    },
-    {
      "value": "gym",
-     "label": "Gym day (full session)"
+     "label": "Gym"
     },
     {
      "value": "rest",
-     "label": "Rest / Recovery"
+     "label": "Rest"
+    },
+    {
+     "value": "tennis",
+     "label": "Tennis"
     }
    ]
   },
@@ -423,10 +423,6 @@
    },
    "options": [
     {
-     "value": "gym",
-     "label": "Gym day (full session)"
-    },
-    {
      "value": "5k-run",
      "label": "5k Run"
     },
@@ -465,6 +461,10 @@
     {
      "value": "eclair2",
      "label": "Éclair"
+    },
+    {
+     "value": "gym",
+     "label": "Gym"
     },
     {
      "value": "leg-day",
@@ -571,7 +571,7 @@
    "label": "Gym",
    "result": {
     "status": "error",
-    "message": "Session type \"Gym day (full session)\" already exists."
+    "message": "Session type \"Gym\" already exists."
    }
   },
   {
@@ -891,7 +891,7 @@
    "type": "gym",
    "result": {
     "status": "success",
-    "message": "Session type \"Gym day (full session)\" deleted.",
+    "message": "Session type \"Gym\" deleted.",
     "templates": {
      "yoga": {
       "warmup": [],
@@ -1270,88 +1270,8 @@
   "emptyDefault": {
    "date": "2026-10-02",
    "sessionType": "tennis",
-   "warmup": [
-    {
-     "text": "2-3 min brisk walk / light jog",
-     "target": "Raise heart rate",
-     "id": "i",
-     "done": false
-    },
-    {
-     "text": "Joint prep: ankles, hips, T-spine (30-60s)",
-     "target": "Loosen up",
-     "id": "i",
-     "done": false
-    },
-    {
-     "text": "Dynamic legs: leg swings + lunges (2 x 6 each)",
-     "target": "Open hips",
-     "id": "i",
-     "done": false
-    },
-    {
-     "text": "Shoulder prep: arm circles + band pull-aparts (2 x 10)",
-     "target": "Shoulders ready",
-     "id": "i",
-     "done": false
-    },
-    {
-     "text": "Wrist/forearm prep (30-60s)",
-     "target": "Tennis comfort",
-     "id": "i",
-     "done": false
-    },
-    {
-     "text": "Easy shadow swings (1-2 min)",
-     "target": "Groove form",
-     "id": "i",
-     "done": false
-    }
-   ],
-   "main": [
-    {
-     "text": "Strength (30 min): squat pattern",
-     "target": "2-3 sets",
-     "id": "i",
-     "done": false
-    },
-    {
-     "text": "Strength hinge pattern",
-     "target": "2-3 sets",
-     "id": "i",
-     "done": false
-    },
-    {
-     "text": "Strength push (press)",
-     "target": "2-3 sets",
-     "id": "i",
-     "done": false
-    },
-    {
-     "text": "Strength pull (row)",
-     "target": "2-3 sets",
-     "id": "i",
-     "done": false
-    },
-    {
-     "text": "Core: plank / deadbug",
-     "target": "2-3 sets",
-     "id": "i",
-     "done": false
-    },
-    {
-     "text": "Tennis session (60 min)",
-     "target": "Focus: consistency",
-     "id": "i",
-     "done": false
-    },
-    {
-     "text": "Cool-down: walk + light stretch (5 min)",
-     "target": "Downshift",
-     "id": "i",
-     "done": false
-    }
-   ],
+   "warmup": [],
+   "main": [],
    "warmupNotes": "",
    "mainNotes": "",
    "warmupTimerMs": 0,

@@ -17,6 +17,7 @@ import { useOnlineStatus } from "./features/sync/hooks/useOnlineStatus";
 import { deriveSyncStatus } from "./application/sync/syncStatus";
 import { useWorkoutKeyboardShortcuts } from "./features/app-shell/hooks/useWorkoutKeyboardShortcuts";
 import { useModalFocus } from "./features/app-shell/hooks/useModalFocus";
+import { useCreateFirstSession } from "./features/app-shell/hooks/useCreateFirstSession";
 import { DashboardContent } from "./features/app-shell/components/DashboardContent/DashboardContent";
 import { OfflineBanner } from "./components/OfflineBanner";
 import { UpdateBanner } from "./components/UpdateBanner";
@@ -49,6 +50,8 @@ function readStoredObject<T>(key: string): T | null {
     return null;
   }
 }
+
+const noop = () => {};
 
 function App() {
   const { session, signOut, isWorking: isSigningOut } = useAuthSession();
@@ -111,6 +114,7 @@ function App() {
 
   const exerciseLibrary = useMemo(() => buildExerciseLibrary(allData), [allData]);
   const allSessionOptions = useMemo(() => getSessionOptions(templates), [templates]);
+  const hasSessions = allSessionOptions.length > 0;
   const activePlan = useMemo(
     () => plans.find((p) => p.id === activePlanId) ?? null,
     [plans, activePlanId]
@@ -118,6 +122,7 @@ function App() {
   // Auto-set session type from plan schedule when starting a fresh day
   useEffect(() => {
     if (!activePlan?.schedule || !isLoaded) return;
+    if (allSessionOptions.length === 0) return; // nothing to schedule
     if (allData[currentDate] !== undefined) return; // day already has data — respect user's choice
     const today = toLocalDateKey(new Date());
     if (currentDate !== today) return; // only auto-set for today
@@ -126,7 +131,7 @@ function App() {
     const scheduled = activePlan.schedule[monIdx];
     if (!scheduled) return;
     changeSessionType(scheduled);
-  }, [currentDate, activePlan, allData, isLoaded, changeSessionType]);
+  }, [currentDate, activePlan, allData, isLoaded, changeSessionType, allSessionOptions]);
 
   const sessionOptions = useMemo(() => {
     if (!activePlan || activePlan.sessionIds.length === 0) return allSessionOptions;
@@ -173,12 +178,15 @@ function App() {
   // The wizard is open for an account that is regenerating its plan ("Rebuild your plan"). It must not be
   // dismissed just because data arrived from the cloud.
   const isRebuildingPlanRef = useRef(false);
+  // Same protection for the wizard opened from the empty state ("generate with AI"), where no plan params exist yet.
+  const isWizardOpenedFromEmptyStateRef = useRef(false);
   useEffect(() => {
-    isRebuildingPlanRef.current = !hasOnboarded && savedPlanParams !== null;
+    isRebuildingPlanRef.current =
+      !hasOnboarded && (savedPlanParams !== null || isWizardOpenedFromEmptyStateRef.current);
   });
   const reloadFromStorage = useCallback(() => {
     // Templates or workouts arriving from the cloud mean this account is already set up: skip onboarding.
-    if (!isRebuildingPlanRef.current && (localStorage.getItem(TEMPLATE_STORAGE_KEY) || localStorage.getItem(STORAGE_KEY))) {
+    if (!isRebuildingPlanRef.current && !isWizardOpenedFromEmptyStateRef.current && (localStorage.getItem(TEMPLATE_STORAGE_KEY) || localStorage.getItem(STORAGE_KEY))) {
       localStorage.setItem(ONBOARDING_STORAGE_KEY, "true");
       setHasOnboarded(true);
     }
@@ -369,9 +377,10 @@ function App() {
   const shortcutsDialogRef = useRef<HTMLDivElement | null>(null);
   useModalFocus(showShortcutsModal, shortcutsDialogRef, closeShortcutsModal);
 
+  // With no sessions the day is only a placeholder: the "D" shortcut must not write notes/weight into it.
   useWorkoutKeyboardShortcuts({
     onJumpToday: jumpToToday,
-    onDuplicatePreviousDayNotesAndWeight: handleDuplicatePreviousDayNotesAndWeight,
+    onDuplicatePreviousDayNotesAndWeight: hasSessions ? handleDuplicatePreviousDayNotesAndWeight : noop,
     onShowShortcuts: () => setShowShortcutsModal(true),
   });
 
@@ -389,6 +398,16 @@ function App() {
     setHasOnboarded(false);
     setPage("dashboard");
   }, [confirm]);
+
+  const handleCreateFirstSession = useCreateFirstSession({ addSessionType, setCurrentDate });
+
+  // No confirm: with zero sessions there is no plan to lose.
+  const handleGenerateWithAi = useCallback(() => {
+    // Mark the wizard as open before state settles, so a reload/sync cannot dismiss it mid-flow.
+    isWizardOpenedFromEmptyStateRef.current = true;
+    localStorage.removeItem(ONBOARDING_STORAGE_KEY);
+    setHasOnboarded(false);
+  }, []);
 
   if (!isLoaded || !areTemplatesLoaded) {
     return null;
@@ -408,10 +427,12 @@ function App() {
               localStorage.setItem(PLAN_META_STORAGE_KEY, JSON.stringify(meta));
               setSavedPlanMeta(meta);
             }
+            isWizardOpenedFromEmptyStateRef.current = false;
             setHasOnboarded(true);
           }}
           onSkip={() => {
             localStorage.setItem(ONBOARDING_STORAGE_KEY, "true");
+            isWizardOpenedFromEmptyStateRef.current = false;
             setHasOnboarded(true);
           }}
         />
@@ -435,6 +456,7 @@ function App() {
         isSigningOut={isSigningOut}
         onUpgrade={!isLoadingSubscription && subscription.plan === "free" ? () => void startCheckout() : undefined}
         syncStatus={syncStatus}
+        hasSessions={hasSessions}
       />
       <OfflineBanner />
       <UpdateBanner visible={updateAvailable} onUpdate={applyUpdate} />
@@ -458,6 +480,9 @@ function App() {
           activePlan={activePlan}
           allData={allData}
           onSelectSessionType={changeSessionType}
+          hasSessions={hasSessions}
+          onCreateFirstSession={handleCreateFirstSession}
+          onGenerateWithAi={handleGenerateWithAi}
         />
       )}
 
@@ -514,7 +539,7 @@ function App() {
         </React.Suspense>
       )}
 
-      {page === "dashboard" && (
+      {page === "dashboard" && hasSessions && (
         <StickyFooter
           day={currentDay}
           isSaving={isSaving}

@@ -144,18 +144,21 @@ void main() {
       expect(find.text('Sat 3 Oct 2026'), findsOneWidget);
     });
 
-    uiTest('skipping goes to the day screen with the built-in sessions and does not ask again', (tester) async {
+    uiTest('skipping goes to the day screen asking for a first session and does not ask again', (tester) async {
       final h = await openWizard(tester);
       await tester.tap(find.text("Skip — I'll set up my plan manually"));
       await tester.pumpAndSettle();
-      expect(find.text('Sat 3 Oct 2026'), findsOneWidget);
+      expect(find.text('Create your first session'), findsOneWidget);
       expect(h.api.generated, isEmpty);
       expect(h.services.onboarded.value, isTrue);
       expect(h.services.database.readDoc('onboarded'), isTrue, reason: 'remembered on this device');
     });
 
     uiTest('an account that already has data is not asked', (tester) async {
-      await openWizard(tester, seed: (s) => s.workoutRepo.saveDay(mkDay('2026-10-03', 'notes')));
+      await openWizard(tester, seed: (s) async {
+        await s.templateRepo.writeTemplates({'yoga': const TemplateData(main: [TemplateRow(id: 'm', text: 'Flow')])});
+        await s.workoutRepo.saveDay(mkDay('2026-10-03', 'notes'));
+      });
       expect(find.text('Build your plan'), findsNothing);
       expect(find.text('Sat 3 Oct 2026'), findsOneWidget);
     });
@@ -164,6 +167,7 @@ void main() {
       final h = await openWizard(tester);
       expect(find.text('Build your plan'), findsOneWidget);
 
+      await h.services.templateRepo.writeTemplates({'yoga': const TemplateData(main: [TemplateRow(id: 'm', text: 'Flow')])});
       await h.services.workoutRepo.saveDay(mkDay('2026-10-02', 'synced from another device'));
       await h.services.reloadFromStorage();
       await tester.pumpAndSettle();

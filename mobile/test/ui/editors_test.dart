@@ -38,7 +38,7 @@ Future<Harness> openEditor(WidgetTester tester, {String session = 'Yoga flow', F
     await extra?.call(s);
   });
   await h.openSettings(tester);
-  if (session != 'Tennis day (warm-up + strength mini)') await pickSession(tester, session);
+  if (session != 'Push day') await pickSession(tester, session);
   return h;
 }
 
@@ -63,6 +63,25 @@ Future<void> save(WidgetTester tester) async {
 }
 
 void main() {
+  group('template editor with no sessions', () {
+    uiTest('keeps the message and still offers the create form, without editing controls', (tester) async {
+      final h = await pumpDashboard(tester);
+      await h.openSettings(tester);
+
+      expect(find.text('No sessions yet.'), findsOneWidget);
+      expect(find.text('Session video URL'), findsNothing);
+      expect(find.text('Reset'), findsNothing);
+
+      await tester.enterText(find.widgetWithText(TextField, 'e.g. Morning Yoga'), 'Yoga');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Create'));
+      await tester.pumpAndSettle();
+
+      expect(h.services.workspace.templates.keys, ['yoga']);
+      expect(find.text('No sessions yet.'), findsNothing);
+    });
+  });
+
   group('template editor', () {
     uiTest('shows the exercises of the chosen session and section', (tester) async {
       await openEditor(tester);
@@ -199,12 +218,12 @@ void main() {
       expect((await h.services.templateRepo.readTemplates())!['yoga']!.main.last.text, 'Child pose');
     });
 
-    uiTest('reset puts the built-in rows back', (tester) async {
-      final h = await openEditor(tester, session: 'Tennis day (warm-up + strength mini)');
+    uiTest('reset empties the section', (tester) async {
+      final h = await openEditor(tester, session: 'Push day');
       await tester.tap(find.text('Reset'));
       await tester.pumpAndSettle();
       expect(find.text('Section reset to defaults'), findsOneWidget);
-      expect((await h.services.templateRepo.readTemplates())!['tennis']!.main.map((r) => r.text), contains('Tennis session (60 min)'));
+      expect((await h.services.templateRepo.readTemplates())!['push']!.main, isEmpty);
     });
 
     uiTest('a session video link is checked, and saved when you leave the field', (tester) async {

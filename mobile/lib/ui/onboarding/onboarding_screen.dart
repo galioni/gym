@@ -264,7 +264,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   if (!_isRebuilding)
                     Text(
-                      'Skipping leaves you with the built-in sessions. You can build templates in Settings → Session Templates or generate a plan any time from Settings.',
+                      'Skipping leaves you with no sessions yet. You can create sessions in Settings → Session Templates or generate a plan any time from Settings.',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.outline),
                     ),
