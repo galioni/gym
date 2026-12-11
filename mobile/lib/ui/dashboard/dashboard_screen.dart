@@ -150,7 +150,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Future<SessionTypeResult> _createFirstSession(String label) async {
     final result = await _services!.workspace.addSessionType(label);
-    if (result.ok && result.sessionType != null) _services!.tracker.changeSessionType(result.sessionType!);
+    // Not changeSessionType: it would overwrite a stored day (e.g. an orphan day opened from History). With one session an
+    // unstored day resolves to it on its own.
+    if (result.ok) _services!.tracker.jumpToToday();
     return result;
   }
 

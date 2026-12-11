@@ -17,6 +17,7 @@ import { useOnlineStatus } from "./features/sync/hooks/useOnlineStatus";
 import { deriveSyncStatus } from "./application/sync/syncStatus";
 import { useWorkoutKeyboardShortcuts } from "./features/app-shell/hooks/useWorkoutKeyboardShortcuts";
 import { useModalFocus } from "./features/app-shell/hooks/useModalFocus";
+import { useCreateFirstSession } from "./features/app-shell/hooks/useCreateFirstSession";
 import { DashboardContent } from "./features/app-shell/components/DashboardContent/DashboardContent";
 import { OfflineBanner } from "./components/OfflineBanner";
 import { UpdateBanner } from "./components/UpdateBanner";
@@ -177,12 +178,15 @@ function App() {
   // The wizard is open for an account that is regenerating its plan ("Rebuild your plan"). It must not be
   // dismissed just because data arrived from the cloud.
   const isRebuildingPlanRef = useRef(false);
+  // Same protection for the wizard opened from the empty state ("generate with AI"), where no plan params exist yet.
+  const isWizardOpenedFromEmptyStateRef = useRef(false);
   useEffect(() => {
-    isRebuildingPlanRef.current = !hasOnboarded && savedPlanParams !== null;
+    isRebuildingPlanRef.current =
+      !hasOnboarded && (savedPlanParams !== null || isWizardOpenedFromEmptyStateRef.current);
   });
   const reloadFromStorage = useCallback(() => {
     // Templates or workouts arriving from the cloud mean this account is already set up: skip onboarding.
-    if (!isRebuildingPlanRef.current && (localStorage.getItem(TEMPLATE_STORAGE_KEY) || localStorage.getItem(STORAGE_KEY))) {
+    if (!isRebuildingPlanRef.current && !isWizardOpenedFromEmptyStateRef.current && (localStorage.getItem(TEMPLATE_STORAGE_KEY) || localStorage.getItem(STORAGE_KEY))) {
       localStorage.setItem(ONBOARDING_STORAGE_KEY, "true");
       setHasOnboarded(true);
     }
@@ -395,17 +399,12 @@ function App() {
     setPage("dashboard");
   }, [confirm]);
 
-  const handleCreateFirstSession = useCallback(
-    async (label: string) => {
-      const result = await addSessionType(label);
-      if (result.status === "success" && result.sessionType) changeSessionType(result.sessionType);
-      return result;
-    },
-    [addSessionType, changeSessionType]
-  );
+  const handleCreateFirstSession = useCreateFirstSession({ addSessionType, setCurrentDate });
 
   // No confirm: with zero sessions there is no plan to lose.
   const handleGenerateWithAi = useCallback(() => {
+    // Mark the wizard as open before state settles, so a reload/sync cannot dismiss it mid-flow.
+    isWizardOpenedFromEmptyStateRef.current = true;
     localStorage.removeItem(ONBOARDING_STORAGE_KEY);
     setHasOnboarded(false);
   }, []);
@@ -428,10 +427,12 @@ function App() {
               localStorage.setItem(PLAN_META_STORAGE_KEY, JSON.stringify(meta));
               setSavedPlanMeta(meta);
             }
+            isWizardOpenedFromEmptyStateRef.current = false;
             setHasOnboarded(true);
           }}
           onSkip={() => {
             localStorage.setItem(ONBOARDING_STORAGE_KEY, "true");
+            isWizardOpenedFromEmptyStateRef.current = false;
             setHasOnboarded(true);
           }}
         />

@@ -189,6 +189,27 @@ describe("useWorkoutTracker", () => {
     expect(vi.mocked(repository.writeAll).mock.calls[0][0][today].weight).toBe("82");
   });
 
+  it("leaves a stored orphan day untouched when the first session is created and today is selected", async () => {
+    const orphanKey = "2026-01-05";
+    const orphan: DayData = { ...createEmptyDay(orphanKey, "swim", NO_TEMPLATES), mainNotes: "kept", weight: "79" };
+    const templates: Templates = { "workout-a": { source: "user", warmup: [], main: [] } };
+    const { repository, getLatest } = await mountEmptyTracker({ [orphanKey]: orphan }, templates);
+
+    await act(async () => {
+      getLatest().setCurrentDate(orphanKey);
+    });
+    expect(getLatest().currentDay.sessionType).toBe("swim");
+
+    await act(async () => {
+      getLatest().setCurrentDate(toLocalDateKey(new Date()));
+    });
+
+    expect(getLatest().currentDate).toBe(toLocalDateKey(new Date()));
+    expect(getLatest().currentDay.sessionType).toBe("workout-a");
+    expect(getLatest().allData[orphanKey]).toEqual(orphan);
+    expect(repository.writeAll).not.toHaveBeenCalled();
+  });
+
   it("falls back to the first session by label when sessions exist but the day is not stored", async () => {
     const templates: Templates = {
       zeta: { label: "Zeta", warmup: [], main: [] },

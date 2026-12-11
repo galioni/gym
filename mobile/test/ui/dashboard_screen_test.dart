@@ -75,6 +75,32 @@ void main() {
       expect(find.text('Workout A'), findsWidgets);
     });
 
+    uiTest('creating the first session leaves a stored orphan day alone and moves to today', (tester) async {
+      const orphanDate = '2026-09-20';
+      final orphan = DayData(
+        date: orphanDate,
+        sessionType: 'swim',
+        main: const [WorkoutItem(id: 'o1', text: '10 lengths')],
+        mainNotes: 'kept',
+      );
+      final h = await pumpDashboard(tester, seed: (s) => s.workoutRepo.saveDay(orphan));
+      h.services.tracker.setCurrentDate(orphanDate);
+      await tester.pumpAndSettle();
+      expect(find.byType(NoSessionsCard), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'Workout A');
+      await tester.pump();
+      await tester.tap(find.text('Create session'));
+      await tester.pumpAndSettle();
+
+      expect(h.services.tracker.currentDate, today);
+      final stored = await h.stored();
+      expect(stored[orphanDate]!.sessionType, 'swim');
+      expect(stored[orphanDate]!.main.single.text, '10 lengths');
+      expect(stored[orphanDate]!.mainNotes, 'kept');
+      expect(stored.containsKey(today), isFalse);
+    });
+
     uiTest('a session with nothing in it says so', (tester) async {
       await pumpDashboard(tester, seed: (s) async {
         await seedYoga(s);
