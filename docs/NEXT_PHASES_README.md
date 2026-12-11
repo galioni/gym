@@ -146,6 +146,10 @@ Decided 2026-10-01:
   | Workout days (safety cap) | 1,000 (one fifth of Pro) | 5,000 |
   | AI plan generation | 1 per day, Google model | 10 per hour, choice of model |
 
+  > **Update, Dec 2026:** the built-in starters were removed (no default sessions, see
+  > `docs/superpowers/specs/2026-12-10-no-default-sessions-design.md`). The Free cap of 5 now means five of the user's own
+  > sessions. The text above and the 2026-10-01 design decisions below are kept as the historical record.
+
   Everything stays fully usable **locally** on a free account; the limits apply to what is stored and synced in the cloud.
   Known consequences, accepted by the owner: low retention is likely; with 1 template the plans cap is mostly moot and with
   a 7-day window the 1,000-day cap never binds; free users can lose up to a month of unsynced work if a device is lost.
