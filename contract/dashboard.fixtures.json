@@ -186,7 +186,7 @@
  ],
  "sessionOptions": [
   {
-   "name": "builtInsOnly",
+   "name": "plainSessionsOnly",
    "templates": {
     "tennis": {
      "warmup": [],
@@ -245,7 +245,7 @@
    ]
   },
   {
-   "name": "builtInsInOddOrder",
+   "name": "insertionOrderDiffersFromLabelOrder",
    "templates": {
     "rest": {
      "warmup": [],

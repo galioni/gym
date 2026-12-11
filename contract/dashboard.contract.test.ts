@@ -42,8 +42,8 @@ const dayWith = (done: boolean[]): DayData => ({
 const tpl = (extra: Partial<TemplateData> = {}): TemplateData => ({ warmup: [], main: [{ text: "Move", target: "3x8" }], ...extra });
 
 const TEMPLATE_SETS: Record<string, Templates> = {
-  builtInsOnly: { tennis: tpl(), gym: tpl(), swim: tpl(), rest: tpl() },
-  builtInsInOddOrder: { rest: tpl(), gym: tpl(), tennis: tpl() },
+  plainSessionsOnly: { tennis: tpl(), gym: tpl(), swim: tpl(), rest: tpl() },
+  insertionOrderDiffersFromLabelOrder: { rest: tpl(), gym: tpl(), tennis: tpl() },
   customSorting: {
     gym: tpl(), "leg-day": tpl(), "5k-run": tpl(), arms: tpl({ label: "arms" }), "arms-2": tpl({ label: "Arms" }),
     "a-b": tpl({ label: "a b" }), "a-1": tpl({ label: "a-1" }), a1: tpl({ label: "A1" }), ab: tpl({ label: "ab" }),

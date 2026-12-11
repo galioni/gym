@@ -50,7 +50,7 @@ const dayInputs: Array<{ name: string; date: string; raw: unknown }> = [
   { name: "session type is trimmed", date: "2026-10-01", raw: { sessionType: "  gym  " } },
   { name: "custom session keeps empty sections", date: "2026-10-01", raw: { sessionType: "yoga", warmup: [], main: [] } },
   {
-    name: "built-in session with empty sections is refilled from defaults",
+    name: "named session with empty sections stays empty",
     date: "2026-10-01",
     raw: { sessionType: "rest", warmup: [], main: [] },
   },
@@ -87,7 +87,7 @@ const dayInputs: Array<{ name: string; date: string; raw: unknown }> = [
     },
   },
   {
-    name: "all items blank falls back to the session default",
+    name: "all items blank leaves the sections empty",
     date: "2026-10-02",
     raw: { sessionType: "swim", warmup: [{ id: "ID-1", text: " " }], main: "not an array" },
   },
@@ -112,7 +112,7 @@ const templateInputs: Array<{ name: string; raw: unknown }> = [
   { name: "empty", raw: {} },
   { name: "blank session name skipped", raw: { "  ": { warmup: [{ text: "x" }], main: [] }, ok: { warmup: [], main: [] } } },
   {
-    name: "built-in session with empty sections refills from defaults",
+    name: "session with empty sections stays empty",
     raw: { gym: { warmup: [], main: [] } },
   },
   {

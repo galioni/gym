@@ -52,7 +52,7 @@
     "hash": "1tyly7o5etg"
    },
    {
-    "name": "built-in session with empty sections is refilled from defaults",
+    "name": "named session with empty sections stays empty",
     "date": "2026-10-01",
     "raw": {
      "sessionType": "rest",
@@ -152,7 +152,7 @@
     "hash": "8cy6b3kgwq"
    },
    {
-    "name": "all items blank falls back to the session default",
+    "name": "all items blank leaves the sections empty",
     "date": "2026-10-02",
     "raw": {
      "sessionType": "swim",
@@ -233,7 +233,7 @@
     }
    },
    {
-    "name": "built-in session with empty sections refills from defaults",
+    "name": "session with empty sections stays empty",
     "raw": {
      "gym": {
       "warmup": [],
@@ -449,7 +449,7 @@
    }
   },
   {
-   "name": "built-in session with empty sections is refilled from defaults",
+   "name": "named session with empty sections stays empty",
    "date": "2026-10-01",
    "raw": {
     "sessionType": "rest",
@@ -640,7 +640,7 @@
    }
   },
   {
-   "name": "all items blank falls back to the session default",
+   "name": "all items blank leaves the sections empty",
    "date": "2026-10-02",
    "raw": {
     "sessionType": "swim",
@@ -751,7 +751,7 @@
    }
   },
   {
-   "name": "built-in session with empty sections refills from defaults",
+   "name": "session with empty sections stays empty",
    "raw": {
     "gym": {
      "warmup": [],
