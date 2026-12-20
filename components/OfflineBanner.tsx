@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { WifiOff } from "lucide-react";
+import { useT } from "../features/i18n/useI18n";
 
 export function OfflineBanner() {
+  const t = useT();
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator !== "undefined" ? navigator.onLine : true
   );
@@ -26,7 +28,7 @@ export function OfflineBanner() {
       className="flex items-center justify-center gap-2 bg-amber-500/15 border-b border-amber-500/25 px-4 py-2 text-xs text-warningText font-medium"
     >
       <WifiOff size={13} className="shrink-0" />
-      You're offline — changes will save locally and sync when you reconnect.
+      {t("banner.offline")}
     </div>
   );
 }

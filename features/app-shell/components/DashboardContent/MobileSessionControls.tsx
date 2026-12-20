@@ -2,6 +2,7 @@ import React from 'react';
 import { Calendar, Activity, Crosshair } from 'lucide-react';
 import { SessionOption, SessionType } from '../../../../types';
 import { Button } from '../../../../components/ui/Button';
+import { useT } from '../../../i18n/useI18n';
 
 interface MobileSessionControlsProps {
   currentDate: string;
@@ -20,6 +21,7 @@ export const MobileSessionControls: React.FC<MobileSessionControlsProps> = ({
   onSessionTypeChange,
   onJumpToday,
 }) => {
+  const t = useT();
   const todayKey = new Date().toLocaleDateString('en-CA');
   const isToday = currentDate === todayKey;
 
@@ -28,10 +30,10 @@ export const MobileSessionControls: React.FC<MobileSessionControlsProps> = ({
       <div className="flex items-end gap-3">
         <div className="space-y-1">
           <label className="h-5 text-xs text-labelTertiary font-medium uppercase tracking-[0.14em] flex items-center gap-1.5">
-            <Calendar size={12} /> Date
+            <Calendar size={12} /> {t('header.date')}
             {isToday && (
               <span className="text-[9px] font-bold uppercase tracking-wider text-primary border border-primary/30 bg-primary/10 px-1 py-0 rounded">
-                Today
+                {t('header.today')}
               </span>
             )}
           </label>
@@ -46,7 +48,7 @@ export const MobileSessionControls: React.FC<MobileSessionControlsProps> = ({
         </div>
         <div className="flex-1 space-y-1 min-w-0">
           <label className="h-5 text-xs text-labelTertiary font-medium uppercase tracking-[0.14em] flex items-center gap-1.5">
-            <Activity size={12} /> Session
+            <Activity size={12} /> {t('header.session')}
           </label>
           <select
             value={sessionType}
@@ -62,11 +64,11 @@ export const MobileSessionControls: React.FC<MobileSessionControlsProps> = ({
               return (
                 <>
                   {userOpts.length > 0 && (
-                    <optgroup label="My Sessions">
+                    <optgroup label={t('header.mySessions')}>
                       {userOpts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                     </optgroup>
                   )}
-                  <optgroup label="AI Generated">
+                  <optgroup label={t('header.aiGenerated')}>
                     {aiOpts.map((o) => <option key={o.value} value={o.value}>{o.label} [AI]</option>)}
                   </optgroup>
                 </>
@@ -77,7 +79,7 @@ export const MobileSessionControls: React.FC<MobileSessionControlsProps> = ({
       </div>
       <Button onClick={onJumpToday} variant="ghost" className="gap-2 min-h-11 text-xs w-full">
         <Crosshair size={14} />
-        Today
+        {t('header.today')}
       </Button>
     </div>
   );

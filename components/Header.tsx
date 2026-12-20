@@ -4,6 +4,7 @@ import { SessionOption, SessionType } from '../types';
 import { Button } from './ui/Button';
 import { fromLocalDateKey } from '../utils';
 import { SyncStatus } from '../application/sync/syncStatus';
+import { useLanguage, useT } from '../features/i18n/useI18n';
 import { SyncStatusIndicator } from '../features/sync/components/SyncStatusIndicator/SyncStatusIndicator';
 
 interface HeaderProps {
@@ -41,10 +42,12 @@ export const Header: React.FC<HeaderProps> = ({
   syncStatus,
   hasSessions,
 }) => {
+  const t = useT();
+  const { language } = useLanguage();
   const todayKey = new Date().toLocaleDateString('en-CA');
   const isToday = currentDate === todayKey;
 
-  const formattedDate = fromLocalDateKey(currentDate).toLocaleDateString('en-GB', {
+  const formattedDate = fromLocalDateKey(currentDate).toLocaleDateString(language === 'pt' ? 'pt-BR' : 'en-GB', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -76,9 +79,9 @@ export const Header: React.FC<HeaderProps> = ({
             {hasSessions && (<>
             <div className="flex flex-col gap-1">
               <label className="h-4 text-[10px] text-labelTertiary font-bold uppercase tracking-[0.14em] flex items-center gap-1.5">
-                Date
+                {t('header.date')}
                 {isToday && (
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-primary border border-primary/30 bg-primary/10 px-1 py-0 rounded">Today</span>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-primary border border-primary/30 bg-primary/10 px-1 py-0 rounded">{t('header.today')}</span>
                 )}
               </label>
               <input
@@ -90,7 +93,7 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="h-4 text-[10px] text-labelTertiary font-bold uppercase tracking-[0.14em] flex items-center">Session</label>
+              <label className="h-4 text-[10px] text-labelTertiary font-bold uppercase tracking-[0.14em] flex items-center">{t('header.session')}</label>
               <select
                 value={sessionType}
                 onChange={onSessionTypeChange}
@@ -105,11 +108,11 @@ export const Header: React.FC<HeaderProps> = ({
                   return (
                     <>
                       {userOpts.length > 0 && (
-                        <optgroup label="My Sessions">
+                        <optgroup label={t('header.mySessions')}>
                           {userOpts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                         </optgroup>
                       )}
-                      <optgroup label="AI Generated">
+                      <optgroup label={t('header.aiGenerated')}>
                         {aiOpts.map((o) => <option key={o.value} value={o.value}>{o.label} [AI]</option>)}
                       </optgroup>
                     </>
@@ -120,7 +123,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             <Button onClick={onJumpToday} size="sm" variant="ghost" className="gap-2 min-h-11 px-3 text-xs">
               <Crosshair size={12} />
-              Today
+              {t('header.today')}
             </Button>
             </>)}
 
@@ -130,22 +133,22 @@ export const Header: React.FC<HeaderProps> = ({
                 className="flex items-center gap-1.5 px-3 h-11 rounded-xl text-xs font-semibold text-warningText border border-amber-400/30 hover:bg-amber-400/10 hover:text-warningText transition-colors"
               >
                 <Zap size={12} />
-                Upgrade
+                {t('header.upgrade')}
               </button>
             )}
 
             <div className="flex gap-1 ml-1 pl-3 border-l border-border">
               {syncStatus && <SyncStatusIndicator status={syncStatus} onClick={onNavigateSettings} showLabel />}
               {onNavigateHistory && (
-                <Button onClick={onNavigateHistory} size="icon" variant="ghost" title="History" className="h-11 w-11">
+                <Button onClick={onNavigateHistory} size="icon" variant="ghost" title={t('header.history')} className="h-11 w-11">
                   <History size={14} />
                 </Button>
               )}
-              <Button onClick={onNavigateSettings} size="icon" variant="ghost" title="Settings" className="h-11 w-11">
+              <Button onClick={onNavigateSettings} size="icon" variant="ghost" title={t('header.settings')} className="h-11 w-11">
                 <Settings size={14} />
               </Button>
               {onSignOut && (
-                <Button onClick={() => void onSignOut()} size="icon" variant="ghost" title="Sign out" disabled={isSigningOut} className="h-11 w-11">
+                <Button onClick={() => void onSignOut()} size="icon" variant="ghost" title={t('header.signOut')} disabled={isSigningOut} className="h-11 w-11">
                   <LogOut size={14} />
                 </Button>
               )}

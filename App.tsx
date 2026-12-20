@@ -226,24 +226,24 @@ function App() {
   const handleSyncConflicts = useCallback(() => {
     showToast({
       tone: "info",
-      title: "Sync needs your attention",
-      description: "The same day was changed on two devices. Choose which version to keep.",
+      title: t("app.sync.title"),
+      description: t("app.sync.body"),
       durationMs: 10000,
-      action: { label: "Review", onClick: () => setPage("settings") },
+      action: { label: t("app.sync.review"), onClick: () => setPage("settings") },
     });
-  }, [showToast]);
+  }, [showToast, t]);
   const handleStorageLimit = useCallback(
     (message: string) => {
       const onFreePlan = !isLoadingSubscription && subscription.plan === "free";
       showToast({
         tone: "error",
-        title: "Cloud storage limit reached",
-        description: onFreePlan ? `${message} Pro raises the limits.` : message,
+        title: t("app.limit.title"),
+        description: onFreePlan ? t("app.limit.proRaises", { message }) : message,
         durationMs: 15000,
-        ...(onFreePlan ? { action: { label: "Upgrade to Pro", onClick: () => void startCheckout().catch(() => undefined) } } : {}),
+        ...(onFreePlan ? { action: { label: t("settings.upgradePro"), onClick: () => void startCheckout().catch(() => undefined) } } : {}),
       });
     },
-    [showToast, isLoadingSubscription, subscription.plan, startCheckout]
+    [showToast, isLoadingSubscription, subscription.plan, startCheckout, t]
   );
   // Two places can notice the mismatch (at sign-in, and the automatic sync); only one question may be open.
   const ownerPromptOpenRef = useRef(false);
@@ -251,11 +251,10 @@ function App() {
     if (ownerPromptOpenRef.current) return;
     ownerPromptOpenRef.current = true;
     const switchAccount = await confirm({
-      title: "Another account's data is on this device",
-      description:
-        "Nothing is synced until you choose, so the two accounts stay separate. Switching removes the other account's workouts from this browser (they remain in that account's cloud if they were synced).",
-      confirmLabel: "Switch to this account",
-      cancelLabel: "Sign out",
+      title: t("app.owner.title"),
+      description: t("app.owner.body"),
+      confirmLabel: t("app.owner.switch"),
+      cancelLabel: t("app.owner.signOut"),
       tone: "danger",
     });
     ownerPromptOpenRef.current = false;
@@ -265,7 +264,7 @@ function App() {
     } else {
       await signOut();
     }
-  }, [confirm, signOut, userId]);
+  }, [confirm, signOut, userId, t]);
   useSyncOwnerPrompt(userId, () => void handleOwnerMismatch());
 
   // The Free plan syncs once every 30 days, by hand. Read again after every sync so the screen shows the next date.
@@ -319,49 +318,49 @@ function App() {
 
   const handleClearDay = useCallback(async () => {
     const confirmed = await confirm({
-      title: "Clear all day data?",
-      description: "This removes workout entries, notes, and checks for the selected day.",
-      confirmLabel: "Clear Day",
-      cancelLabel: "Cancel",
+      title: t("app.clear.title"),
+      description: t("app.clear.body"),
+      confirmLabel: t("app.clear.confirm"),
+      cancelLabel: t("common.cancel"),
       tone: "danger",
     });
     if (!confirmed) {
       return;
     }
     clearCurrentDay();
-    showToast({ tone: "success", title: "Day cleared" });
-  }, [clearCurrentDay, confirm, showToast]);
+    showToast({ tone: "success", title: t("app.clear.done") });
+  }, [clearCurrentDay, confirm, showToast, t]);
 
   const handleDuplicatePreviousDayNotesAndWeight = useCallback(() => {
     const duplicated = duplicatePreviousDayNotesAndWeight();
     if (!duplicated) {
       showToast({
         tone: "info",
-        title: "Nothing to duplicate",
-        description: "No previous day notes or weight were found.",
+        title: t("app.dup.nothing"),
+        description: t("app.dup.nothingBody"),
       });
       return;
     }
-    showToast({ tone: "success", title: "Previous notes and weight duplicated" });
-  }, [duplicatePreviousDayNotesAndWeight, showToast]);
+    showToast({ tone: "success", title: t("app.dup.done") });
+  }, [duplicatePreviousDayNotesAndWeight, showToast, t]);
 
   const handleDeleteItem = useCallback(
     async (section: "warmup" | "main", id: string) => {
       const confirmed = await confirm({
-        title: "Remove exercise?",
-        description: "This action removes the item from your current workout list.",
-        confirmLabel: "Delete",
-        cancelLabel: "Cancel",
+        title: t("app.item.title"),
+        description: t("app.item.body"),
+        confirmLabel: t("common.delete"),
+        cancelLabel: t("common.cancel"),
         tone: "danger",
       });
       if (!confirmed) {
         return false;
       }
       deleteItem(section, id);
-      showToast({ tone: "info", title: "Exercise removed" });
+      showToast({ tone: "info", title: t("app.item.removed") });
       return true;
     },
-    [confirm, deleteItem, showToast]
+    [confirm, deleteItem, showToast, t]
   );
 
   // Warn before unload if a debounced save is still in flight
@@ -379,22 +378,18 @@ function App() {
       const isInUse = usedSessionTypes.has(sessionType);
       const label = getSessionLabel(sessionType);
       const confirmed = await confirm({
-        title: isInUse
-          ? `"${label}" is used in your workout history`
-          : `Delete "${label}"?`,
-        description: isInUse
-          ? "Those days will keep their data but their session label will show as unknown. Delete anyway?"
-          : "This removes the session type and its template. Existing workout days are not affected.",
-        confirmLabel: "Delete",
-        cancelLabel: "Cancel",
+        title: isInUse ? t("app.session.inUse", { label }) : t("app.session.delete", { label }),
+        description: isInUse ? t("app.session.inUseBody") : t("app.session.deleteBody"),
+        confirmLabel: t("common.delete"),
+        cancelLabel: t("common.cancel"),
         tone: "danger",
       });
       if (!confirmed) {
-        return { status: "error" as const, message: "Cancelled." };
+        return { status: "error" as const, message: t("app.cancelled") };
       }
       return removeSessionType(sessionType);
     },
-    [confirm, removeSessionType, usedSessionTypes]
+    [confirm, removeSessionType, usedSessionTypes, t]
   );
 
   const closeShortcutsModal = useCallback(() => setShowShortcutsModal(false), []);
@@ -410,11 +405,10 @@ function App() {
 
   const handleRegeneratePlan = useCallback(async () => {
     const confirmed = await confirm({
-      title: "Replace all session templates?",
-      description:
-        "This will overwrite every session template with a new AI-generated plan. Your current exercises and customisations will be permanently lost.",
-      confirmLabel: "Continue",
-      cancelLabel: "Cancel",
+      title: t("app.regen.title"),
+      description: t("app.regen.body"),
+      confirmLabel: t("common.continue"),
+      cancelLabel: t("common.cancel"),
       tone: "danger",
     });
     if (!confirmed) return;
@@ -424,7 +418,7 @@ function App() {
     localStorage.removeItem(ONBOARDING_STORAGE_KEY);
     setHasOnboarded(false);
     setPage("dashboard");
-  }, [confirm]);
+  }, [confirm, t]);
 
   const handleCreateFirstSession = useCreateFirstSession({ addSessionType, setCurrentDate });
 
@@ -573,7 +567,7 @@ function App() {
             onSelectDay={(dateKey) => { setCurrentDate(dateKey); setPage("dashboard"); }}
             onDeleteDay={(dateKey) => {
               deleteDay(dateKey);
-              showToast({ tone: "info", title: "Day removed from history" });
+              showToast({ tone: "info", title: t("app.history.removed") });
             }}
             onBack={() => setPage("dashboard")}
           />

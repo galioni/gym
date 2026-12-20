@@ -4,6 +4,7 @@ import { getProgress } from '../utils';
 import { Button } from './ui/Button';
 import { Save, Trash2, Timer } from 'lucide-react';
 import { cn } from '../utils';
+import { useT } from '../features/i18n/useI18n';
 
 interface StickyFooterProps {
   day: DayData;
@@ -14,6 +15,7 @@ interface StickyFooterProps {
 }
 
 export const StickyFooter: React.FC<StickyFooterProps> = ({ day, isSaving, onClear, onHeightChange, activeTimer }) => {
+  const t = useT();
   const progress = useMemo(() => getProgress(day), [day]);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -40,7 +42,7 @@ export const StickyFooter: React.FC<StickyFooterProps> = ({ day, isSaving, onCle
       <div className="max-w-4xl mx-auto flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
         <div className="flex-1 flex flex-col gap-2">
           <div className="flex justify-between items-center px-0.5">
-            <span className="text-[10px] font-bold text-labelSecondary uppercase tracking-[0.16em]">Daily Progress</span>
+            <span className="text-[10px] font-bold text-labelSecondary uppercase tracking-[0.16em]">{t('footer.dailyProgress')}</span>
             <div className="flex items-center gap-2">
               {activeTimer && (
                 <button
@@ -49,7 +51,7 @@ export const StickyFooter: React.FC<StickyFooterProps> = ({ day, isSaving, onCle
                   className="flex items-center gap-1 text-xs font-bold text-primary uppercase tracking-[0.16em] animate-pulse hover:opacity-80 transition-opacity px-1"
                 >
                   <Timer size={14} />
-                  {activeTimer.section === "warmup" ? "Warm-up" : "Main"}
+                  {activeTimer.section === "warmup" ? t('footer.warmup') : t('footer.main')}
                 </button>
               )}
               <span className={cn("text-xs font-bold", progress === 100 ? "text-accentText" : "text-label")}>{progress}%</span>
@@ -58,7 +60,7 @@ export const StickyFooter: React.FC<StickyFooterProps> = ({ day, isSaving, onCle
                 size="icon"
                 onClick={onClear}
                 className="sm:hidden shrink-0 w-8 h-8 rounded-xl"
-                title="Clear Day"
+                title={t('footer.clearDay')}
               >
                 <Trash2 size={14} />
               </Button>
@@ -81,18 +83,18 @@ export const StickyFooter: React.FC<StickyFooterProps> = ({ day, isSaving, onCle
             )}
           >
             <Save size={12} className="animate-pulse" />
-            <span className="uppercase tracking-[0.18em]">Saving</span>
+            <span className="uppercase tracking-[0.18em]">{t('footer.saving')}</span>
           </div>
           <Button
             variant="danger"
             size="icon"
             onClick={onClear}
             className="shrink-0 w-11 h-11 rounded-2xl"
-            title="Clear Day"
+            title={t('footer.clearDay')}
           >
             <Trash2 size={18} />
           </Button>
-          <span className="hidden md:inline-flex items-center text-[10px] text-labelTertiary select-none" title="Press ? to see all keyboard shortcuts">
+          <span className="hidden md:inline-flex items-center text-[10px] text-labelTertiary select-none" title={t('footer.shortcutsHint')}>
             <kbd className="font-mono bg-fill/5 border border-border rounded px-1.5 py-0.5 text-labelTertiary">?</kbd>
           </span>
         </div>

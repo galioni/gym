@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Play, Pause, RotateCcw } from 'lucide-react';
 import { Button } from './ui/Button';
 import { formatTimer } from '../utils';
+import { useT } from '../features/i18n/useI18n';
 
 interface TimerProps {
   initialMs: number;
@@ -11,6 +12,7 @@ interface TimerProps {
 }
 
 export const Timer: React.FC<TimerProps> = ({ initialMs, initialIsRunning = false, onSave, onRunningChange }) => {
+  const t = useT();
   const [ms, setMs] = useState(initialMs);
   const [isRunning, setIsRunning] = useState(initialIsRunning);
   const intervalRef = useRef<number | null>(null);
@@ -120,7 +122,7 @@ export const Timer: React.FC<TimerProps> = ({ initialMs, initialIsRunning = fals
   return (
     <div
       role="timer"
-      aria-label={`Timer: ${isRunning ? "running" : "paused"}, ${formatTimer(ms)}`}
+      aria-label={t("timer.label", { state: isRunning ? t("timer.running") : t("timer.paused"), time: formatTimer(ms) })}
       className="flex w-full items-center justify-between gap-2 bg-background/60 p-1.5 rounded-xl border border-border sm:w-auto sm:justify-start"
     >
       <div aria-hidden="true" className="text-base sm:text-lg font-bold w-[68px] sm:w-[76px] text-center text-primary tabular-nums" style={{ fontFamily: "var(--font-mono)" }}>
@@ -131,19 +133,19 @@ export const Timer: React.FC<TimerProps> = ({ initialMs, initialIsRunning = fals
         variant={isRunning ? "secondary" : "primary"}
         onClick={toggle}
         className="h-8 w-auto px-3 md:w-8 md:px-0 gap-1.5 rounded-lg text-xs"
-        aria-label={isRunning ? "Pause timer" : "Start timer"}
-        title={isRunning ? "Pause" : "Start"}
+        aria-label={isRunning ? t("timer.pauseTimer") : t("timer.startTimer")}
+        title={isRunning ? t("timer.pause") : t("timer.start")}
       >
         {isRunning ? <Pause size={14} /> : <Play size={14} />}
-        <span className="md:hidden">{isRunning ? "Pause" : "Start"}</span>
+        <span className="md:hidden">{isRunning ? t("timer.pause") : t("timer.start")}</span>
       </Button>
       <Button
         size="icon"
         variant="ghost"
         onClick={reset}
         className="h-8 w-8 rounded-lg text-labelSecondary hover:text-dangerText"
-        aria-label="Reset timer"
-        title="Reset"
+        aria-label={t("timer.resetTimer")}
+        title={t("timer.reset")}
       >
         <RotateCcw size={14} />
       </Button>

@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Dumbbell } from "lucide-react";
 import { DayData } from "../../../../types";
 import { Card } from "../../../../components/ui/Card";
+import { useT } from "../../../i18n/useI18n";
+import type { TranslationKey } from "../../../../application/i18n/translate";
 
 interface DailyCheckCardProps {
   day: DayData;
@@ -12,7 +14,8 @@ interface DailyCheckCardProps {
  * Captures lightweight daily readiness fields separated from workout list details.
  */
 export const DailyCheckCard: React.FC<DailyCheckCardProps> = ({ day, onUpdateField }) => {
-  const [weightError, setWeightError] = useState<string | null>(null);
+  const t = useT();
+  const [weightError, setWeightError] = useState<TranslationKey | null>(null);
 
   const handleWeightChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;
@@ -23,11 +26,11 @@ export const DailyCheckCard: React.FC<DailyCheckCardProps> = ({ day, onUpdateFie
     }
     const numeric = parseFloat(raw);
     if (isNaN(numeric) || numeric < 0) {
-      setWeightError("Must be a positive number");
+      setWeightError("check.errorPositive");
       return;
     }
     if (numeric > 500) {
-      setWeightError("Value seems too high (max 500 kg)");
+      setWeightError("check.errorHigh");
       return;
     }
     setWeightError(null);
@@ -40,14 +43,14 @@ export const DailyCheckCard: React.FC<DailyCheckCardProps> = ({ day, onUpdateFie
       title={
         <div className="flex items-center gap-2">
           <Dumbbell size={18} />
-          <span>Quick Check</span>
+          <span>{t("check.title")}</span>
         </div>
       }
     >
       <div className="flex gap-4 items-start">
         <div className="w-36 shrink-0">
           <label className="text-xs text-labelTertiary font-medium uppercase tracking-[0.18em] block mb-1.5">
-            Weight (kg)
+            {t("check.weight")}
           </label>
           <input
             type="number"
@@ -55,22 +58,22 @@ export const DailyCheckCard: React.FC<DailyCheckCardProps> = ({ day, onUpdateFie
             step="0.1"
             min="0"
             max="500"
-            placeholder="e.g. 79.5"
+            placeholder={t("check.weightPlaceholder")}
             value={day.weight}
             onChange={handleWeightChange}
             className={`w-full bg-background/50 border rounded-xl px-3 py-2 text-sm text-label focus:ring-2 outline-none transition-colors ${weightError ? "border-danger/50 focus:ring-danger/40" : "border-border focus:ring-primary/50"}`}
           />
           {weightError && (
-            <div className="mt-1 text-xs text-dangerText">{weightError}</div>
+            <div className="mt-1 text-xs text-dangerText">{t(weightError)}</div>
           )}
         </div>
         <div className="flex-1 min-w-0">
           <label className="text-xs text-labelTertiary font-medium uppercase tracking-[0.18em] block mb-1.5">
-            Check-in Notes
+            {t("check.notes")}
           </label>
           <input
             type="text"
-            placeholder="Sleep quality, stress levels, soreness..."
+            placeholder={t("check.notesPlaceholder")}
             value={day.checkNotes}
             onChange={(event) => onUpdateField({ checkNotes: event.target.value })}
             className="w-full bg-background/50 border border-border rounded-xl px-3 py-2 text-sm text-label focus:ring-2 focus:ring-primary/50 outline-none"

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "./dictionary.en";
 import { pt } from "./dictionary.pt";
@@ -70,5 +72,48 @@ describe("language storage", () => {
     saveLanguage("pt");
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe("pt");
     expect(readLanguage()).toBe("pt");
+  });
+});
+
+describe("translated screens", () => {
+  const SCREEN_FILES = [
+    "components/Header.tsx",
+    "components/StickyFooter.tsx",
+    "components/OfflineBanner.tsx",
+    "components/UpdateBanner.tsx",
+    "components/WorkoutSection.tsx",
+    "components/Timer.tsx",
+    "components/TabBar.tsx",
+    "features/workout/components/DailyCheckCard/DailyCheckCard.tsx",
+    "features/history/components/WeightChart/WeightChart.tsx",
+    "App.tsx",
+    "features/app-shell/components/DashboardContent/DashboardContent.tsx",
+    "features/app-shell/components/DashboardContent/DashboardWorkoutGrid.tsx",
+    "features/app-shell/components/DashboardContent/MobileSessionControls.tsx",
+    "features/app-shell/components/DashboardContent/NoSessionsEmptyState.tsx",
+    "features/app-shell/components/DashboardContent/WeekPlanBar.tsx",
+    "features/settings/components/SettingsPage/SettingsPage.tsx",
+    "features/settings/components/ThemeSelector.tsx",
+    "features/settings/components/LanguageSelector.tsx",
+    "features/history/components/HistoryPage/HistoryPage.tsx",
+    "features/today/TodayScreen.tsx",
+    "features/plan/PlanScreen.tsx",
+  ];
+
+  it("every t(\"...\") literal used by the screens exists in the English dictionary", () => {
+    const missing: string[] = [];
+    for (const file of SCREEN_FILES) {
+      const source = readFileSync(resolve(process.cwd(), file), "utf8");
+      for (const match of source.matchAll(/\bt\(\s*["']([a-zA-Z0-9_.]+)["']/g)) {
+        if (!(match[1] in en)) missing.push(`${file}: ${match[1]}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("at least 95% of English keys have a Portuguese value", () => {
+    const keys = Object.keys(en);
+    const translated = keys.filter((k) => typeof (pt as Record<string, string | undefined>)[k] === "string");
+    expect(translated.length / keys.length).toBeGreaterThanOrEqual(0.95);
   });
 });

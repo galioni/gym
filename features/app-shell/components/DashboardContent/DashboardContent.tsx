@@ -6,6 +6,7 @@ import { DashboardWorkoutGrid } from "./DashboardWorkoutGrid";
 import { MobileSessionControls } from "./MobileSessionControls";
 import { NoSessionsEmptyState } from "./NoSessionsEmptyState";
 import { WeekPlanBar } from "./WeekPlanBar";
+import { useT } from "../../../i18n/useI18n";
 
 interface DashboardContentProps {
   currentDay: DayData;
@@ -53,6 +54,7 @@ export const DashboardContent: React.FC<DashboardContentProps> = ({
   onCreateFirstSession,
   onGenerateWithAi,
 }) => {
+  const t = useT();
   const activeOption = sessionOptions.find((o) => o.value === currentDay.sessionType);
   const sessionLabel = activeOption?.label ?? currentDay.sessionType;
   const sessionFocus = activeOption?.focus;
@@ -90,7 +92,7 @@ export const DashboardContent: React.FC<DashboardContentProps> = ({
           </h1>
           {isAiSession && (
             <span className="text-[10px] font-semibold tracking-wider text-primary border border-primary/30 bg-primary/10 px-1.5 py-0.5 rounded self-center">
-              AI
+              {t("dash.ai")}
             </span>
           )}
           {sessionVideoUrl && (
@@ -101,7 +103,7 @@ export const DashboardContent: React.FC<DashboardContentProps> = ({
               className="inline-flex items-center gap-1.5 self-center px-2.5 py-1 rounded-lg bg-red-500/10 border border-red-500/20 text-dangerText hover:bg-red-500/20 hover:text-dangerText transition-colors text-xs font-medium"
             >
               <Youtube size={13} />
-              Watch
+              {t("dash.watch")}
             </a>
           )}
         </div>

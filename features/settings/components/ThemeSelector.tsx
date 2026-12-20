@@ -1,6 +1,8 @@
 import React from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { cn } from "../../../utils";
+import { useT } from "../../i18n/useI18n";
+import type { TranslationKey } from "../../../application/i18n/translate";
 import {
   readThemePreference,
   saveThemePreference,
@@ -8,13 +10,14 @@ import {
   type ThemePreference,
 } from "../theme/themePreference";
 
-const OPTIONS: { id: ThemePreference; label: string; Icon: typeof Sun }[] = [
-  { id: "light", label: "Light", Icon: Sun },
-  { id: "dark", label: "Dark", Icon: Moon },
-  { id: "system", label: "System", Icon: Monitor },
+const OPTIONS: { id: ThemePreference; label: TranslationKey; Icon: typeof Sun }[] = [
+  { id: "light", label: "settings.theme.light", Icon: Sun },
+  { id: "dark", label: "settings.theme.dark", Icon: Moon },
+  { id: "system", label: "settings.theme.system", Icon: Monitor },
 ];
 
 export const ThemeSelector: React.FC = () => {
+  const t = useT();
   const [preference, setPreference] = React.useState<ThemePreference>(readThemePreference);
 
   React.useEffect(() => watchSystemTheme(), []);
@@ -25,7 +28,7 @@ export const ThemeSelector: React.FC = () => {
   };
 
   return (
-    <div role="radiogroup" aria-label="Appearance" className="grid grid-cols-3 gap-1 rounded-xl bg-fill/10 p-1">
+    <div role="radiogroup" aria-label={t("settings.appearance")} className="grid grid-cols-3 gap-1 rounded-xl bg-fill/10 p-1">
       {OPTIONS.map(({ id, label, Icon }) => {
         const selected = preference === id;
         return (
@@ -41,7 +44,7 @@ export const ThemeSelector: React.FC = () => {
             )}
           >
             <Icon size={15} aria-hidden="true" />
-            {label}
+            {t(label)}
           </button>
         );
       })}
