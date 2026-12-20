@@ -31,10 +31,17 @@ describe("themePreference", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("defaults to light when nothing is stored or the stored value is invalid", () => {
-    expect(readThemePreference()).toBe("light");
+  it("defaults to dark when nothing is stored or the stored value is invalid", () => {
+    expect(readThemePreference()).toBe("dark");
     localStorage.setItem(THEME_STORAGE_KEY, "purple");
-    expect(readThemePreference()).toBe("light");
+    expect(readThemePreference()).toBe("dark");
+  });
+
+  it("respects a saved light, dark or system preference", () => {
+    for (const saved of ["light", "dark", "system"] as const) {
+      localStorage.setItem(THEME_STORAGE_KEY, saved);
+      expect(readThemePreference()).toBe(saved);
+    }
   });
 
   it("resolves system from the OS scheme", () => {
@@ -47,20 +54,17 @@ describe("themePreference", () => {
   it("applies dark to the root attribute and browser chrome", () => {
     applyTheme("dark");
     expect(document.documentElement.dataset.theme).toBe("editorial-sport");
-    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe("#0f172a");
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe("#0B0F14");
     expect(
       document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')?.getAttribute("content")
     ).toBe("black-translucent");
   });
 
-  it("loads the dark webfonts once, only when dark is applied", () => {
+  it("never loads web fonts, even when dark is applied", () => {
     document.head.insertAdjacentHTML("beforeend", '<meta name="dg-dark-fonts" content="https://fonts.example/css2?family=X">');
     applyTheme("light");
+    applyTheme("dark");
     expect(document.getElementById("dg-fonts")).toBeNull();
-    applyTheme("dark");
-    applyTheme("dark");
-    expect(document.querySelectorAll("#dg-fonts")).toHaveLength(1);
-    expect(document.getElementById("dg-fonts")?.getAttribute("href")).toBe("https://fonts.example/css2?family=X");
   });
 
   it("persists the choice and applies it", () => {
