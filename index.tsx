@@ -7,6 +7,7 @@ import { FeedbackProvider } from './features/feedback/context/FeedbackProvider';
 import { AuthProvider } from './features/auth/context/AuthProvider';
 import { AuthGate } from './features/auth/components/AuthGate/AuthGate';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { I18nProvider } from './features/i18n/I18nProvider';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -17,6 +18,7 @@ const root = ReactDOM.createRoot(rootElement);
 root.render(
   <React.StrictMode>
     <ErrorBoundary>
+      <I18nProvider>
       <AuthProvider>
         <FeedbackProvider>
           <AuthGate>
@@ -27,6 +29,7 @@ root.render(
           {import.meta.env.PROD && <SpeedInsights />}
         </FeedbackProvider>
       </AuthProvider>
+      </I18nProvider>
     </ErrorBoundary>
   </React.StrictMode>
 );

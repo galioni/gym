@@ -10,4 +10,5 @@ export const en = {
   "common.close": "Close",
   "today.start": "Start workout",
   "today.dayOf": "Day {n} of {total}",
+  "settings.language": "Language",
 } as const;

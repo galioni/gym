@@ -17,6 +17,8 @@ import {
 import { ExerciseLibraryEntry } from "../../../../application/workout/exerciseLibrary";
 import { AiProviderSelector } from "../AiProviderSelector";
 import { ThemeSelector } from "../ThemeSelector";
+import { LanguageSelector } from "../LanguageSelector";
+import { useT } from "../../../i18n/useI18n";
 import { useAuthSession } from "../../../auth/hooks/useAuthSession";
 import { useFeedback } from "../../../feedback/hooks/useFeedback";
 import { useSubscription } from "../../../billing/hooks/useSubscription";
@@ -106,6 +108,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   onSetActivePlan,
   exerciseLibrary,
 }) => {
+  const t = useT();
   const { signOut, session } = useAuthSession();
   const { confirm, showToast } = useFeedback();
   const { subscription, isLoading: isSubscriptionLoading, fetchError: subscriptionFetchError, startCheckout, openBillingPortal } = useSubscription();
@@ -167,6 +170,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
       <Card title="Appearance">
         <ThemeSelector />
+      </Card>
+
+      <Card title={t("settings.language")}>
+        <LanguageSelector />
       </Card>
 
       <TemplateEditor

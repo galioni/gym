@@ -9,4 +9,5 @@ export const pt: Partial<Record<TranslationKey, string>> = {
   "common.close": "Fechar",
   "today.start": "Começar treino",
   "today.dayOf": "Dia {n} de {total}",
+  "settings.language": "Idioma",
 };
