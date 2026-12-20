@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { scheduledSessionFor } from "./application/plans/weekRules";
 import { useT } from "./features/i18n/useI18n";
 import { useWorkoutOverlay } from "./features/app-shell/useWorkoutOverlay";
+import { shouldShowStickyFooter } from "./features/app-shell/shellRules";
 import { TodayScreen } from "./features/today/TodayScreen";
 import { PlanScreen } from "./features/plan/PlanScreen";
 import { buildTodayModel } from "./features/today/todayModel";
@@ -129,13 +130,13 @@ function App() {
     () => plans.find((p) => p.id === activePlanId) ?? null,
     [plans, activePlanId]
   );
-  // Auto-set session type from plan schedule when starting a fresh day (today or a future day)
+  // Auto-set session type from plan schedule when starting a fresh day (today only)
   useEffect(() => {
     if (!activePlan?.schedule || !isLoaded) return;
     if (allSessionOptions.length === 0) return; // nothing to schedule
     if (allData[currentDate] !== undefined) return; // day already has data — respect user's choice
     const today = toLocalDateKey(new Date());
-    if (currentDate < today) return; // past days keep whatever session was picked
+    if (currentDate !== today) return; // only today: viewing another day must not write a record
     const scheduled = scheduledSessionFor(activePlan, currentDate);
     if (!scheduled) return;
     changeSessionType(scheduled);
@@ -610,7 +611,7 @@ function App() {
         </React.Suspense>
       )}
 
-      {page === "dashboard" && hasSessions && !isMobile && (
+      {shouldShowStickyFooter({ page, hasSessions, isMobile, inWorkout }) && (
         <StickyFooter
           day={currentDay}
           isSaving={isSaving}

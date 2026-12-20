@@ -78,8 +78,14 @@ describe("PlanScreen", () => {
     expect(baseProps.onManagePlans).toHaveBeenCalledTimes(1);
   });
 
-  it("treats a plan without a schedule as a list of unscheduled days", () => {
-    render(<PlanScreen {...baseProps} plan={{ ...plan, schedule: undefined }} />);
-    expect(screen.getAllByText("Rest")).toHaveLength(7);
+  it("lists the plan's sessions in order, not seven rest days, when it has no day schedule", () => {
+    const tue = createEmptyDay("2026-12-22", "pull-a", templates);
+    tue.main[0].done = true;
+    render(<PlanScreen {...baseProps} plan={{ ...plan, schedule: undefined }} allData={{ "2026-12-22": tue }} />);
+    expect(screen.queryByText("Rest")).toBeNull();
+    const items = screen.getAllByRole("listitem");
+    expect(items.map((i) => i.textContent?.replace("Done", ""))).toEqual(["Push A", "Pull A"]);
+    expect(within(items[1]).getByLabelText("Done")).toBeTruthy();
+    expect(within(items[0]).queryByLabelText("Done")).toBeNull();
   });
 });

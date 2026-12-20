@@ -120,3 +120,20 @@ describe("buildTodayModel", () => {
     expect(model.label).toBe("mystery");
   });
 });
+
+describe("buildTodayModel after the review", () => {
+  it("is not a rest day once something was ticked on that day", () => {
+    const day = dayFor("2026-12-24", "push-a");
+    day.main[0].done = true;
+    const model = buildTodayModel({ currentDate: "2026-12-24", currentDay: day, plan: scheduled, templates, sessionOptions, allData: {} });
+    expect(model.isRestDay).toBe(false);
+  });
+
+  it("points to next week's first session when nothing is left this week", () => {
+    const model = build("2026-12-27", "walk", scheduled); // Sunday, last scheduled day
+    expect(model.upcoming.map((d) => [d.date, d.sessionType])).toEqual([["2026-12-28", "push-a"]]);
+    const rest = build("2026-12-26", "push-a", { ...scheduled, schedule: { 0: "push-a", 1: "pull-a" } }); // Saturday
+    expect(rest.isRestDay).toBe(true);
+    expect(rest.upcoming.map((d) => d.date)).toEqual(["2026-12-28"]);
+  });
+});

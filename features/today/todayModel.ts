@@ -1,5 +1,6 @@
 import { DayData, Plan, SessionOption, Templates, WeekDay } from "../../types";
 import { getWeekDates, isDayDone } from "../../application/plans/weekRules";
+import { toLocalDateKey } from "../../utils";
 
 const WEEK_DAYS: readonly WeekDay[] = [0, 1, 2, 3, 4, 5, 6];
 const DEFAULT_SETS = 3;
@@ -88,6 +89,16 @@ export function buildTodayModel(input: {
         })
     : [];
 
+  if (upcoming.length === 0 && hasSchedule) {
+    const first = scheduledDays[0];
+    const monday = new Date(weekDates[0] + "T00:00:00");
+    monday.setDate(monday.getDate() + 7 + first);
+    const date = toLocalDateKey(monday);
+    const sessionType = schedule[first]!;
+    const entry = allData[date];
+    upcoming.push({ date, weekday: first, sessionType, label: labelFor(sessionType), done: entry != null && entry.sessionType === sessionType && isDayDone(entry) });
+  }
+
   return {
     label: labelFor(currentDay.sessionType),
     focus: templates[currentDay.sessionType]?.focus,
@@ -96,7 +107,7 @@ export function buildTodayModel(input: {
     estimatedMinutes: estimateMinutes(exerciseCount, setCount),
     dayNumber,
     dayCount,
-    isRestDay: hasSchedule && !scheduledDays.includes(weekday),
+    isRestDay: hasSchedule && !scheduledDays.includes(weekday) && !isDayDone(currentDay),
     upcoming,
   };
 }

@@ -46,13 +46,35 @@ export const PlanScreen: React.FC<PlanScreenProps> = ({
 
   const todayKey = new Date().toLocaleDateString("en-CA");
   const labelFor = (sessionType: string) => sessionOptions.find((o) => o.value === sessionType)?.label ?? sessionType;
+  const hasSchedule = plan.schedule != null && Object.keys(plan.schedule).length > 0;
+  const week = getWeekDates(currentDate);
+
+  if (!hasSchedule) {
+    // No day schedule: the plan is an ordered list of sessions; a session is ticked if it was trained this week.
+    return (
+      <main className="mx-auto max-w-xl space-y-3 p-4">
+        <h1 className="display-title text-3xl">{plan.label}</h1>
+        <ul className="flex flex-col gap-1.5">
+          {plan.sessionIds.map((sessionType) => {
+            const done = week.some((d) => allData[d]?.sessionType === sessionType && isDayDone(allData[d]));
+            return (
+              <li key={sessionType} className="flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4">
+                <span className="flex-1 text-base font-semibold">{labelFor(sessionType)}</span>
+                {done && <Check size={18} className="text-accentText" aria-label={t("plan.done")} />}
+              </li>
+            );
+          })}
+        </ul>
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto max-w-xl space-y-3 p-4">
       <h1 className="display-title text-3xl">{plan.label}</h1>
       <p className="text-xs font-bold uppercase tracking-wider text-labelSecondary">{t("plan.thisWeek")}</p>
       <div className="flex flex-col gap-1.5">
-        {getWeekDates(currentDate).map((date, weekday) => {
+        {week.map((date, weekday) => {
           const sessionType = plan.schedule?.[weekday as keyof NonNullable<Plan["schedule"]>];
           const entry = allData[date];
           const done = entry != null && (sessionType == null || entry.sessionType === sessionType) && isDayDone(entry);
