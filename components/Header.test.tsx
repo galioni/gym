@@ -35,4 +35,10 @@ describe("Header", () => {
     expect(screen.getByText("Date")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Today" })).toBeTruthy();
   });
+
+  it("has no mobile menu toggle: navigation lives in the bottom tab bar", () => {
+    render(<Header {...baseProps} hasSessions />);
+    expect(screen.queryByRole("button", { name: /toggle menu/i })).toBeNull();
+    expect(screen.queryByText("Upgrade to Pro")).toBeNull();
+  });
 });

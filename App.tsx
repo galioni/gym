@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Header } from "./components/Header";
 import { StickyFooter } from "./components/StickyFooter";
+import { AppPage, TabBar } from "./components/TabBar";
+import { useMediaQuery } from "./features/app-shell/useMediaQuery";
 import { useWorkoutTracker } from "./features/workout/state/useWorkoutTracker";
 import { QASmokePanel } from "./features/qa/components/QASmokePanel/QASmokePanel";
 import { useTemplates } from "./features/templates/state/useTemplates";
@@ -139,7 +141,8 @@ function App() {
     return allSessionOptions.filter((o) => activePlan.sessionIds.includes(o.value));
   }, [allSessionOptions, activePlan]);
   const [stickyFooterHeight, setStickyFooterHeight] = useState(124);
-  const [page, setPage] = useState<"dashboard" | "settings" | "history">("dashboard");
+  const [page, setPage] = useState<AppPage>("dashboard");
+  const isMobile = useMediaQuery("(max-width: 767px)");
   const [activeTimer, setActiveTimer] = useState<{ section: "warmup" | "main"; scrollTo: () => void } | null>(null);
   const [timerRunning, setTimerRunning] = useState({ warmup: false, main: false });
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
@@ -295,8 +298,10 @@ function App() {
     () =>
       ({
         "--sticky-footer-height": `${stickyFooterHeight}px`,
+        // Room for the fixed bottom tab bar (mobile only) and the iPhone home indicator.
+        paddingBottom: isMobile ? "calc(env(safe-area-inset-bottom) + 4.5rem)" : undefined,
       }) as React.CSSProperties,
-    [stickyFooterHeight]
+    [stickyFooterHeight, isMobile]
   );
 
   const handleClearDay = useCallback(async () => {
@@ -550,7 +555,7 @@ function App() {
         </React.Suspense>
       )}
 
-      {page === "dashboard" && hasSessions && (
+      {page === "dashboard" && hasSessions && !isMobile && (
         <StickyFooter
           day={currentDay}
           isSaving={isSaving}
@@ -559,6 +564,8 @@ function App() {
           activeTimer={activeTimer}
         />
       )}
+
+      {isMobile && <TabBar active={page} onSelect={setPage} />}
 
       {isQAMode && <QASmokePanel />}
 

@@ -7,6 +7,7 @@ export const en = {
   "tab.plan": "Plan",
   "tab.progress": "Progress",
   "tab.you": "You",
+  "tab.navLabel": "Main navigation",
   "common.close": "Close",
   "today.start": "Start workout",
   "today.dayOf": "Day {n} of {total}",

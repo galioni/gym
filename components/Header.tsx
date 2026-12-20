@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Menu, X, Crosshair, Settings, History, LogOut, Zap } from 'lucide-react';
+import React from 'react';
+import { Crosshair, Settings, History, LogOut, Zap } from 'lucide-react';
 import { SessionOption, SessionType } from '../types';
 import { Button } from './ui/Button';
-import { cn, fromLocalDateKey } from '../utils';
+import { fromLocalDateKey } from '../utils';
 import { SyncStatus } from '../application/sync/syncStatus';
 import { SyncStatusIndicator } from '../features/sync/components/SyncStatusIndicator/SyncStatusIndicator';
 
@@ -41,31 +41,6 @@ export const Header: React.FC<HeaderProps> = ({
   syncStatus,
   hasSessions,
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-        menuButtonRef.current?.focus();
-      }
-    };
-    document.addEventListener("mousedown", handleOutsideClick);
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [isOpen]);
-
   const todayKey = new Date().toLocaleDateString('en-CA');
   const isToday = currentDate === todayKey;
 
@@ -76,7 +51,7 @@ export const Header: React.FC<HeaderProps> = ({
   });
 
   return (
-    <header ref={menuRef} className="sticky top-0 z-40 border-b border-border bar-surface motion-sweep">
+    <header className="sticky top-0 z-40 border-b border-border bar-surface motion-sweep">
       <div className="max-w-5xl mx-auto px-4 py-3 md:py-4">
         <div className="flex items-center justify-between">
           <div className="flex flex-col">
@@ -91,18 +66,9 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </div>
 
-          {/* Mobile: sync state and hamburger */}
+          {/* Mobile: sync state only. Navigation lives in the bottom tab bar. */}
           <div className="md:hidden flex items-center gap-0.5">
             {syncStatus && <SyncStatusIndicator status={syncStatus} onClick={onNavigateSettings} />}
-            <button
-              ref={menuButtonRef}
-              className="inline-flex items-center justify-center h-11 w-11 -mr-2 text-labelSecondary hover:text-label hover:bg-fill/10 rounded-full transition-colors focus:outline-none"
-              onClick={() => setIsOpen(!isOpen)}
-              aria-label="Toggle menu"
-              aria-expanded={isOpen}
-            >
-              {isOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
           </div>
 
           {/* Desktop nav */}
@@ -184,50 +150,6 @@ export const Header: React.FC<HeaderProps> = ({
                 </Button>
               )}
             </div>
-          </div>
-        </div>
-
-        {/* Mobile menu — navigation only; session controls live inline on the home page */}
-        <div className={cn(
-          "md:hidden overflow-hidden transition-all duration-300 ease-in-out",
-          isOpen ? "max-h-[320px] opacity-100 mt-4 border-t border-border pt-4" : "max-h-0 opacity-0"
-        )}>
-          <div className="space-y-3 pb-2 bg-surface/50 border border-border rounded-2xl p-3">
-            {onNavigateHistory && (
-              <Button onClick={() => { onNavigateHistory(); setIsOpen(false); }} variant="secondary" className="w-full min-h-11 gap-2 text-xs">
-                <History size={14} />
-                History
-              </Button>
-            )}
-            {onUpgrade && (
-              <button
-                onClick={() => { onUpgrade(); setIsOpen(false); }}
-                className="w-full flex items-center justify-center gap-2 min-h-11 rounded-xl text-sm font-semibold text-warningText border border-amber-400/30 hover:bg-amber-400/10 hover:text-warningText transition-colors"
-              >
-                <Zap size={14} />
-                Upgrade to Pro
-              </button>
-            )}
-            <Button onClick={() => { onNavigateSettings(); setIsOpen(false); }} variant="secondary" className="w-full min-h-11 gap-2 text-xs">
-              <Settings size={14} />
-              Settings
-            </Button>
-            {onSignOut && (
-              <div className="pt-2 border-t border-border space-y-1">
-                {userEmail && (
-                  <p className="text-[10px] text-labelTertiary truncate px-1">{userEmail}</p>
-                )}
-                <Button
-                  onClick={() => { void onSignOut(); setIsOpen(false); }}
-                  variant="secondary"
-                  className="w-full min-h-11 gap-2 text-xs"
-                  disabled={isSigningOut}
-                >
-                  <LogOut size={14} />
-                  Sign out
-                </Button>
-              </div>
-            )}
           </div>
         </div>
       </div>
