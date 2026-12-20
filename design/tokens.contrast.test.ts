@@ -80,3 +80,22 @@ for (const [theme, { vars, bodyBase }] of Object.entries(THEMES)) {
     });
   });
 }
+
+describe("dark theme follows direction B (iPhone facelift)", () => {
+  const dark = block('[data-theme="editorial-sport"] {');
+
+  it("uses a flat ground and sentence-case display type", () => {
+    expect(dark["body-background-image"]).toBe("none");
+    expect(dark["display-transform"]).toBe("none");
+  });
+
+  it("uses the system font stack, not web fonts", () => {
+    expect(dark["font-body"]).toContain("-apple-system");
+    expect(dark["font-display"]).toContain("-apple-system");
+  });
+
+  it("has a lime primary on a near-black ground", () => {
+    expect(rgbOf(dark, "color-primary")).toEqual([182, 242, 60]);
+    expect(rgbOf(dark, "color-background")).toEqual([11, 15, 20]);
+  });
+});
