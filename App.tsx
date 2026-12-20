@@ -2,12 +2,18 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Header } from "./components/Header";
 import { StickyFooter } from "./components/StickyFooter";
 import { AppPage, TabBar } from "./components/TabBar";
+import { X } from "lucide-react";
+import { scheduledSessionFor } from "./application/plans/weekRules";
+import { useT } from "./features/i18n/useI18n";
+import { useWorkoutOverlay } from "./features/app-shell/useWorkoutOverlay";
+import { TodayScreen } from "./features/today/TodayScreen";
+import { buildTodayModel } from "./features/today/todayModel";
 import { useMediaQuery } from "./features/app-shell/useMediaQuery";
 import { useWorkoutTracker } from "./features/workout/state/useWorkoutTracker";
 import { QASmokePanel } from "./features/qa/components/QASmokePanel/QASmokePanel";
 import { useTemplates } from "./features/templates/state/useTemplates";
-import { GeneratedPlanMeta, PlanParams, SessionType, WeekDay } from "./types";
-import { toLocalDateKey } from "./utils";
+import { GeneratedPlanMeta, PlanParams, SessionType } from "./types";
+import { toLocalDateKey, getProgress } from "./utils";
 import { createWorkoutServices } from "./infrastructure/workout/factory/createWorkoutServices";
 import { useSyncSettings } from "./features/sync/state/useSyncSettings";
 import { useAutoSync, useCrossTabReload } from "./features/sync/state/useAutoSync";
@@ -122,16 +128,14 @@ function App() {
     () => plans.find((p) => p.id === activePlanId) ?? null,
     [plans, activePlanId]
   );
-  // Auto-set session type from plan schedule when starting a fresh day
+  // Auto-set session type from plan schedule when starting a fresh day (today or a future day)
   useEffect(() => {
     if (!activePlan?.schedule || !isLoaded) return;
     if (allSessionOptions.length === 0) return; // nothing to schedule
     if (allData[currentDate] !== undefined) return; // day already has data — respect user's choice
     const today = toLocalDateKey(new Date());
-    if (currentDate !== today) return; // only auto-set for today
-    const dow = new Date().getDay();
-    const monIdx = (dow === 0 ? 6 : dow - 1) as WeekDay;
-    const scheduled = activePlan.schedule[monIdx];
+    if (currentDate < today) return; // past days keep whatever session was picked
+    const scheduled = scheduledSessionFor(activePlan, currentDate);
     if (!scheduled) return;
     changeSessionType(scheduled);
   }, [currentDate, activePlan, allData, isLoaded, changeSessionType, allSessionOptions]);
@@ -140,9 +144,17 @@ function App() {
     if (!activePlan || activePlan.sessionIds.length === 0) return allSessionOptions;
     return allSessionOptions.filter((o) => activePlan.sessionIds.includes(o.value));
   }, [allSessionOptions, activePlan]);
+
+  const todayModel = useMemo(
+    () => buildTodayModel({ currentDate, currentDay, plan: activePlan ?? undefined, templates, sessionOptions, allData }),
+    [currentDate, currentDay, activePlan, templates, sessionOptions, allData]
+  );
   const [stickyFooterHeight, setStickyFooterHeight] = useState(124);
   const [page, setPage] = useState<AppPage>("dashboard");
   const isMobile = useMediaQuery("(max-width: 767px)");
+  const t = useT();
+  const overlay = useWorkoutOverlay();
+  const inWorkout = isMobile && page === "dashboard" && overlay.open;
   const [activeTimer, setActiveTimer] = useState<{ section: "warmup" | "main"; scrollTo: () => void } | null>(null);
   const [timerRunning, setTimerRunning] = useState({ warmup: false, main: false });
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
@@ -299,9 +311,9 @@ function App() {
       ({
         "--sticky-footer-height": `${stickyFooterHeight}px`,
         // Room for the fixed bottom tab bar (mobile only) and the iPhone home indicator.
-        paddingBottom: isMobile ? "calc(env(safe-area-inset-bottom) + 4.5rem)" : undefined,
+        paddingBottom: isMobile && !inWorkout ? "calc(env(safe-area-inset-bottom) + 4.5rem)" : undefined,
       }) as React.CSSProperties,
-    [stickyFooterHeight, isMobile]
+    [stickyFooterHeight, isMobile, inWorkout]
   );
 
   const handleClearDay = useCallback(async () => {
@@ -456,9 +468,34 @@ function App() {
     );
   }
 
+  const dashboardContent = (
+    <DashboardContent
+      currentDay={currentDay}
+      timerRunning={timerRunning}
+      onTimerRunningChange={handleTimerRunningChange}
+      onToggleItem={toggleItem}
+      onDeleteItem={handleDeleteItem}
+      onUpdateDay={updateDay}
+      onUpdateDayDebounced={updateDayDebounced}
+      onActiveTimerChange={setActiveTimer}
+      currentDate={currentDate}
+      onDateChange={(event) => setCurrentDate(event.target.value)}
+      sessionOptions={sessionOptions}
+      onSessionTypeChange={(event) => changeSessionType(event.target.value as SessionType)}
+      onJumpToday={jumpToToday}
+      sessionVideoUrl={templates[currentDay.sessionType]?.videoUrl}
+      activePlan={activePlan}
+      allData={allData}
+      onSelectSessionType={changeSessionType}
+      hasSessions={hasSessions}
+      onCreateFirstSession={handleCreateFirstSession}
+      onGenerateWithAi={handleGenerateWithAi}
+    />
+  );
+
   return (
     <div className="min-h-screen bg-background text-label" style={appShellStyle}>
-      <Header
+      {!inWorkout && <Header
         currentDate={currentDate}
         onDateChange={(event) => setCurrentDate(event.target.value)}
         sessionType={currentDay.sessionType}
@@ -473,33 +510,45 @@ function App() {
         onUpgrade={!isLoadingSubscription && subscription.plan === "free" ? () => void startCheckout() : undefined}
         syncStatus={syncStatus}
         hasSessions={hasSessions}
-      />
+      />}
       <OfflineBanner />
       <UpdateBanner visible={updateAvailable} onUpdate={applyUpdate} />
 
-      {page === "dashboard" && (
-        <DashboardContent
-          currentDay={currentDay}
-          timerRunning={timerRunning}
-          onTimerRunningChange={handleTimerRunningChange}
-          onToggleItem={toggleItem}
-          onDeleteItem={handleDeleteItem}
-          onUpdateDay={updateDay}
-          onUpdateDayDebounced={updateDayDebounced}
-          onActiveTimerChange={setActiveTimer}
+      {page === "dashboard" && !isMobile && dashboardContent}
+
+      {page === "dashboard" && isMobile && !overlay.open && (
+        <TodayScreen
+          model={todayModel}
           currentDate={currentDate}
-          onDateChange={(event) => setCurrentDate(event.target.value)}
+          sessionType={currentDay.sessionType}
           sessionOptions={sessionOptions}
-          onSessionTypeChange={(event) => changeSessionType(event.target.value as SessionType)}
-          onJumpToday={jumpToToday}
-          sessionVideoUrl={templates[currentDay.sessionType]?.videoUrl}
-          activePlan={activePlan}
-          allData={allData}
-          onSelectSessionType={changeSessionType}
+          progress={getProgress(currentDay)}
           hasSessions={hasSessions}
+          onStart={overlay.openWorkout}
+          onDateChange={setCurrentDate}
+          onSessionChange={changeSessionType}
+          onJumpToday={jumpToToday}
+          onSelectUpcoming={setCurrentDate}
           onCreateFirstSession={handleCreateFirstSession}
           onGenerateWithAi={handleGenerateWithAi}
         />
+      )}
+
+      {inWorkout && (
+        <>
+          <div className="sticky top-0 z-40 flex items-center gap-2 border-b border-border bg-background/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur">
+            <button
+              type="button"
+              onClick={overlay.closeWorkout}
+              aria-label={t("common.close")}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-labelSecondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+            >
+              <X size={22} aria-hidden="true" />
+            </button>
+            <p className="truncate text-base font-bold">{todayModel.label}</p>
+          </div>
+          {dashboardContent}
+        </>
       )}
 
       {page === "history" && (
@@ -565,7 +614,7 @@ function App() {
         />
       )}
 
-      {isMobile && <TabBar active={page} onSelect={setPage} />}
+      {isMobile && !inWorkout && <TabBar active={page} onSelect={setPage} />}
 
       {isQAMode && <QASmokePanel />}
 

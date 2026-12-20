@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createEmptyDay } from "../../utils";
-import { getWeekDates, isDayDone } from "./weekRules";
+import { getWeekDates, isDayDone, scheduledSessionFor } from "./weekRules";
 
 describe("getWeekDates", () => {
   it("returns Monday to Sunday for a Monday", () => {
@@ -24,5 +24,26 @@ describe("isDayDone", () => {
     expect(isDayDone(day)).toBe(false);
     day.main[0].done = true;
     expect(isDayDone(day)).toBe(true);
+  });
+});
+
+describe("scheduledSessionFor", () => {
+  const plan = {
+    id: "p",
+    label: "Plan",
+    sessionIds: ["push-a", "pull-a"],
+    schedule: { 0: "push-a", 1: "pull-a" },
+  } as const;
+
+  it("returns the session scheduled for the weekday of the date", () => {
+    expect(scheduledSessionFor(plan, "2026-12-21")).toBe("push-a"); // Monday
+    expect(scheduledSessionFor(plan, "2026-12-22")).toBe("pull-a"); // Tuesday
+  });
+
+  it("returns null for an unscheduled weekday, a plan without a schedule, or no plan", () => {
+    expect(scheduledSessionFor(plan, "2026-12-23")).toBeNull();
+    expect(scheduledSessionFor({ ...plan, schedule: undefined }, "2026-12-21")).toBeNull();
+    expect(scheduledSessionFor(null, "2026-12-21")).toBeNull();
+    expect(scheduledSessionFor(undefined, "2026-12-21")).toBeNull();
   });
 });
