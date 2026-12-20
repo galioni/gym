@@ -7,6 +7,7 @@ import { scheduledSessionFor } from "./application/plans/weekRules";
 import { useT } from "./features/i18n/useI18n";
 import { useWorkoutOverlay } from "./features/app-shell/useWorkoutOverlay";
 import { TodayScreen } from "./features/today/TodayScreen";
+import { PlanScreen } from "./features/plan/PlanScreen";
 import { buildTodayModel } from "./features/today/todayModel";
 import { useMediaQuery } from "./features/app-shell/useMediaQuery";
 import { useWorkoutTracker } from "./features/workout/state/useWorkoutTracker";
@@ -549,6 +550,20 @@ function App() {
           </div>
           {dashboardContent}
         </>
+      )}
+
+      {page === "plan" && (
+        <PlanScreen
+          plan={activePlan ?? undefined}
+          currentDate={currentDate}
+          sessionOptions={sessionOptions}
+          allData={allData}
+          onSelectDay={(date) => {
+            setCurrentDate(date);
+            setPage("dashboard");
+          }}
+          onManagePlans={() => setPage("settings")}
+        />
       )}
 
       {page === "history" && (

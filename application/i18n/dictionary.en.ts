@@ -24,4 +24,10 @@ export const en = {
   "today.date": "Date",
   "today.backToToday": "Back to today",
   "today.nextUp": "Next: {label}",
+  "plan.rest": "Rest",
+  "plan.done": "Done",
+  "plan.empty.title": "No plan yet",
+  "plan.empty.body": "Create a plan to see your training week here.",
+  "plan.manage": "Manage plans",
+  "plan.thisWeek": "This week",
 } as const;

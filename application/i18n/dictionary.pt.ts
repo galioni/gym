@@ -23,4 +23,10 @@ export const pt: Partial<Record<TranslationKey, string>> = {
   "today.date": "Data",
   "today.backToToday": "Voltar para hoje",
   "today.nextUp": "Próximo: {label}",
+  "plan.rest": "Descanso",
+  "plan.done": "Feito",
+  "plan.empty.title": "Nenhum plano ainda",
+  "plan.empty.body": "Crie um plano para ver sua semana de treino aqui.",
+  "plan.manage": "Gerenciar planos",
+  "plan.thisWeek": "Esta semana",
 };
