@@ -177,4 +177,6 @@ export const en = {
   "app.regen.body": "This will overwrite every session template with a new AI-generated plan. Your current exercises and customisations will be permanently lost.",
   "common.continue": "Continue",
   "app.history.removed": "Day removed from history",
+  "today.exercise": "{n} exercise",
+  "today.set": "{n} set",
 } as const;

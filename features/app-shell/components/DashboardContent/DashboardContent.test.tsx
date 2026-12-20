@@ -30,9 +30,6 @@ const baseProps = {
   onUpdateDay: vi.fn(),
   onUpdateDayDebounced: vi.fn(),
   currentDate: "2026-12-10",
-  onDateChange: vi.fn(),
-  onSessionTypeChange: vi.fn(),
-  onJumpToday: vi.fn(),
   onCreateFirstSession: vi.fn(),
   onGenerateWithAi: vi.fn(),
 };
@@ -52,7 +49,8 @@ describe("DashboardContent", () => {
     render(<DashboardContent {...baseProps} hasSessions sessionOptions={options} />);
     expect(screen.queryByText("Create your first session")).toBeNull();
     expect(screen.getByTestId("workout-grid")).toBeTruthy();
-    expect(screen.getByText("Date")).toBeTruthy();
+    // Date and session are picked in the header (desktop) or on the Today screen (mobile), not inside the workout itself.
+    expect(document.querySelector('input[type="date"]')).toBeNull();
   });
 
   it("swaps the empty state for the dashboard when templates arrive, and back when the last session is gone", () => {

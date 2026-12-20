@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowLeft, Sparkles, Trash2 } from "lucide-react";
+import { ArrowLeft, LogOut, Sparkles, Trash2 } from "lucide-react";
 import { TemplateEditor } from "../../../templates/components/TemplateEditor/TemplateEditor";
 import { SyncSettingsPanel } from "../../../sync/components/SyncSettingsPanel/SyncSettingsPanel";
 import { PlansEditor } from "../../../plans/components/PlansEditor/PlansEditor";
@@ -110,7 +110,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 }) => {
   const t = useT();
   const { language } = useLanguage();
-  const { signOut, session } = useAuthSession();
+  const { signOut, session, isWorking: isSigningOut } = useAuthSession();
   const { confirm, showToast } = useFeedback();
   const { subscription, isLoading: isSubscriptionLoading, fetchError: subscriptionFetchError, startCheckout, openBillingPortal } = useSubscription();
 
@@ -162,7 +162,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-2 text-sm text-labelSecondary hover:text-label transition-colors"
+        className="hidden md:inline-flex items-center gap-2 text-sm text-labelSecondary hover:text-label transition-colors"
       >
         <ArrowLeft size={16} />
         {t("settings.back")}
@@ -175,6 +175,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       <Card title={t("settings.language")}>
         <LanguageSelector />
       </Card>
+
+      {/* The mobile header no longer carries a menu, so signing out lives here. */}
+      <Button variant="secondary" className="w-full gap-2 md:hidden" onClick={() => void signOut()} disabled={isSigningOut}>
+        <LogOut size={16} aria-hidden="true" />
+        {t("header.signOut")}
+      </Button>
 
       <TemplateEditor
         templates={templates}

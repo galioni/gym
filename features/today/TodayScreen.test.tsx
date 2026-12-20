@@ -56,6 +56,12 @@ describe("TodayScreen", () => {
     expect(baseProps.onStart).toHaveBeenCalledTimes(1);
   });
 
+  it("uses the singular for exactly one exercise and one set", () => {
+    render(<TodayScreen {...baseProps} model={{ ...model, exerciseCount: 1, setCount: 1 }} />);
+    expect(screen.getByText("1 exercise")).toBeTruthy();
+    expect(screen.getByText("1 set")).toBeTruthy();
+  });
+
   it("says Continue while in progress and View workout once complete", () => {
     const { rerender } = render(<TodayScreen {...baseProps} progress={40} />);
     expect(screen.getByRole("button", { name: "Continue workout" })).toBeTruthy();

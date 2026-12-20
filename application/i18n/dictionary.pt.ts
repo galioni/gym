@@ -176,4 +176,6 @@ export const pt: Partial<Record<TranslationKey, string>> = {
   "app.regen.body": "Isso vai sobrescrever todos os modelos de sessão com um novo plano gerado por IA. Seus exercícios e personalizações atuais serão perdidos para sempre.",
   "common.continue": "Continuar",
   "app.history.removed": "Dia removido do histórico",
+  "today.exercise": "{n} exercício",
+  "today.set": "{n} série",
 };

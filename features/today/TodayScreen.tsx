@@ -98,8 +98,8 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
             {model.focus && <p className="mt-2 text-base font-medium">{model.focus}</p>}
             <div className="mt-4 flex flex-wrap gap-2">
               {[
-                t("today.exercises", { n: model.exerciseCount }),
-                t("today.sets", { n: model.setCount }),
+                t(model.exerciseCount === 1 ? "today.exercise" : "today.exercises", { n: model.exerciseCount }),
+                t(model.setCount === 1 ? "today.set" : "today.sets", { n: model.setCount }),
                 t("today.minutes", { n: model.estimatedMinutes }),
               ].map((chip) => (
                 <span key={chip} className="inline-flex h-8 items-center rounded-full bg-onPrimary/15 px-3 text-sm font-semibold">

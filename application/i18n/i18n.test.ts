@@ -89,7 +89,6 @@ describe("translated screens", () => {
     "App.tsx",
     "features/app-shell/components/DashboardContent/DashboardContent.tsx",
     "features/app-shell/components/DashboardContent/DashboardWorkoutGrid.tsx",
-    "features/app-shell/components/DashboardContent/MobileSessionControls.tsx",
     "features/app-shell/components/DashboardContent/NoSessionsEmptyState.tsx",
     "features/app-shell/components/DashboardContent/WeekPlanBar.tsx",
     "features/settings/components/SettingsPage/SettingsPage.tsx",

@@ -474,10 +474,7 @@ function App() {
       onUpdateDayDebounced={updateDayDebounced}
       onActiveTimerChange={setActiveTimer}
       currentDate={currentDate}
-      onDateChange={(event) => setCurrentDate(event.target.value)}
       sessionOptions={sessionOptions}
-      onSessionTypeChange={(event) => changeSessionType(event.target.value as SessionType)}
-      onJumpToday={jumpToToday}
       sessionVideoUrl={templates[currentDay.sessionType]?.videoUrl}
       activePlan={activePlan}
       allData={allData}
