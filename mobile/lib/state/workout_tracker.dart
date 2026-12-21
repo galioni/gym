@@ -163,6 +163,9 @@ class WorkoutTracker extends ChangeNotifier {
       updateDay((d) => logSetInSection(d, section, id, index, kg, reps));
 
   /// Finishes an item without logging sets.
+  void clearSet(WorkoutSection section, String id, int index) =>
+      updateDay((d) => clearSetInSection(d, section, id, index));
+
   void skipItem(WorkoutSection section, String id) => updateDay((d) => skipItemInSection(d, section, id));
 
   void deleteItem(WorkoutSection section, String id) => updateDay((d) => deleteItemInSection(d, section, id));

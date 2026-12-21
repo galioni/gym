@@ -74,11 +74,26 @@ describe("TodayScreen planned exercises", () => {
     expect(screen.getByRole("list", { name: "Warm-up" }).textContent).toContain("Bike");
   });
 
-  it("tapping an exercise starts the workout", () => {
+  it("tapping an exercise opens the workout on that exercise", () => {
     const onStart = vi.fn();
     render(<TodayScreen {...baseProps} onStart={onStart} />);
     fireEvent.click(screen.getByRole("button", { name: /Fly/ }));
-    expect(onStart).toHaveBeenCalled();
+    expect(onStart).toHaveBeenCalledWith("b");
+  });
+
+  it("the main button opens the workout on the next pending exercise (no exercise given)", () => {
+    const onStart = vi.fn();
+    render(<TodayScreen {...baseProps} onStart={onStart} />);
+    fireEvent.click(screen.getByRole("button", { name: /Start workout|Continue|Review|Train anyway/ }));
+    expect(onStart).toHaveBeenCalledWith();
+  });
+
+  it("says in words which exercises are done, and does not show set progress for a skipped one", () => {
+    render(<TodayScreen {...baseProps} />);
+    const fly = screen.getByRole("button", { name: /Fly/ });
+    expect(fly.textContent).toContain("Done");
+    expect(fly.textContent).not.toContain("0/3 sets");
+    expect(screen.getByRole("button", { name: /Bench press/ }).textContent).not.toContain("Done");
   });
 
   it("shows no list on a rest day", () => {

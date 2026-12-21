@@ -174,6 +174,29 @@ void main() {
     });
   });
 
+  group('clearSet', () {
+    test('undoes one set and reopens the item, keeping the numbers and the other sets', () {
+      final logged = item(
+        done: true,
+        sets: [done60x8, done60x8, const SetLog(kg: 60, reps: 7, done: true)],
+      );
+      final cleared = clearSet(logged, 2);
+      expect(cleared.done, isFalse);
+      expect(cleared.sets, [
+        done60x8,
+        done60x8,
+        const SetLog(kg: 60, reps: 7, done: false),
+      ]);
+    });
+
+    test('ignores an index that does not exist and an item without sets', () {
+      final logged = item(sets: [done60x8]);
+      expect(identical(clearSet(logged, 5), logged), isTrue);
+      final bare = item();
+      expect(identical(clearSet(bare, 0), bare), isTrue);
+    });
+  });
+
   group('logSet', () {
     test(
       'marks that set done and the item done only after every planned set',

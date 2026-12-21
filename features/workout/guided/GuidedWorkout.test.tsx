@@ -82,6 +82,30 @@ describe("GuidedWorkout", () => {
     expect(h.onClearSet).toHaveBeenCalledWith("a", 0);
   });
 
+  it("opens on the exercise that was tapped on Today", () => {
+    const today = day([item("a", "Bench", { target: "1x8" }), item("b", "Fly", { target: "1x12" })]);
+    const h = handlers();
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} focusItemId="b" {...h} />);
+    expect(screen.getByRole("heading", { name: "Fly" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Complete set" }));
+    expect(h.onLogSet).toHaveBeenCalledWith("b", 0, { kg: 0, reps: 12 });
+  });
+
+  it("hides Skip exercise while a logged set is being edited, so a double tap on Clear cannot skip", () => {
+    const logged = item("a", "Bench", { target: "3x8", sets: [{ kg: 40, reps: 8, done: true }] });
+    const today = day([logged]);
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
+    expect(screen.getByRole("button", { name: "Skip exercise" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Edit set 1: 40 kg × 8" }));
+    expect(screen.queryByRole("button", { name: "Skip exercise" })).toBeNull();
+  });
+
+  it("announces the workout clock as a timer", () => {
+    const today = { ...day([item("a", "Bench")]), mainTimerMs: 65_000 };
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
+    expect(screen.getByRole("timer", { name: "Workout time" }).textContent).toBe("1:05");
+  });
+
   it("shows the workout clock from the saved time", () => {
     const today = { ...day([item("a", "Bench")]), mainTimerMs: 65_000 };
     render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
@@ -128,6 +152,7 @@ describe("GuidedWorkout", () => {
       </LanguageContext.Provider>
     );
     expect(screen.getByRole("button", { name: "Editar série 1: 62,5 kg × 8" })).toBeTruthy();
+    expect((screen.getByRole("textbox", { name: "Carga" }) as HTMLInputElement).value).toBe("62,5");
   });
 
   it("ignores a second tap on Complete set made right after the first", () => {

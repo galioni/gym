@@ -131,6 +131,10 @@ class _LogSetsSheetState extends State<LogSetsSheet> {
                     values: _edits[i] ?? defaultsFor(item, last, i),
                     onChanged: (v) => setState(() => _edits[i] = v),
                     onLog: (v) => _log(i, v),
+                    onClear: () {
+                      widget.tracker.clearSet(widget.section, widget.itemId, i);
+                      setState(() => _edits.remove(i));
+                    },
                   ),
                 const SizedBox(height: 8),
                 Row(
@@ -168,6 +172,7 @@ class _SetRow extends StatelessWidget {
     required this.values,
     required this.onChanged,
     required this.onLog,
+    required this.onClear,
   });
 
   final int index;
@@ -175,6 +180,7 @@ class _SetRow extends StatelessWidget {
   final SetValues values;
   final ValueChanged<SetValues> onChanged;
   final ValueChanged<SetValues> onLog;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -225,8 +231,17 @@ class _SetRow extends StatelessWidget {
               )),
             ),
           ),
+          if (done)
+            IconButton(
+              tooltip: 'Clear set $n',
+              visualDensity: VisualDensity.compact,
+              iconSize: 20,
+              icon: const Icon(Icons.undo),
+              onPressed: onClear,
+            ),
           IconButton(
             tooltip: 'Done set $n',
+            visualDensity: VisualDensity.compact,
             isSelected: done,
             icon: const Icon(Icons.check_circle_outline),
             selectedIcon: Icon(Icons.check_circle, color: scheme.primary),

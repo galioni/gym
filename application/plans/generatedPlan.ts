@@ -1,3 +1,4 @@
+import { UNASSIGNED_SESSION_TYPE } from "../../constants";
 import type { GeneratedPlanMeta, Plan, Templates, WeekDay } from "../../types";
 
 /** The generator's name for a non-training day; it comes back as a session of its own. */
@@ -15,8 +16,9 @@ export interface PlanDraft {
  * The plan that goes with a freshly generated set of sessions: the model's week (Monday first, "rest-day" or unknown
  * entries are rest) becomes the schedule. Null when nothing was generated.
  */
-export function planFromGenerated(templates: Templates, meta?: GeneratedPlanMeta): PlanDraft | null {
-  const available = Object.keys(templates).filter((key) => key !== REST_DAY);
+export function planFromGenerated(templates: Templates, meta?: GeneratedPlanMeta, fallbackLabel = DEFAULT_LABEL): PlanDraft | null {
+  // Saving the sessions drops blank and placeholder keys, so a plan must not point at them either.
+  const available = Object.keys(templates).filter((key) => key !== REST_DAY && key.trim() !== "" && key !== UNASSIGNED_SESSION_TYPE);
   if (available.length === 0) return null;
 
   const schedule: NonNullable<Plan["schedule"]> = {};
@@ -28,7 +30,7 @@ export function planFromGenerated(templates: Templates, meta?: GeneratedPlanMeta
   const split = meta?.split?.trim().slice(0, MAX_LABEL);
 
   return {
-    label: split || DEFAULT_LABEL,
+    label: split || fallbackLabel,
     sessionIds: hasSchedule ? scheduledSessions : available,
     schedule: hasSchedule ? schedule : undefined,
   };

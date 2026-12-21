@@ -1,3 +1,4 @@
+import { plannedSets } from "../../application/workout/sets/setRules";
 import { DayData, Plan, SessionOption, Templates, WeekDay, WorkoutItem } from "../../types";
 import { getWeekDates, isDayDone } from "../../application/plans/weekRules";
 import { toLocalDateKey } from "../../utils";
@@ -41,7 +42,7 @@ const toPlanned = (item: WorkoutItem): PlannedExercise => ({
   id: item.id,
   text: item.text,
   target: item.target,
-  plannedSets: parsePlannedSets(item.target),
+  plannedSets: plannedSets(item).length,
   doneSets: (item.sets ?? []).filter((set) => set.done).length,
   done: item.done,
 });

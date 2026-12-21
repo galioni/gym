@@ -242,4 +242,6 @@ export const pt: Partial<Record<TranslationKey, string>> = {
   "err.syncStartFailed": "Não foi possível iniciar a sincronização: {detail}",
   "err.allowanceReadFailed": "Não foi possível ler o limite de sincronização: {detail}",
   "err.what.settings": "configurações",
+  "today.exerciseDone": "Concluído",
+  "plans.aiDefaultLabel": "Plano da IA",
 };

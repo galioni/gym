@@ -136,5 +136,14 @@ WorkoutItem logSet(WorkoutItem item, int index, double kg, num reps) {
   return item.copyWith(sets: sets, done: item.done || allDone);
 }
 
+/// Undoes one logged set and reopens the item; the set keeps its numbers. An index that does not exist changes nothing.
+WorkoutItem clearSet(WorkoutItem item, int index) {
+  final sets = item.sets;
+  if (sets == null || index < 0 || index >= sets.length) return item;
+  final next = [...sets];
+  next[index] = SetLog(kg: next[index].kg, reps: next[index].reps, done: false);
+  return item.copyWith(sets: next, done: false);
+}
+
 /// Skipping finishes the item without touching what was logged.
 WorkoutItem skipItem(WorkoutItem item) => item.copyWith(done: true);

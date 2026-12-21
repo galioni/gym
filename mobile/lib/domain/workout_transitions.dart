@@ -20,6 +20,12 @@ DayData logSetInSection(DayData day, WorkoutSection section, String id, int inde
   return section == WorkoutSection.warmup ? day.copyWith(warmup: log(day.warmup)) : day.copyWith(main: log(day.main));
 }
 
+/// Undoes one logged set of an item (see [clearSet]).
+DayData clearSetInSection(DayData day, WorkoutSection section, String id, int index) {
+  List<WorkoutItem> clear(List<WorkoutItem> items) => [for (final i in items) i.id == id ? clearSet(i, index) : i];
+  return section == WorkoutSection.warmup ? day.copyWith(warmup: clear(day.warmup)) : day.copyWith(main: clear(day.main));
+}
+
 /// Marks an item done without touching its sets (see [skipItem]).
 DayData skipItemInSection(DayData day, WorkoutSection section, String id) {
   List<WorkoutItem> skip(List<WorkoutItem> items) => [for (final i in items) i.id == id ? skipItem(i) : i];

@@ -130,7 +130,8 @@ function App() {
     pruneRestorePoints,
   } = useSyncSettings(services.syncService);
 
-  const { plans, activePlanId, createPlan, updatePlan, deletePlan, setActivePlan } = usePlans(services.planService, dataRevision);
+  const [focusItemId, setFocusItemId] = useState<string | null>(null);
+  const { plans, activePlanId, isLoaded: plansLoaded, createPlan, updatePlan, deletePlan, setActivePlan } = usePlans(services.planService, dataRevision);
 
   const exerciseLibrary = useMemo(() => buildExerciseLibrary(allData), [allData]);
   const allSessionOptions = useMemo(() => getSessionOptions(templates), [templates]);
@@ -464,7 +465,7 @@ function App() {
           onComplete={async (generatedTemplates, params, meta) => {
             await replaceTemplates(generatedTemplates);
             // The generated week becomes the active plan, so Today, Plan and Progress work for a new user straight away.
-            const draft = planFromGenerated(generatedTemplates, meta);
+            const draft = planFromGenerated(generatedTemplates, meta, t("plans.aiDefaultLabel"));
             if (draft) await applyGeneratedPlan(draft, activePlanId, { createPlan, updatePlan, setActivePlan });
             localStorage.setItem(ONBOARDING_STORAGE_KEY, "true");
             localStorage.setItem(PLAN_PARAMS_STORAGE_KEY, JSON.stringify(params));
@@ -539,9 +540,12 @@ function App() {
           sessionOptions={sessionOptions}
           progress={getProgress(currentDay)}
           hasSessions={hasSessions}
-          hasPlan={activePlan !== null}
+          hasPlan={activePlan !== null || !plansLoaded}
           onSetupPlan={() => setPage("settings")}
-          onStart={overlay.openWorkout}
+          onStart={(itemId) => {
+            setFocusItemId(itemId ?? null);
+            overlay.openWorkout();
+          }}
           onDateChange={setCurrentDate}
           onSessionChange={changeSessionType}
           onJumpToday={jumpToToday}
@@ -567,6 +571,7 @@ function App() {
           {overlay.mode === "guided" ? (
             <GuidedWorkout
               key={currentDay.date}
+              focusItemId={focusItemId}
               day={currentDay}
               allData={allData}
               onLogSet={(id, index, values) => logSet("main", id, index, values)}

@@ -75,6 +75,37 @@ void main() {
     },
   );
 
+  uiTest('a logged set can be cleared again from the sheet', (tester) async {
+    final h = await pumpDashboard(
+      tester,
+      seed: (s) => seed(s, [
+        day(today, [
+          const WorkoutItem(
+            id: 'b',
+            text: 'Bench press',
+            target: '2x8-12',
+            sets: [SetLog(kg: 40, reps: 8, done: true)],
+          ),
+        ]),
+      ]),
+    );
+    final button = find.text('Log sets  1/2');
+    await tester.scrollUntilVisible(
+      button,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Clear set 2'), findsNothing);
+    await tester.tap(find.byTooltip('Clear set 1'));
+    await tester.pump();
+    final item = h.services.tracker.currentDay.main.single;
+    expect(item.sets![0].done, isFalse);
+    expect(find.byTooltip('Clear set 1'), findsNothing);
+  });
+
   uiTest('shows what was done last time and starts from it', (tester) async {
     final h = await pumpDashboard(
       tester,

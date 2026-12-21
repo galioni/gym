@@ -84,7 +84,10 @@ export function logSet(item: WorkoutItem, index: number, values: SetValues): Wor
   return { ...item, sets, done: item.done || allDone };
 }
 
-/** Undoes one logged set (its numbers stay) and reopens the item. An index that does not exist changes nothing. */
+/**
+ * Undoes one logged set and reopens the item. The set keeps its numbers only so the record stays whole: nothing reads
+ * a set that is not done (defaultsFor ignores it). An index that does not exist changes nothing.
+ */
 export function clearSet(item: WorkoutItem, index: number): WorkoutItem {
   const current = item.sets?.[index];
   if (!item.sets || !current) return item;

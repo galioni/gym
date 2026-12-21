@@ -3,7 +3,7 @@
 // (real or local servers), which makes the sync specs fail with "No suitable key or wrong key type".
 import { spawnSync } from "node:child_process";
 
-const result = spawnSync("npx", ["vite", "build"], {
+const result = spawnSync("npx vite build", {
   stdio: "inherit",
   shell: true,
   env: {

@@ -244,4 +244,6 @@ export const en = {
   "err.syncStartFailed": "Could not start the sync: {detail}",
   "err.allowanceReadFailed": "Could not read the sync allowance: {detail}",
   "err.what.settings": "settings",
+  "today.exerciseDone": "Done",
+  "plans.aiDefaultLabel": "AI plan",
 } as const;

@@ -44,6 +44,15 @@ describe("planFromGenerated", () => {
     expect(planFromGenerated(withRest, undefined)?.sessionIds).toEqual(["push", "pull", "legs"]);
   });
 
+  it("uses the given fallback label (the app passes it translated)", () => {
+    expect(planFromGenerated(templates, undefined, "Plano da IA")?.label).toBe("Plano da IA");
+  });
+
+  it("ignores session keys that saving the sessions drops (blank or the unassigned placeholder)", () => {
+    const odd: Templates = { ...templates, " ": { label: "x", warmup: [], main: [] }, unassigned: { label: "u", warmup: [], main: [] } };
+    expect(planFromGenerated(odd, undefined)?.sessionIds).toEqual(["push", "pull", "legs"]);
+  });
+
   it("is null when no sessions were generated", () => {
     expect(planFromGenerated({}, undefined)).toBeNull();
   });

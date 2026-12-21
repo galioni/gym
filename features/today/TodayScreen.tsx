@@ -11,7 +11,7 @@ interface ExerciseListProps {
   label: string;
   items: PlannedExercise[];
   showSets: boolean;
-  onOpen: () => void;
+  onOpen: (itemId: string) => void;
 }
 
 const ExerciseList: React.FC<ExerciseListProps> = ({ label, items, showSets, onOpen }) => {
@@ -19,9 +19,10 @@ const ExerciseList: React.FC<ExerciseListProps> = ({ label, items, showSets, onO
   return (
     <ul aria-label={label} className="flex flex-col gap-1.5">
       {items.map((item) => {
+        const skipped = item.done && item.doneSets === 0;
         const detail = [
           item.target,
-          showSets ? t(item.plannedSets === 1 ? "today.setsProgressOne" : "today.setsProgress", { done: item.doneSets, total: item.plannedSets }) : null,
+          showSets && !skipped ? t(item.plannedSets === 1 ? "today.setsProgressOne" : "today.setsProgress", { done: item.doneSets, total: item.plannedSets }) : null,
         ]
           .filter(Boolean)
           .join(" · ");
@@ -29,7 +30,7 @@ const ExerciseList: React.FC<ExerciseListProps> = ({ label, items, showSets, onO
           <li key={item.id}>
             <button
               type="button"
-              onClick={onOpen}
+              onClick={() => onOpen(item.id)}
               className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-surface px-4 py-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
             >
               <span
@@ -44,6 +45,7 @@ const ExerciseList: React.FC<ExerciseListProps> = ({ label, items, showSets, onO
               <span className="min-w-0 flex-1">
                 <span className={cn("block truncate text-base font-semibold", item.done && "text-labelTertiary line-through")}>{item.text}</span>
                 {detail && <span className="block truncate text-sm text-labelSecondary">{detail}</span>}
+                {item.done && <span className="sr-only">{t("today.exerciseDone")}</span>}
               </span>
             </button>
           </li>
@@ -64,7 +66,8 @@ interface TodayScreenProps {
   /** An active plan exists; without one Today offers to set it up. */
   hasPlan: boolean;
   onSetupPlan: () => void;
-  onStart: () => void;
+  /** Opens the workout; with an id it opens on that exercise, without one on the next exercise still to do. */
+  onStart: (itemId?: string) => void;
   onDateChange: (date: string) => void;
   onSessionChange: (sessionType: SessionType) => void;
   onJumpToday: () => void;
@@ -162,7 +165,7 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
         )}
         <button
           type="button"
-          onClick={onStart}
+          onClick={() => onStart()}
           className="mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-onPrimary text-lg font-bold text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-onPrimary/60"
         >
           <Play size={20} aria-hidden="true" fill="currentColor" />
