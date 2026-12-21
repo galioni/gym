@@ -226,4 +226,9 @@ export const pt: Partial<Record<TranslationKey, string>> = {
   "today.noPlanTitle": "Ainda sem plano",
   "today.noPlanBody": "Um plano coloca suas sessões nos dias da semana, e a tela Hoje sempre sabe o que vem a seguir.",
   "today.noPlanAction": "Montar um plano",
+  "guided.editSet": "Editar série {n}: {set}",
+  "guided.updateSet": "Atualizar série",
+  "guided.clearSet": "Desfazer série",
+  "guided.supersetHint": "Superset: vá direto para o próximo exercício e descanse depois dos dois.",
+  "guided.clock": "Tempo de treino",
 };

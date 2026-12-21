@@ -9,7 +9,9 @@ const day = (main: WorkoutItem[], date = "2026-12-21"): DayData => ({
   date, sessionType: "push-a", warmup: [], main, warmupNotes: "", mainNotes: "", warmupTimerMs: 0, mainTimerMs: 0, weight: "", checkNotes: "",
 });
 
-const handlers = () => ({ onLogSet: vi.fn(), onSkip: vi.fn(), onShowChecklist: vi.fn(), onFinish: vi.fn() });
+const handlers = () => ({
+  onLogSet: vi.fn(), onClearSet: vi.fn(), onSkip: vi.fn(), onShowChecklist: vi.fn(), onFinish: vi.fn(), onUpdateTimer: vi.fn(),
+});
 
 describe("GuidedWorkout", () => {
   beforeEach(() => vi.useFakeTimers());
@@ -60,6 +62,35 @@ describe("GuidedWorkout", () => {
     const finished = day([{ ...logged, done: true }, item("b", "Fly")]);
     rerender(<GuidedWorkout day={finished} allData={{ [finished.date]: finished }} {...handlers()} />);
     expect(screen.getByRole("heading", { name: "Fly" })).toBeTruthy();
+  });
+
+  it("tapping a logged set edits it without starting the rest, and Clear set undoes it", () => {
+    const logged = item("a", "Bench", { target: "3x8", sets: [{ kg: 40, reps: 8, done: true }, { kg: 42.5, reps: 7, done: true }] });
+    const today = day([logged]);
+    const h = handlers();
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...h} />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit set 2: 42.5 kg × 7" }));
+    expect(screen.getByText("Set 2 of 3")).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox", { name: "Reps" }), { target: { value: "9" } });
+    fireEvent.click(screen.getByRole("button", { name: "Update set" }));
+    expect(h.onLogSet).toHaveBeenCalledWith("a", 1, { kg: 42.5, reps: 9 });
+    expect(screen.queryByText("1:30")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit set 1: 40 kg × 8" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear set" }));
+    expect(h.onClearSet).toHaveBeenCalledWith("a", 0);
+  });
+
+  it("shows the workout clock from the saved time", () => {
+    const today = { ...day([item("a", "Bench")]), mainTimerMs: 65_000 };
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
+    expect(screen.getByText("1:05")).toBeTruthy();
+  });
+
+  it("hints at a superset when the exercise is one", () => {
+    const today = day([item("a", "Superset: Row + Curl")]);
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
+    expect(screen.getByText("Superset: go straight to the next exercise and rest after both.")).toBeTruthy();
   });
 
   it("Skip calls onSkip", () => {

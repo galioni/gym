@@ -52,15 +52,18 @@ export function findLastSets(allData: Record<string, DayData>, beforeDate: strin
   return undefined;
 }
 
-/** Starting stepper values for a set: the set's own values when already logged, else last time's same set, last time's last set, the previous set today, then the target. */
+/**
+ * Starting stepper values for a set: its own values when already logged, else the last set done today (so a heavier first
+ * set carries over), else last time's same set, last time's last set, then zero kg and the target's reps.
+ */
 export function defaultsFor(item: WorkoutItem, last: SetLog[] | undefined, setIndex: number): SetValues {
   const pick = (set: SetLog | undefined): SetValues | undefined => (set ? { kg: set.kg, reps: set.reps } : undefined);
   const logged = (item.sets ?? []).filter((set) => set.done);
   return (
     (item.sets?.[setIndex]?.done ? pick(item.sets[setIndex]) : undefined) ??
+    pick(logged[logged.length - 1]) ??
     pick(last?.[setIndex]) ??
-    pick(last?.[(last?.length ?? 0) - 1]) ??
-    pick(logged[logged.length - 1]) ?? { kg: 0, reps: repsFromTarget(item.target) }
+    pick(last?.[(last?.length ?? 0) - 1]) ?? { kg: 0, reps: repsFromTarget(item.target) }
   );
 }
 
@@ -79,6 +82,21 @@ export function logSet(item: WorkoutItem, index: number, values: SetValues): Wor
   const planned = Math.min(MAX_SETS_PER_ITEM, parsePlannedSets(item.target));
   const allDone = sets.slice(0, planned).every((set) => set.done);
   return { ...item, sets, done: item.done || allDone };
+}
+
+/** Undoes one logged set (its numbers stay) and reopens the item. An index that does not exist changes nothing. */
+export function clearSet(item: WorkoutItem, index: number): WorkoutItem {
+  const current = item.sets?.[index];
+  if (!item.sets || !current) return item;
+  const sets = item.sets.map((set, position) => (position === index ? { ...set, done: false } : set));
+  return { ...item, sets, done: false };
+}
+
+const SUPERSET = /super[\s-]?(set|s[ée]rie)|bi[\s-]?(set|s[ée]rie)/i;
+
+/** Whether the exercise is written up as a superset. There is no field for it, so this reads the name and the target. */
+export function isSuperset(item: WorkoutItem): boolean {
+  return SUPERSET.test(item.text) || SUPERSET.test(item.target ?? "");
 }
 
 /** Skipping finishes the item without touching what was logged. */

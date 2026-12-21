@@ -5,6 +5,8 @@ import {
   findLastSets,
   logSet,
   normalizeExerciseKey,
+  clearSet,
+  isSuperset,
   parsePlannedSets,
   plannedSets,
   repsFromTarget,
@@ -77,9 +79,39 @@ describe("defaultsFor", () => {
     const logged = item({ sets: [done(45, 6)] });
     expect(defaultsFor(logged, [done(60, 8)], 0)).toEqual({ kg: 45, reps: 6 });
   });
+  it("a set logged earlier today beats last time, so a heavier first set carries over", () => {
+    const today = item({ sets: [done(65, 8), { kg: 0, reps: 0, done: false }, { kg: 0, reps: 0, done: false }] });
+    expect(defaultsFor(today, [done(60, 8), done(60, 8), done(60, 8)], 1)).toEqual({ kg: 65, reps: 8 });
+    expect(defaultsFor(item(), [done(60, 8), done(57.5, 7)], 0)).toEqual({ kg: 60, reps: 8 });
+  });
   it("then the previous set of this session, then zero kg and the target reps", () => {
     expect(defaultsFor(item({ sets: [done(20, 10)] }), undefined, 1)).toEqual({ kg: 20, reps: 10 });
     expect(defaultsFor(item(), undefined, 0)).toEqual({ kg: 0, reps: 8 });
+  });
+});
+
+describe("clearSet", () => {
+  it("undoes one set and reopens the item, keeping the numbers and the other sets", () => {
+    const logged = item({ done: true, sets: [done(60, 8), done(60, 8), done(60, 7)] });
+    const cleared = clearSet(logged, 2);
+    expect(cleared.done).toBe(false);
+    expect(cleared.sets).toEqual([done(60, 8), done(60, 8), { kg: 60, reps: 7, done: false }]);
+  });
+  it("ignores an index that does not exist", () => {
+    const logged = item({ sets: [done(60, 8)] });
+    expect(clearSet(logged, 5)).toEqual(logged);
+    expect(clearSet(item(), 0)).toEqual(item());
+  });
+});
+
+describe("isSuperset", () => {
+  it("is true when the name or target mentions a superset, in either language", () => {
+    expect(isSuperset(item({ text: "Superset: Row + Curl" }))).toBe(true);
+    expect(isSuperset(item({ text: "Press", target: "3x10 super-set" }))).toBe(true);
+    expect(isSuperset(item({ text: "Press", target: "3x10 biset" }))).toBe(true);
+  });
+  it("is false otherwise", () => {
+    expect(isSuperset(item({ text: "Squat" }))).toBe(false);
   });
 });
 

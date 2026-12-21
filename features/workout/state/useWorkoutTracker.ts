@@ -8,6 +8,7 @@ import { createEmptyDay, fromLocalDateKey, toLocalDateKey } from "../../../utils
 import {
   applyDayUpdates,
   clearDayKeepingSession,
+  clearSetInSection,
   deleteItemInSection,
   logSetInSection,
   resetSectionsFromTemplate,
@@ -30,6 +31,7 @@ interface UseWorkoutTrackerResult {
   toggleItem: (section: WorkoutSectionKey, id: string, done: boolean) => void;
   deleteItem: (section: WorkoutSectionKey, id: string) => void;
   logSet: (section: WorkoutSectionKey, id: string, index: number, values: SetValues) => void;
+  clearSet: (section: WorkoutSectionKey, id: string, index: number) => void;
   skipItem: (section: WorkoutSectionKey, id: string) => void;
   changeSessionType: (sessionType: SessionType) => void;
   deleteDay: (dateKey: string) => void;
@@ -224,6 +226,13 @@ export function useWorkoutTracker(
     [currentDay, updateDay]
   );
 
+  const clearSet = useCallback(
+    (section: WorkoutSectionKey, id: string, index: number) => {
+      updateDay(clearSetInSection(currentDay, section, id, index), 0);
+    },
+    [currentDay, updateDay]
+  );
+
   const skipItem = useCallback(
     (section: WorkoutSectionKey, id: string) => {
       updateDay(skipItemInSection(currentDay, section, id), 0);
@@ -316,6 +325,7 @@ export function useWorkoutTracker(
     toggleItem,
     deleteItem,
     logSet,
+    clearSet,
     skipItem,
     changeSessionType,
     deleteDay,

@@ -228,4 +228,9 @@ export const en = {
   "today.noPlanTitle": "No plan yet",
   "today.noPlanBody": "A plan puts your sessions on weekdays, so Today always knows what is next.",
   "today.noPlanAction": "Set up a plan",
+  "guided.editSet": "Edit set {n}: {set}",
+  "guided.updateSet": "Update set",
+  "guided.clearSet": "Clear set",
+  "guided.supersetHint": "Superset: go straight to the next exercise and rest after both.",
+  "guided.clock": "Workout time",
 } as const;

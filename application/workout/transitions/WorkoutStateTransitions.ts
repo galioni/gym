@@ -1,6 +1,6 @@
 import { DayData, SessionType, Templates } from "../../../types";
 import { createEmptyDay } from "../../../utils";
-import { logSet, skipItem, SetValues } from "../sets/setRules";
+import { clearSet, logSet, skipItem, SetValues } from "../sets/setRules";
 
 export type WorkoutSectionKey = "warmup" | "main";
 
@@ -35,6 +35,14 @@ export function logSetInSection(
   values: SetValues
 ): DayData {
   const nextItems = day[section].map((item) => (item.id === id ? logSet(item, index, values) : item));
+  return applyDayUpdates(day, { [section]: nextItems });
+}
+
+/**
+ * Undoes one logged set of an item (see clearSet).
+ */
+export function clearSetInSection(day: DayData, section: WorkoutSectionKey, id: string, index: number): DayData {
+  const nextItems = day[section].map((item) => (item.id === id ? clearSet(item, index) : item));
   return applyDayUpdates(day, { [section]: nextItems });
 }
 

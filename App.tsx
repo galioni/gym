@@ -110,6 +110,7 @@ function App() {
     toggleItem,
     deleteItem,
     logSet,
+    clearSet,
     skipItem,
     changeSessionType,
     deleteDay,
@@ -574,6 +575,8 @@ function App() {
               day={currentDay}
               allData={allData}
               onLogSet={(id, index, values) => logSet("main", id, index, values)}
+              onClearSet={(id, index) => clearSet("main", id, index)}
+              onUpdateTimer={(ms) => updateDayDebounced({ mainTimerMs: ms })}
               onSkip={(id) => skipItem("main", id)}
               onShowChecklist={() => overlay.setMode("checklist")}
               onFinish={overlay.closeWorkout}
