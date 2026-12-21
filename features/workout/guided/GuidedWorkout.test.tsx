@@ -6,12 +6,79 @@ import { LanguageContext } from "../../i18n/useI18n";
 import { GuidedWorkout } from "./GuidedWorkout";
 
 const item = (id: string, text: string, extra: Partial<WorkoutItem> = {}): WorkoutItem => ({ id, text, target: "3x8-12", done: false, ...extra });
-const day = (main: WorkoutItem[], date = "2026-12-21"): DayData => ({
-  date, sessionType: "push-a", warmup: [], main, warmupNotes: "", mainNotes: "", warmupTimerMs: 0, mainTimerMs: 0, weight: "", checkNotes: "",
+const day = (main: WorkoutItem[], date = "2026-12-21", warmup: WorkoutItem[] = []): DayData => ({
+  date, sessionType: "push-a", warmup, main, warmupNotes: "", mainNotes: "", warmupTimerMs: 0, mainTimerMs: 0, weight: "", checkNotes: "",
 });
 
 const handlers = () => ({
-  onLogSet: vi.fn(), onClearSet: vi.fn(), onSkip: vi.fn(), onShowChecklist: vi.fn(), onFinish: vi.fn(), onUpdateTimer: vi.fn(),
+  onLogSet: vi.fn(), onClearSet: vi.fn(), onToggleWarmup: vi.fn(), onSkip: vi.fn(), onShowChecklist: vi.fn(), onFinish: vi.fn(), onUpdateTimer: vi.fn(),
+});
+
+describe("GuidedWorkout warm-up", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    localStorage.clear();
+  });
+
+  const warmup = () => [item("w1", "Bike", { target: "5 min" }), item("w2", "Arm circles", { target: "2 x 10" })];
+  const open = (today: DayData, h = handlers(), focusItemId?: string) =>
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} focusItemId={focusItemId} {...h} />);
+
+  it("starts with the warm-up: its items first, the exercises after", () => {
+    open(day([item("a", "Bench")], "2026-12-21", warmup()));
+    expect(screen.getByRole("heading", { name: "Warm-up" })).toBeTruthy();
+    expect(screen.getByText("Bike")).toBeTruthy();
+    expect(screen.getByText("5 min")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Bench" })).toBeNull();
+  });
+
+  it("ticks and unticks a warm-up item", () => {
+    const h = handlers();
+    open(day([item("a", "Bench")], "2026-12-21", [item("w1", "Bike"), item("w2", "Arm circles", { done: true })]), h);
+    fireEvent.click(screen.getByRole("checkbox", { name: /Bike/ }));
+    expect(h.onToggleWarmup).toHaveBeenCalledWith("w1", true);
+    fireEvent.click(screen.getByRole("checkbox", { name: /Arm circles/ }));
+    expect(h.onToggleWarmup).toHaveBeenCalledWith("w2", false);
+  });
+
+  it("moves on to the exercises, skipping the warm-up if nothing was ticked", () => {
+    open(day([item("a", "Bench")], "2026-12-21", warmup()));
+    fireEvent.click(screen.getByRole("button", { name: "Skip warm-up" }));
+    expect(screen.getByRole("heading", { name: "Bench" })).toBeTruthy();
+  });
+
+  it("keeps offering to skip while an item is unticked, and opens on the exercises when every item is already ticked", () => {
+    const done = warmup().map((entry) => ({ ...entry, done: true }));
+    open(day([item("a", "Bench")], "2026-12-21", [...done, item("w3", "Hip circles")]));
+    expect(screen.getByRole("button", { name: "Skip warm-up" })).toBeTruthy();
+    cleanup();
+    open(day([item("a", "Bench")], "2026-12-21", done.map((entry) => ({ ...entry }))));
+    // All ticked from the start: nothing left to warm up, so it opens on the exercises.
+    expect(screen.getByRole("heading", { name: "Bench" })).toBeTruthy();
+  });
+
+  it("shows 'Start exercises' after ticking the last item in the screen", () => {
+    const today = day([item("a", "Bench")], "2026-12-21", [item("w1", "Bike")]);
+    const h = handlers();
+    const { rerender } = render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...h} />);
+    rerender(<GuidedWorkout day={{ ...today, warmup: [item("w1", "Bike", { done: true })] }} allData={{ [today.date]: today }} {...h} />);
+    expect(screen.getByRole("button", { name: "Start exercises" })).toBeTruthy();
+  });
+
+  it("does not interrupt a workout in progress or one opened on a tapped exercise", () => {
+    open(day([item("a", "Bench", { done: true }), item("b", "Fly")], "2026-12-21", warmup()));
+    expect(screen.getByRole("heading", { name: "Fly" })).toBeTruthy();
+    cleanup();
+    open(day([item("a", "Bench"), item("b", "Fly")], "2026-12-21", warmup()), handlers(), "b");
+    expect(screen.getByRole("heading", { name: "Fly" })).toBeTruthy();
+  });
+
+  it("has no warm-up screen when the day has no warm-up", () => {
+    open(day([item("a", "Bench")]));
+    expect(screen.queryByRole("heading", { name: "Warm-up" })).toBeNull();
+  });
 });
 
 describe("GuidedWorkout", () => {

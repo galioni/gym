@@ -247,4 +247,7 @@ export const en = {
   "today.exerciseDone": "Done",
   "plans.aiDefaultLabel": "AI plan",
   "shortcuts.label": "Keyboard shortcuts",
+  "guided.warmupHint": "Tick each one as you do it.",
+  "guided.skipWarmup": "Skip warm-up",
+  "guided.startExercises": "Start exercises",
 } as const;

@@ -245,4 +245,7 @@ export const pt: Partial<Record<TranslationKey, string>> = {
   "today.exerciseDone": "Concluído",
   "plans.aiDefaultLabel": "Plano da IA",
   "shortcuts.label": "Atalhos do teclado",
+  "guided.warmupHint": "Marque cada item conforme fizer.",
+  "guided.skipWarmup": "Pular aquecimento",
+  "guided.startExercises": "Começar os exercícios",
 };
