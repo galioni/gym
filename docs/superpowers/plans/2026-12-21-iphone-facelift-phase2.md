@@ -31,7 +31,7 @@
 2. Corrupt `sets` from sync (strings, negative, NaN, 5000 sets, non-object entries): sanitizer clamps/drops, never throws.
 3. Unticking an item, changing session type or reloading must not lose logged sets of other items; changing session type replaces items (sets go with them, accepted).
 4. Rest timer after the phone sleeps or the tab is backgrounded: remaining time is computed from the end timestamp, never negative.
-5. Two exercises with the same name in one day, or an exercise never done before: "last time" absent, steppers start at kg 0 / reps from the target's upper number or 8... see Task 2 (no crash, no NaN).
+5. Two exercises with the same name in one day, or an exercise never done before: "last time" absent, steppers start at kg 0 and reps from the target's lower bound, else 8 (Task 2 `defaultsFor`; no crash, no NaN).
 
 ---
 
