@@ -3,12 +3,15 @@ import { WorkoutDataService } from "../../../application/workout/WorkoutDataServ
 import { DayData, SessionType, Templates } from "../../../types";
 import { UNASSIGNED_SESSION_TYPE } from "../../../constants";
 import { getSessionOptions } from "../../../application/workout/sessionTypes/sessionTypeRules";
+import type { SetValues } from "../../../application/workout/sets/setRules";
 import { createEmptyDay, fromLocalDateKey, toLocalDateKey } from "../../../utils";
 import {
   applyDayUpdates,
   clearDayKeepingSession,
   deleteItemInSection,
+  logSetInSection,
   resetSectionsFromTemplate,
+  skipItemInSection,
   toggleItemInSection,
 } from "../../../application/workout/transitions/WorkoutStateTransitions";
 
@@ -26,6 +29,8 @@ interface UseWorkoutTrackerResult {
   updateDayDebounced: (updates: Partial<DayData>) => void;
   toggleItem: (section: WorkoutSectionKey, id: string, done: boolean) => void;
   deleteItem: (section: WorkoutSectionKey, id: string) => void;
+  logSet: (section: WorkoutSectionKey, id: string, index: number, values: SetValues) => void;
+  skipItem: (section: WorkoutSectionKey, id: string) => void;
   changeSessionType: (sessionType: SessionType) => void;
   deleteDay: (dateKey: string) => void;
   clearCurrentDay: () => void;
@@ -212,6 +217,20 @@ export function useWorkoutTracker(
     [currentDay, updateDay]
   );
 
+  const logSet = useCallback(
+    (section: WorkoutSectionKey, id: string, index: number, values: SetValues) => {
+      updateDay(logSetInSection(currentDay, section, id, index, values), 0);
+    },
+    [currentDay, updateDay]
+  );
+
+  const skipItem = useCallback(
+    (section: WorkoutSectionKey, id: string) => {
+      updateDay(skipItemInSection(currentDay, section, id), 0);
+    },
+    [currentDay, updateDay]
+  );
+
   const deleteItem = useCallback(
     (section: WorkoutSectionKey, id: string) => {
       const nextDay = deleteItemInSection(currentDay, section, id);
@@ -296,6 +315,8 @@ export function useWorkoutTracker(
     updateDayDebounced,
     toggleItem,
     deleteItem,
+    logSet,
+    skipItem,
     changeSessionType,
     deleteDay,
     clearCurrentDay,

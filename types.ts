@@ -7,6 +7,12 @@ export interface SessionOption {
   source?: "ai" | "user";
 }
 
+export interface SetLog {
+  kg: number;
+  reps: number;
+  done: boolean;
+}
+
 export interface WorkoutItem {
   id: string;
   text: string;
@@ -15,6 +21,8 @@ export interface WorkoutItem {
   description?: string;
   videoUrl?: string;
   done: boolean;
+  /** Logged sets, present only once at least one was recorded. */
+  sets?: SetLog[];
 }
 
 export interface DayData {

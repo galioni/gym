@@ -8,6 +8,7 @@ import { useT } from "./features/i18n/useI18n";
 import { useWorkoutOverlay } from "./features/app-shell/useWorkoutOverlay";
 import { shouldShowStickyFooter } from "./features/app-shell/shellRules";
 import { TodayScreen } from "./features/today/TodayScreen";
+import { GuidedWorkout } from "./features/workout/guided/GuidedWorkout";
 import { PlanScreen } from "./features/plan/PlanScreen";
 import { buildTodayModel } from "./features/today/todayModel";
 import { useMediaQuery } from "./features/app-shell/useMediaQuery";
@@ -104,6 +105,8 @@ function App() {
     updateDayDebounced,
     toggleItem,
     deleteItem,
+    logSet,
+    skipItem,
     changeSessionType,
     deleteDay,
     clearCurrentDay,
@@ -540,7 +543,18 @@ function App() {
             </button>
             <p className="truncate text-base font-bold">{todayModel.label}</p>
           </div>
-          {dashboardContent}
+          {overlay.mode === "guided" ? (
+            <GuidedWorkout
+              day={currentDay}
+              allData={allData}
+              onLogSet={(id, index, values) => logSet("main", id, index, values)}
+              onSkip={(id) => skipItem("main", id)}
+              onShowChecklist={() => overlay.setMode("checklist")}
+              onFinish={overlay.closeWorkout}
+            />
+          ) : (
+            dashboardContent
+          )}
         </>
       )}
 
@@ -611,7 +625,7 @@ function App() {
         </React.Suspense>
       )}
 
-      {shouldShowStickyFooter({ page, hasSessions, isMobile, inWorkout }) && (
+      {shouldShowStickyFooter({ page, hasSessions, isMobile, inWorkout, mode: overlay.mode }) && (
         <StickyFooter
           day={currentDay}
           isSaving={isSaving}

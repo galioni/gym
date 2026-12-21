@@ -161,3 +161,24 @@ describe("useWorkoutTracker", () => {
     expect(saved.weight).toBe("83");
   });
 });
+
+describe("useWorkoutTracker set logging", () => {
+  it("logs a set, saves it, and skip keeps it", async () => {
+    const date = toLocalDateKey(new Date());
+    const day = createEmptyDay(date, "gym", SAMPLE_TEMPLATES);
+    const { getLatest, repository, unmount } = await mountTracker({ [date]: day }, SAMPLE_TEMPLATES);
+    const id = getLatest().currentDay.main[0].id;
+
+    act(() => getLatest().logSet("main", id, 0, { kg: 42.5, reps: 9 }));
+    await act(async () => { await Promise.resolve(); });
+
+    expect(getLatest().currentDay.main[0].sets?.[0]).toEqual({ kg: 42.5, reps: 9, done: true });
+    const saved = vi.mocked(repository.writeAll).mock.calls.at(-1)?.[0] as Record<string, DayData>;
+    expect(saved[date].main[0].sets?.[0]).toEqual({ kg: 42.5, reps: 9, done: true });
+
+    act(() => getLatest().skipItem("main", id));
+    expect(getLatest().currentDay.main[0].done).toBe(true);
+    expect(getLatest().currentDay.main[0].sets).toHaveLength(3);
+    unmount();
+  });
+});

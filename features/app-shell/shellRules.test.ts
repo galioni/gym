@@ -7,8 +7,11 @@ describe("shouldShowStickyFooter", () => {
   it("shows on the desktop dashboard", () => {
     expect(shouldShowStickyFooter(base)).toBe(true);
   });
-  it("shows inside the full-screen workout on mobile (progress and Clear Day)", () => {
-    expect(shouldShowStickyFooter({ ...base, isMobile: true, inWorkout: true })).toBe(true);
+  it("shows inside the checklist workout on mobile (progress and Clear Day)", () => {
+    expect(shouldShowStickyFooter({ ...base, isMobile: true, inWorkout: true, mode: "checklist" })).toBe(true);
+  });
+  it("is hidden in the guided workout on mobile", () => {
+    expect(shouldShowStickyFooter({ ...base, isMobile: true, inWorkout: true, mode: "guided" })).toBe(false);
   });
   it("is hidden on the mobile Today screen, other pages, and with no sessions", () => {
     expect(shouldShowStickyFooter({ ...base, isMobile: true })).toBe(false);

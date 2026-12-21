@@ -59,6 +59,8 @@ in `docs/NEXT_PHASES_README.md` (Phase 18). When an item is done, delete it here
 - [ ] **First iOS build** (`flutter build ios --no-codesign`; CI has a manual macOS job in `.github/workflows/mobile.yml`). Check in
   particular the hand-edited project file (`Runner.entitlements` and its three build-configuration references).
 - [ ] Run the app on a physical device (Android and iPhone). It has not been tried on one.
+- [ ] The Flutter client now preserves and hashes per-set `sets` (web phase 2) but has no screen to log them; check a day logged on the web
+  survives a sync round-trip through the phone app before relying on it.
 - [ ] Look at the onboarding wizard, the paywall and the Apple button in screenshots
   (`SCREENSHOT_DIR=build/screens flutter test test/tools/screenshots_test.dart`). They are tested but have not been looked at.
 - [ ] iOS and Android ids differ (`com.dailygrind.dailyGrind`, `com.dailygrind.daily_grind`): make sure each store variable uses the

@@ -132,6 +132,215 @@
     "hash": "260x4u819od"
    },
    {
+    "name": "sets: valid values are rounded and clamped",
+    "date": "2026-10-02",
+    "raw": {
+     "sessionType": "yoga",
+     "main": [
+      {
+       "id": "ID-1",
+       "text": "Squat",
+       "done": false,
+       "sets": [
+        {
+         "kg": 62.54,
+         "reps": 8.5,
+         "done": 1
+        },
+        {
+         "kg": -5,
+         "reps": 400,
+         "done": ""
+        },
+        {
+         "kg": "x",
+         "reps": null
+        }
+       ]
+      }
+     ]
+    },
+    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-02\",\"main\":[{\"done\":false,\"id\":\"ID-1\",\"sets\":[{\"done\":true,\"kg\":62.5,\"reps\":9},{\"done\":false,\"kg\":0,\"reps\":99},{\"done\":false,\"kg\":0,\"reps\":0}],\"target\":undefined,\"text\":\"Squat\",\"videoUrl\":undefined}],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"yoga\",\"warmup\":[],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
+    "hash": "161jzycu4md"
+   },
+   {
+    "name": "sets: garbage and empty arrays leave the key out",
+    "date": "2026-10-02",
+    "raw": {
+     "sessionType": "yoga",
+     "main": [
+      {
+       "id": "ID-1",
+       "text": "Squat",
+       "done": false,
+       "sets": []
+      },
+      {
+       "id": "ID-2",
+       "text": "Squat",
+       "done": false,
+       "sets": "x"
+      },
+      {
+       "id": "ID-3",
+       "text": "Squat",
+       "done": false,
+       "sets": [
+        null,
+        3,
+        "a",
+        []
+       ]
+      }
+     ]
+    },
+    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-02\",\"main\":[{\"done\":false,\"id\":\"ID-1\",\"target\":undefined,\"text\":\"Squat\",\"videoUrl\":undefined},{\"done\":false,\"id\":\"ID-2\",\"target\":undefined,\"text\":\"Squat\",\"videoUrl\":undefined},{\"done\":false,\"id\":\"ID-3\",\"target\":undefined,\"text\":\"Squat\",\"videoUrl\":undefined}],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"yoga\",\"warmup\":[],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
+    "hash": "1vf3t6gtczb"
+   },
+   {
+    "name": "sets: at most 20 are kept",
+    "date": "2026-10-02",
+    "raw": {
+     "sessionType": "yoga",
+     "main": [
+      {
+       "id": "ID-1",
+       "text": "Squat",
+       "done": false,
+       "sets": [
+        {
+         "kg": 0,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 1,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 2,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 3,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 4,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 5,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 6,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 7,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 8,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 9,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 10,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 11,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 12,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 13,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 14,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 15,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 16,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 17,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 18,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 19,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 20,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 21,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 22,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 23,
+         "reps": 5,
+         "done": true
+        },
+        {
+         "kg": 24,
+         "reps": 5,
+         "done": true
+        }
+       ]
+      }
+     ]
+    },
+    "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-02\",\"main\":[{\"done\":false,\"id\":\"ID-1\",\"sets\":[{\"done\":true,\"kg\":0,\"reps\":5},{\"done\":true,\"kg\":1,\"reps\":5},{\"done\":true,\"kg\":2,\"reps\":5},{\"done\":true,\"kg\":3,\"reps\":5},{\"done\":true,\"kg\":4,\"reps\":5},{\"done\":true,\"kg\":5,\"reps\":5},{\"done\":true,\"kg\":6,\"reps\":5},{\"done\":true,\"kg\":7,\"reps\":5},{\"done\":true,\"kg\":8,\"reps\":5},{\"done\":true,\"kg\":9,\"reps\":5},{\"done\":true,\"kg\":10,\"reps\":5},{\"done\":true,\"kg\":11,\"reps\":5},{\"done\":true,\"kg\":12,\"reps\":5},{\"done\":true,\"kg\":13,\"reps\":5},{\"done\":true,\"kg\":14,\"reps\":5},{\"done\":true,\"kg\":15,\"reps\":5},{\"done\":true,\"kg\":16,\"reps\":5},{\"done\":true,\"kg\":17,\"reps\":5},{\"done\":true,\"kg\":18,\"reps\":5},{\"done\":true,\"kg\":19,\"reps\":5}],\"target\":undefined,\"text\":\"Squat\",\"videoUrl\":undefined}],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"yoga\",\"warmup\":[],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
+    "hash": "146nsjzntdy"
+   },
+   {
     "name": "equipment and description are dropped from day items",
     "date": "2026-10-02",
     "raw": {
@@ -635,6 +844,392 @@
       "id": "ID-9",
       "text": "Done empty string",
       "done": false
+     }
+    ],
+    "warmupNotes": "",
+    "mainNotes": "",
+    "warmupTimerMs": 0,
+    "mainTimerMs": 0,
+    "weight": "",
+    "checkNotes": ""
+   }
+  },
+  {
+   "name": "sets: valid values are rounded and clamped",
+   "date": "2026-10-02",
+   "raw": {
+    "sessionType": "yoga",
+    "main": [
+     {
+      "id": "ID-1",
+      "text": "Squat",
+      "done": false,
+      "sets": [
+       {
+        "kg": 62.54,
+        "reps": 8.5,
+        "done": 1
+       },
+       {
+        "kg": -5,
+        "reps": 400,
+        "done": ""
+       },
+       {
+        "kg": "x",
+        "reps": null
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "date": "2026-10-02",
+    "sessionType": "yoga",
+    "warmup": [],
+    "main": [
+     {
+      "id": "ID-1",
+      "text": "Squat",
+      "done": false,
+      "sets": [
+       {
+        "kg": 62.5,
+        "reps": 9,
+        "done": true
+       },
+       {
+        "kg": 0,
+        "reps": 99,
+        "done": false
+       },
+       {
+        "kg": 0,
+        "reps": 0,
+        "done": false
+       }
+      ]
+     }
+    ],
+    "warmupNotes": "",
+    "mainNotes": "",
+    "warmupTimerMs": 0,
+    "mainTimerMs": 0,
+    "weight": "",
+    "checkNotes": ""
+   }
+  },
+  {
+   "name": "sets: garbage and empty arrays leave the key out",
+   "date": "2026-10-02",
+   "raw": {
+    "sessionType": "yoga",
+    "main": [
+     {
+      "id": "ID-1",
+      "text": "Squat",
+      "done": false,
+      "sets": []
+     },
+     {
+      "id": "ID-2",
+      "text": "Squat",
+      "done": false,
+      "sets": "x"
+     },
+     {
+      "id": "ID-3",
+      "text": "Squat",
+      "done": false,
+      "sets": [
+       null,
+       3,
+       "a",
+       []
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "date": "2026-10-02",
+    "sessionType": "yoga",
+    "warmup": [],
+    "main": [
+     {
+      "id": "ID-1",
+      "text": "Squat",
+      "done": false
+     },
+     {
+      "id": "ID-2",
+      "text": "Squat",
+      "done": false
+     },
+     {
+      "id": "ID-3",
+      "text": "Squat",
+      "done": false
+     }
+    ],
+    "warmupNotes": "",
+    "mainNotes": "",
+    "warmupTimerMs": 0,
+    "mainTimerMs": 0,
+    "weight": "",
+    "checkNotes": ""
+   }
+  },
+  {
+   "name": "sets: at most 20 are kept",
+   "date": "2026-10-02",
+   "raw": {
+    "sessionType": "yoga",
+    "main": [
+     {
+      "id": "ID-1",
+      "text": "Squat",
+      "done": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 1,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 2,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 3,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 4,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 5,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 6,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 7,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 8,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 9,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 10,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 11,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 12,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 13,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 14,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 15,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 16,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 17,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 18,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 19,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 20,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 21,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 22,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 23,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 24,
+        "reps": 5,
+        "done": true
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "date": "2026-10-02",
+    "sessionType": "yoga",
+    "warmup": [],
+    "main": [
+     {
+      "id": "ID-1",
+      "text": "Squat",
+      "done": false,
+      "sets": [
+       {
+        "kg": 0,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 1,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 2,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 3,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 4,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 5,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 6,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 7,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 8,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 9,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 10,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 11,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 12,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 13,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 14,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 15,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 16,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 17,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 18,
+        "reps": 5,
+        "done": true
+       },
+       {
+        "kg": 19,
+        "reps": 5,
+        "done": true
+       }
+      ]
      }
     ],
     "warmupNotes": "",

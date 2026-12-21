@@ -1,9 +1,9 @@
 import { DayData, Plan, SessionOption, Templates, WeekDay } from "../../types";
 import { getWeekDates, isDayDone } from "../../application/plans/weekRules";
 import { toLocalDateKey } from "../../utils";
+import { parsePlannedSets } from "../../application/workout/sets/setRules";
 
 const WEEK_DAYS: readonly WeekDay[] = [0, 1, 2, 3, 4, 5, 6];
-const DEFAULT_SETS = 3;
 
 export interface UpcomingDay {
   date: string;
@@ -25,12 +25,7 @@ export interface TodayModel {
   upcoming: UpcomingDay[];
 }
 
-/** Planned sets from a target such as "3x8-12" or "4 x 6". Anything else ("30 s", "AMRAP", empty) counts as 3. */
-export function parsePlannedSets(target: string | undefined): number {
-  const match = /^\s*(\d+)\s*[x×]/i.exec(target ?? "");
-  const sets = match ? Number(match[1]) : DEFAULT_SETS;
-  return sets > 0 ? sets : DEFAULT_SETS;
-}
+export { parsePlannedSets };
 
 function estimateMinutes(exerciseCount: number, setCount: number): number {
   if (exerciseCount === 0) return 0;

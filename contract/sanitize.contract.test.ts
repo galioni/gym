@@ -79,6 +79,21 @@ const dayInputs: Array<{ name: string; date: string; raw: unknown }> = [
     },
   },
   {
+    name: "sets: valid values are rounded and clamped",
+    date: "2026-10-02",
+    raw: { sessionType: "yoga", main: [item({ sets: [{ kg: 62.54, reps: 8.5, done: 1 }, { kg: -5, reps: 400, done: "" }, { kg: "x", reps: null }] })] },
+  },
+  {
+    name: "sets: garbage and empty arrays leave the key out",
+    date: "2026-10-02",
+    raw: { sessionType: "yoga", main: [item({ id: "ID-1", sets: [] }), item({ id: "ID-2", sets: "x" }), item({ id: "ID-3", sets: [null, 3, "a", []] })] },
+  },
+  {
+    name: "sets: at most 20 are kept",
+    date: "2026-10-02",
+    raw: { sessionType: "yoga", main: [item({ sets: Array.from({ length: 25 }, (_, i) => ({ kg: i, reps: 5, done: true })) })] },
+  },
+  {
     name: "equipment and description are dropped from day items",
     date: "2026-10-02",
     raw: {

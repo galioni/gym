@@ -1,0 +1,126 @@
+import React from "react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DayData, WorkoutItem } from "../../../types";
+import { GuidedWorkout } from "./GuidedWorkout";
+
+const item = (id: string, text: string, extra: Partial<WorkoutItem> = {}): WorkoutItem => ({ id, text, target: "3x8-12", done: false, ...extra });
+const day = (main: WorkoutItem[], date = "2026-12-21"): DayData => ({
+  date, sessionType: "push-a", warmup: [], main, warmupNotes: "", mainNotes: "", warmupTimerMs: 0, mainTimerMs: 0, weight: "", checkNotes: "",
+});
+
+const handlers = () => ({ onLogSet: vi.fn(), onSkip: vi.fn(), onShowChecklist: vi.fn(), onFinish: vi.fn() });
+
+describe("GuidedWorkout", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    localStorage.clear();
+  });
+
+  it("shows the first unfinished exercise and its set position", () => {
+    const today = day([item("a", "Bench", { done: true }), item("b", "Fly")]);
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
+    expect(screen.getByRole("heading", { name: "Fly" })).toBeTruthy();
+    expect(screen.getByText("Set 1 of 3")).toBeTruthy();
+    expect(screen.getByText("Exercise 2 of 2")).toBeTruthy();
+  });
+
+  it("Complete set logs the steppers' values and starts the rest countdown", () => {
+    const today = day([item("a", "Bench")]);
+    const h = handlers();
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...h} />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Weight" }), { target: { value: "40" } });
+    fireEvent.click(screen.getByRole("button", { name: "Complete set" }));
+    expect(h.onLogSet).toHaveBeenCalledWith("a", 0, { kg: 40, reps: 8 });
+    expect(screen.getByText("1:30")).toBeTruthy();
+    act(() => { vi.advanceTimersByTime(30_000); });
+    expect(screen.getByText("1:00")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "+15 s" }));
+    expect(screen.getByText("1:15")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Skip rest" }));
+    expect(screen.queryByText("1:15")).toBeNull();
+  });
+
+  it("uses the saved rest time", () => {
+    localStorage.setItem("dg-rest-seconds", "120");
+    const today = day([item("a", "Bench")]);
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Complete set" }));
+    expect(screen.getByText("2:00")).toBeTruthy();
+  });
+
+  it("moves to the next exercise when the item is done and shows logged sets as chips", () => {
+    const logged = item("a", "Bench", { sets: [{ kg: 40, reps: 8, done: true }, { kg: 42.5, reps: 7, done: true }], target: "3x8" });
+    const today = day([logged, item("b", "Fly")]);
+    const { rerender } = render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
+    expect(screen.getByText("40 kg × 8")).toBeTruthy();
+    expect(screen.getByText("Set 3 of 3")).toBeTruthy();
+    const finished = day([{ ...logged, done: true }, item("b", "Fly")]);
+    rerender(<GuidedWorkout day={finished} allData={{ [finished.date]: finished }} {...handlers()} />);
+    expect(screen.getByRole("heading", { name: "Fly" })).toBeTruthy();
+  });
+
+  it("Skip calls onSkip", () => {
+    const today = day([item("a", "Bench")]);
+    const h = handlers();
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...h} />);
+    fireEvent.click(screen.getByRole("button", { name: "Skip exercise" }));
+    expect(h.onSkip).toHaveBeenCalledWith("a");
+  });
+
+  it("shows last time's numbers only when an earlier day logged the exercise", () => {
+    const earlier = day([item("x", "bench", { sets: [{ kg: 60, reps: 8, done: true }, { kg: 57.5, reps: 7, done: true }] })], "2026-12-14");
+    const today = day([item("a", "Bench")]);
+    const { unmount } = render(<GuidedWorkout day={today} allData={{ [earlier.date]: earlier, [today.date]: today }} {...handlers()} />);
+    expect(screen.getByText("Last time: 60 kg × 8, 57.5 kg × 7")).toBeTruthy();
+    expect((screen.getByRole("textbox", { name: "Weight" }) as HTMLInputElement).value).toBe("60");
+    unmount();
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
+    expect(screen.queryByText(/Last time/)).toBeNull();
+  });
+
+  it("shows a completion state and Finish when everything is done", () => {
+    const today = day([item("a", "Bench", { done: true })]);
+    const h = handlers();
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...h} />);
+    expect(screen.getByText("Workout complete")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Finish" }));
+    expect(h.onFinish).toHaveBeenCalled();
+  });
+
+  it("offers the checklist from the completion screen (warm-up, notes and check-in live there)", () => {
+    const today = day([item("a", "Bench", { done: true })]);
+    const h = handlers();
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...h} />);
+    fireEvent.click(screen.getByRole("button", { name: "Checklist" }));
+    expect(h.onShowChecklist).toHaveBeenCalled();
+  });
+
+  it("re-entering an unticked, fully logged exercise edits its last set with its own numbers instead of restarting at set 1", () => {
+    const logged = item("a", "Bench", { target: "3x8", sets: [{ kg: 40, reps: 8, done: true }, { kg: 42.5, reps: 8, done: true }, { kg: 45, reps: 6, done: true }] });
+    const today = day([logged]);
+    const h = handlers();
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...h} />);
+    expect(screen.getByText("Set 3 of 3")).toBeTruthy();
+    expect((screen.getByRole("textbox", { name: "Weight" }) as HTMLInputElement).value).toBe("45");
+    fireEvent.click(screen.getByRole("button", { name: "Complete set" }));
+    expect(h.onLogSet).toHaveBeenCalledWith("a", 2, { kg: 45, reps: 6 });
+  });
+
+  it("with no exercises offers the checklist instead of crashing", () => {
+    const today = day([]);
+    const h = handlers();
+    render(<GuidedWorkout day={today} allData={{}} {...h} />);
+    expect(screen.getByText("No exercises in this session.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Checklist" }));
+    expect(h.onShowChecklist).toHaveBeenCalled();
+  });
+
+  it("links the video when the exercise has one", () => {
+    const today = day([item("a", "Bench", { videoUrl: "https://youtu.be/abc" })]);
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
+    expect((screen.getByRole("link", { name: /Watch video/ }) as HTMLAnchorElement).href).toBe("https://youtu.be/abc");
+  });
+});

@@ -82,6 +82,7 @@ List<WorkoutItem> _normalizeItems(Object? items, List<WorkoutItem> fallback, Str
       target: m['target'] is String ? m['target'] as String : null,
       videoUrl: _nonBlank(m['videoUrl']),
       done: _truthy(m['done']),
+      sets: sanitizeSets(m['sets']),
       explicitKeys: true,
     );
     if (item.text.trim().isNotEmpty) normalized.add(item);
