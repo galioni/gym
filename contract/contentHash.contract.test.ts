@@ -25,6 +25,11 @@ const days: Record<string, DayData> = {
     warmupNotes: "easy", mainNotes: "PR 100kg", warmupTimerMs: 300000, mainTimerMs: 3_600_000,
     weight: "79,5", checkNotes: "slept well",
   },
+  withSets: {
+    date: "2026-10-04", sessionType: "push", warmup: [],
+    main: [item("m1", "Bench", { target: "3x8", done: true, sets: [{ kg: 62.5, reps: 8, done: true }, { kg: 60, reps: 7, done: true }, { kg: 0, reps: 0, done: false }] })],
+    warmupNotes: "", mainNotes: "", warmupTimerMs: 0, mainTimerMs: 0, weight: "", checkNotes: "",
+  },
   unicode: {
     date: "2026-10-03", sessionType: "pull",
     warmup: [], main: [item("m1", "Péña — 🏋️ \"quoted\" \\ back\nline\ttab\u0001ctl")],

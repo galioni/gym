@@ -11,6 +11,54 @@ String _str(Object? v, [String fallback = '']) => v is String ? v : fallback;
 String? _optStr(Object? v) => v is String ? v : null;
 int _int(Object? v) => v is num && v.isFinite ? v.round() : 0;
 
+const maxSetsPerItem = 20;
+const maxKg = 999;
+const maxReps = 99;
+
+/// One logged set. Mirrors the web `SetLog`.
+class SetLog {
+  const SetLog({required this.kg, required this.reps, required this.done});
+
+  final double kg;
+  final int reps;
+  final bool done;
+
+  Json toJson() => {'kg': kg, 'reps': reps, 'done': done};
+
+  @override
+  bool operator ==(Object other) => other is SetLog && other.kg == kg && other.reps == reps && other.done == done;
+
+  @override
+  int get hashCode => Object.hash(kg, reps, done);
+}
+
+double _clampNum(Object? v, num max) => v is num && !v.isNaN ? v.toDouble().clamp(0, max.toDouble()).toDouble() : 0;
+
+bool _setDone(Object? v) => switch (v) {
+      null => false,
+      bool b => b,
+      num n => n != 0 && !n.isNaN,
+      String s => s.isNotEmpty,
+      _ => true,
+    };
+
+/// Port of the web `sanitizeSets`: null when nothing valid (the key must then be omitted, never null, because the
+/// content hash includes explicit keys).
+List<SetLog>? sanitizeSets(Object? raw) {
+  if (raw is! List) return null;
+  final sets = <SetLog>[];
+  for (final e in raw) {
+    if (e is! Map) continue;
+    if (sets.length >= maxSetsPerItem) break;
+    sets.add(SetLog(
+      kg: (_clampNum(e['kg'], maxKg) * 10).round() / 10,
+      reps: _clampNum(e['reps'], maxReps).round(),
+      done: _setDone(e['done']),
+    ));
+  }
+  return sets.isEmpty ? null : sets;
+}
+
 class WorkoutItem {
   const WorkoutItem({
     required this.id,
@@ -20,6 +68,7 @@ class WorkoutItem {
     this.description,
     this.videoUrl,
     this.done = false,
+    this.sets,
     this.explicitKeys = false,
   });
 
@@ -34,6 +83,7 @@ class WorkoutItem {
   final String? description;
   final String? videoUrl;
   final bool done;
+  final List<SetLog>? sets;
 
   factory WorkoutItem.fromJson(Json j) => WorkoutItem(
         id: _str(j['id']),
@@ -43,6 +93,7 @@ class WorkoutItem {
         description: _optStr(j['description']),
         videoUrl: _optStr(j['videoUrl']),
         done: j['done'] == true,
+        sets: sanitizeSets(j['sets']),
         explicitKeys: j['target'] is JsUndefined || j['videoUrl'] is JsUndefined,
       );
 
@@ -54,15 +105,23 @@ class WorkoutItem {
         if (description != null) 'description': description,
         if (videoUrl != null) 'videoUrl': videoUrl,
         'done': done,
+        if (sets != null) 'sets': [for (final s in sets!) s.toJson()],
       };
 
   /// The value as the web app hashes it: for a sanitised item, absent `target` / `videoUrl` are explicit
   /// `undefined` keys. Never JSON-encode this; it is for hashing and comparison only.
   Json toHashJson() => explicitKeys
-      ? {'id': id, 'text': text, 'target': target ?? jsUndefined, 'videoUrl': videoUrl ?? jsUndefined, 'done': done}
+      ? {
+          'id': id,
+          'text': text,
+          'target': target ?? jsUndefined,
+          'videoUrl': videoUrl ?? jsUndefined,
+          'done': done,
+          if (sets != null) 'sets': [for (final s in sets!) s.toJson()],
+        }
       : toJson();
 
-  WorkoutItem copyWith({bool? done}) => WorkoutItem(
+  WorkoutItem copyWith({bool? done, List<SetLog>? sets}) => WorkoutItem(
         explicitKeys: explicitKeys,
         id: id,
         text: text,
@@ -71,6 +130,7 @@ class WorkoutItem {
         description: description,
         videoUrl: videoUrl,
         done: done ?? this.done,
+        sets: sets ?? this.sets,
       );
 }
 

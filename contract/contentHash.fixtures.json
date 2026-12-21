@@ -87,6 +87,47 @@
       "hash": "220bpc8ljz3"
     },
     {
+      "name": "withSets",
+      "day": {
+        "date": "2026-10-04",
+        "sessionType": "push",
+        "warmup": [],
+        "main": [
+          {
+            "id": "m1",
+            "text": "Bench",
+            "done": true,
+            "target": "3x8",
+            "sets": [
+              {
+                "kg": 62.5,
+                "reps": 8,
+                "done": true
+              },
+              {
+                "kg": 60,
+                "reps": 7,
+                "done": true
+              },
+              {
+                "kg": 0,
+                "reps": 0,
+                "done": false
+              }
+            ]
+          }
+        ],
+        "warmupNotes": "",
+        "mainNotes": "",
+        "warmupTimerMs": 0,
+        "mainTimerMs": 0,
+        "weight": "",
+        "checkNotes": ""
+      },
+      "serialized": "{\"checkNotes\":\"\",\"date\":\"2026-10-04\",\"main\":[{\"done\":true,\"id\":\"m1\",\"sets\":[{\"done\":true,\"kg\":62.5,\"reps\":8},{\"done\":true,\"kg\":60,\"reps\":7},{\"done\":false,\"kg\":0,\"reps\":0}],\"target\":\"3x8\",\"text\":\"Bench\"}],\"mainNotes\":\"\",\"mainTimerMs\":0,\"sessionType\":\"push\",\"warmup\":[],\"warmupNotes\":\"\",\"warmupTimerMs\":0,\"weight\":\"\"}",
+      "hash": "czvsw8bhjy"
+    },
+    {
       "name": "unicode",
       "day": {
         "date": "2026-10-03",
