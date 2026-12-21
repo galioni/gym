@@ -17,6 +17,13 @@ const WHAT_KEYS: Record<string, TranslationKey> = {
   items: "err.what.items",
 };
 
+/** The collection names SyncService puts in its integrity message. */
+const ENTITY_KEYS: Record<string, TranslationKey> = {
+  templates: "err.what.templates",
+  plans: "err.what.plans",
+  settings: "err.what.settings",
+};
+
 /**
  * Messages that the application rules (session types, template validation, sync) return as English text. The
  * rules keep their wording because the Flutter app shares it through the contract tests, so the UI translates it
@@ -58,6 +65,14 @@ const RULES: Rule[] = [
     pattern: exact("Cloud workout data failed integrity check and was not written locally."),
     key: "err.syncIntegrity",
   },
+  {
+    pattern: /^Cloud (\w+) data failed integrity check and was not written locally\.$/,
+    key: "err.syncIntegrityOf",
+    params: (m, t) => ({ what: ENTITY_KEYS[m[1]] ? t(ENTITY_KEYS[m[1]]) : m[1] }),
+  },
+  { pattern: exact("Missing authenticated session. Sign in again and retry sync."), key: "err.sessionMissing" },
+  { pattern: /^Could not start the sync: (.*)$/s, key: "err.syncStartFailed", params: (m) => ({ detail: m[1] }) },
+  { pattern: /^Could not read the sync allowance: (.*)$/s, key: "err.allowanceReadFailed", params: (m) => ({ detail: m[1] }) },
   { pattern: exact("Uploads are held back for this sync."), key: "err.syncUploadsHeld" },
   { pattern: exact("The Free plan syncs once every 30 days."), key: "err.allowance" },
   {

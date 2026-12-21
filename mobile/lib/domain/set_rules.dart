@@ -103,8 +103,8 @@ List<SetLog>? findLastSets(
   return null;
 }
 
-/// Starting stepper values for a set: the set's own values when already logged, else last time's same set, last
-/// time's last set, the previous set today, then the target.
+/// Starting stepper values for a set: the set's own values when already logged, else the last set done today (so a
+/// heavier first set carries over), else last time's same set, last time's last set, then the target.
 SetValues defaultsFor(WorkoutItem item, List<SetLog>? last, int setIndex) {
   SetValues? pick(SetLog? s) => s == null ? null : (kg: s.kg, reps: s.reps);
   SetLog? at(List<SetLog>? l, int i) =>
@@ -113,9 +113,9 @@ SetValues defaultsFor(WorkoutItem item, List<SetLog>? last, int setIndex) {
   final logged = [...?sets?.where((s) => s.done)];
   final own = at(sets, setIndex);
   return (own != null && own.done ? pick(own) : null) ??
+      pick(logged.isEmpty ? null : logged.last) ??
       pick(at(last, setIndex)) ??
       pick(at(last, (last?.length ?? 0) - 1)) ??
-      pick(logged.isEmpty ? null : logged.last) ??
       (kg: 0.0, reps: repsFromTarget(item.target));
 }
 

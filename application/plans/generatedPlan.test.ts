@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { GeneratedPlanMeta, Templates } from "../../types";
-import { planFromGenerated } from "./generatedPlan";
+import { applyGeneratedPlan, planFromGenerated } from "./generatedPlan";
 
 const templates: Templates = {
   push: { label: "Push", warmup: [], main: [{ text: "Press" }] },
@@ -36,7 +36,56 @@ describe("planFromGenerated", () => {
     expect(Object.keys(plan?.schedule ?? {})).toHaveLength(7);
   });
 
+  it("treats the generated 'rest-day' session as rest, not as a training day", () => {
+    const withRest: Templates = { ...templates, "rest-day": { label: "Rest day", warmup: [], main: [] } };
+    const plan = planFromGenerated(withRest, meta(["push", "rest-day", "pull", "rest-day", "legs", "rest-day", "rest-day"]));
+    expect(plan?.schedule).toEqual({ 0: "push", 2: "pull", 4: "legs" });
+    expect(plan?.sessionIds).toEqual(["push", "pull", "legs"]);
+    expect(planFromGenerated(withRest, undefined)?.sessionIds).toEqual(["push", "pull", "legs"]);
+  });
+
   it("is null when no sessions were generated", () => {
     expect(planFromGenerated({}, undefined)).toBeNull();
+  });
+});
+
+describe("applyGeneratedPlan", () => {
+  const draft = { label: "PPL", sessionIds: ["push", "pull"], schedule: { 0: "push", 1: "pull" } as const };
+  const ops = () => ({
+    createPlan: vi.fn(async (label: string) => ({ id: "new", label, sessionIds: [] })),
+    updatePlan: vi.fn(async () => undefined),
+    setActivePlan: vi.fn(async () => undefined),
+  });
+
+  it("creates and activates a plan when there is none", async () => {
+    const o = ops();
+    await applyGeneratedPlan(draft, null, o);
+    expect(o.createPlan).toHaveBeenCalledWith("PPL", ["push", "pull"], draft.schedule);
+    expect(o.setActivePlan).toHaveBeenCalledWith("new");
+    expect(o.updatePlan).not.toHaveBeenCalled();
+  });
+
+  it("rewrites the active plan instead of adding another one when the plan is rebuilt", async () => {
+    const o = ops();
+    await applyGeneratedPlan(draft, "old", o);
+    expect(o.updatePlan).toHaveBeenCalledWith("old", { label: "PPL", sessionIds: ["push", "pull"], schedule: draft.schedule });
+    expect(o.createPlan).not.toHaveBeenCalled();
+  });
+
+  it("clears the schedule of the rewritten plan when the new week has none", async () => {
+    const o = ops();
+    await applyGeneratedPlan({ label: "x", sessionIds: ["push"] }, "old", o);
+    expect(o.updatePlan).toHaveBeenCalledWith("old", { label: "x", sessionIds: ["push"], schedule: {} });
+  });
+
+  it("deactivates the plan and reports false when saving fails, so no dead plan stays active", async () => {
+    const o = ops();
+    o.updatePlan.mockRejectedValueOnce(new Error("boom"));
+    await expect(applyGeneratedPlan(draft, "old", o)).resolves.toBe(false);
+    expect(o.setActivePlan).toHaveBeenCalledWith(null);
+  });
+
+  it("is true when it worked", async () => {
+    await expect(applyGeneratedPlan(draft, null, ops())).resolves.toBe(true);
   });
 });

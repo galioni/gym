@@ -43,6 +43,27 @@ describe("localizeMessage", () => {
     for (const message of messages) expect(en(message)).toBe(message);
   });
 
+  it("has a rule for every one of those messages (Portuguese differs from the English text)", () => {
+    const templates = { legs: { warmup: [], main: [] } };
+    const messages = [
+      createSessionType(templates, "Legs").message,
+      deleteSessionType(templates, "ghost").message,
+      ...validateTemplateRows([{ text: "" }]).map((e) => e.message),
+      describeLimit("workout_days"),
+      describeHistoryWindow(),
+      "Cloud workout data failed integrity check and was not written locally.",
+      "Cloud templates data failed integrity check and was not written locally.",
+      "Cloud plans data failed integrity check and was not written locally.",
+      "Cloud settings data failed integrity check and was not written locally.",
+      "Missing authenticated session. Sign in again and retry sync.",
+      "Could not start the sync: connection failure",
+      "Could not read the sync allowance: connection failure",
+    ];
+    for (const message of messages) expect(pt(message), message).not.toBe(message);
+    expect(pt("Cloud plans data failed integrity check and was not written locally.")).toContain("plano");
+    expect(pt("Could not start the sync: connection failure")).toContain("connection failure");
+  });
+
   it("translates the same messages to Portuguese, keeping the dynamic parts", () => {
     const templates = { legs: { warmup: [], main: [] } };
     expect(pt(createSessionType(templates, "Legs").message)).toBe('O tipo de sessão "Legs" já existe.');

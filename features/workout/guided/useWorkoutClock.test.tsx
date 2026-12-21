@@ -6,9 +6,9 @@ import { useWorkoutClock } from "./useWorkoutClock";
 describe("useWorkoutClock", () => {
   let total = 0;
   let unmount: () => void = () => undefined;
-  const mount = (baseMs: number, running: boolean, onSave: (ms: number) => void) => {
+  const mount = (baseMs: number, running: boolean, onSave: (ms: number) => void, shouldSave = true) => {
     const Harness = () => {
-      total = useWorkoutClock(baseMs, running, onSave);
+      total = useWorkoutClock(baseMs, running, shouldSave, onSave);
       return null;
     };
     const root = createRoot(document.createElement("div"));
@@ -32,14 +32,35 @@ describe("useWorkoutClock", () => {
     expect(total).toBe(65_000);
   });
 
-  it("saves every 30 seconds and when it is closed", () => {
+  it("does not save while it runs (no write, no sync) but when it is closed", () => {
     const onSave = vi.fn();
     mount(0, true, onSave);
-    act(() => { vi.advanceTimersByTime(30_000); });
-    expect(onSave).toHaveBeenLastCalledWith(30_000);
-    act(() => { vi.advanceTimersByTime(10_000); });
+    act(() => { vi.advanceTimersByTime(120_000); });
+    expect(onSave).not.toHaveBeenCalled();
     unmount();
-    expect(onSave).toHaveBeenLastCalledWith(40_000);
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave).toHaveBeenLastCalledWith(120_000);
+  });
+
+  it("saves when the app goes to the background", () => {
+    const onSave = vi.fn();
+    mount(0, true, onSave);
+    act(() => { vi.advanceTimersByTime(7_000); });
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+    act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "visible" });
+    expect(onSave).toHaveBeenCalledWith(7_000);
+  });
+
+  it("never saves a day nothing was done in: only looking at it writes no record", () => {
+    const onSave = vi.fn();
+    mount(0, true, onSave, false);
+    act(() => { vi.advanceTimersByTime(60_000); });
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+    act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "visible" });
+    unmount();
+    expect(onSave).not.toHaveBeenCalled();
   });
 
   it("does not count while not running", () => {

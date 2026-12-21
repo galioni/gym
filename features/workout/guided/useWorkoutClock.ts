@@ -1,23 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 
 const TICK_MS = 1000;
-const SAVE_EVERY_MS = 30_000;
 /** A longer gap between ticks (phone asleep, tab frozen, app left open) counts as at most this much. */
 const MAX_GAP_MS = 5 * 60 * 1000;
 
 /**
- * Workout stopwatch for the guided view: starts from the saved time, counts only while `running`, and reports the total
- * through `onSave` every 30 s, when the app goes to the background and when it closes.
+ * Workout stopwatch for the guided view: starts from the saved time and counts only while `running`. The total is reported
+ * through `onSave` when the app goes to the background and when the view closes, never on a timer (every save is a data
+ * change that syncs) and never while `shouldSave` is false: merely looking at a day must not write a record for it.
  */
-export function useWorkoutClock(baseMs: number, running: boolean, onSave: (ms: number) => void): number {
+export function useWorkoutClock(baseMs: number, running: boolean, shouldSave: boolean, onSave: (ms: number) => void): number {
   const [total, setTotal] = useState(baseMs);
   const totalRef = useRef(baseMs);
   const savedRef = useRef(baseMs);
   const lastTickRef = useRef(0);
   const saveRef = useRef(onSave);
+  const shouldSaveRef = useRef(shouldSave);
 
   useEffect(() => {
     saveRef.current = onSave;
+    shouldSaveRef.current = shouldSave;
   });
 
   useEffect(() => {
@@ -25,7 +27,7 @@ export function useWorkoutClock(baseMs: number, running: boolean, onSave: (ms: n
     lastTickRef.current = Date.now();
 
     const flush = () => {
-      if (totalRef.current === savedRef.current) return;
+      if (!shouldSaveRef.current || totalRef.current === savedRef.current) return;
       savedRef.current = totalRef.current;
       saveRef.current(totalRef.current);
     };
@@ -35,7 +37,6 @@ export function useWorkoutClock(baseMs: number, running: boolean, onSave: (ms: n
       lastTickRef.current = now;
       totalRef.current += gap;
       setTotal(totalRef.current);
-      if (totalRef.current - savedRef.current >= SAVE_EVERY_MS) flush();
     };
     const onVisibility = () => {
       tick();

@@ -83,8 +83,9 @@ export const GuidedWorkout: React.FC<GuidedWorkoutProps> = ({ day, allData, onLo
   const items = day.main;
   const index = currentExerciseIndex(items);
   const item = items[index] as WorkoutItem | undefined;
+  const hasProgress = items.some((entry) => entry.done || (entry.sets ?? []).some((set) => set.done));
   // The stopwatch runs while there is an exercise left to do and stops, saved, on the completion screen.
-  const elapsed = useWorkoutClock(day.mainTimerMs, item !== undefined, onUpdateTimer);
+  const elapsed = useWorkoutClock(day.mainTimerMs, item !== undefined, hasProgress, onUpdateTimer);
 
   const checklistButton = (
     <button

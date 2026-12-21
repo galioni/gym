@@ -239,4 +239,9 @@ export const en = {
   "shortcuts.help": "Show this help",
   "shortcuts.note": "Shortcuts are disabled when typing in a field.",
   "guided.completeBodyOne": "1 exercise done",
+  "err.syncIntegrityOf": "Cloud {what} data failed integrity check and was not written locally.",
+  "err.sessionMissing": "Missing authenticated session. Sign in again and retry sync.",
+  "err.syncStartFailed": "Could not start the sync: {detail}",
+  "err.allowanceReadFailed": "Could not read the sync allowance: {detail}",
+  "err.what.settings": "settings",
 } as const;

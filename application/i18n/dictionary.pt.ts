@@ -237,4 +237,9 @@ export const pt: Partial<Record<TranslationKey, string>> = {
   "shortcuts.help": "Mostrar esta ajuda",
   "shortcuts.note": "Os atalhos ficam desativados enquanto você digita em um campo.",
   "guided.completeBodyOne": "1 exercício concluído",
+  "err.syncIntegrityOf": "Os dados de {what} na nuvem falharam na verificação de integridade e não foram gravados neste aparelho.",
+  "err.sessionMissing": "Sessão não autenticada. Entre de novo e tente sincronizar outra vez.",
+  "err.syncStartFailed": "Não foi possível iniciar a sincronização: {detail}",
+  "err.allowanceReadFailed": "Não foi possível ler o limite de sincronização: {detail}",
+  "err.what.settings": "configurações",
 };

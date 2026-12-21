@@ -138,7 +138,7 @@ void main() {
     });
 
     test(
-      'then last time same set, last time last set, previous set today, then the target',
+      'then last set today, last time same set, last time last set, then the target',
       () {
         expect(defaultsFor(item(), last, 1), (kg: 62.5, reps: 6));
         expect(defaultsFor(item(), last, 2), (kg: 62.5, reps: 6));
@@ -150,6 +150,23 @@ void main() {
         expect(defaultsFor(item(), const [], 0), (kg: 0.0, reps: 8));
       },
     );
+
+    test('a set logged earlier today beats last time, so a heavier first set carries over', () {
+      final today = item(
+        sets: [
+          const SetLog(kg: 65, reps: 8, done: true),
+          const SetLog(kg: 0, reps: 0, done: false),
+          const SetLog(kg: 0, reps: 0, done: false),
+        ],
+      );
+      const lastTime = [
+        SetLog(kg: 60, reps: 8, done: true),
+        SetLog(kg: 60, reps: 8, done: true),
+        SetLog(kg: 60, reps: 8, done: true),
+      ];
+      expect(defaultsFor(today, lastTime, 1), (kg: 65.0, reps: 8));
+      expect(defaultsFor(item(), lastTime, 0), (kg: 60.0, reps: 8));
+    });
 
     test('a set that is not done ignores its own values', () {
       final it = item(sets: [const SetLog(kg: 70, reps: 5, done: false)]);
