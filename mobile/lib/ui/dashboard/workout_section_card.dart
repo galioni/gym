@@ -18,7 +18,11 @@ class WorkoutSectionCard extends StatelessWidget {
     required this.onDeleteItem,
     required this.onNotesChanged,
     this.openUrl,
+    this.onOpenSets,
   });
+
+  /// Opens the "Log sets" sheet for an item; null for a section that is not logged per set (warm-up).
+  final void Function(String id)? onOpenSets;
 
   final String title;
   final List<WorkoutItem> items;
@@ -82,6 +86,7 @@ class WorkoutSectionCard extends StatelessWidget {
                   key: ValueKey(item.id),
                   item: item,
                   openUrl: openUrl,
+                  onOpenSets: onOpenSets == null ? null : () => onOpenSets!(item.id),
                   onToggle: (d) => onToggleItem(item.id, d),
                   onDelete: () => onDeleteItem(item.id),
                 ),

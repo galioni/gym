@@ -15,6 +15,7 @@ import '../feedback.dart';
 import '../history/history_screen.dart';
 import '../settings/settings_screen.dart';
 import 'daily_check_card.dart';
+import 'log_sets_sheet.dart';
 import 'no_sessions_card.dart';
 import 'date_bar.dart';
 import 'progress_footer.dart';
@@ -215,6 +216,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 timer: services.timers.main,
                 notes: day.mainNotes,
                 openUrl: widget.openUrl,
+                onOpenSets: (id) => showLogSetsSheet(context, tracker: tracker, section: WorkoutSection.main, itemId: id),
                 onToggleItem: (id, done) => tracker.toggleItem(WorkoutSection.main, id, done),
                 onDeleteItem: (id) => _deleteItem(WorkoutSection.main, id),
                 onNotesChanged: (t) => tracker.updateDayDebounced((d) => d.copyWith(mainNotes: t)),

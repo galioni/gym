@@ -158,6 +158,13 @@ class WorkoutTracker extends ChangeNotifier {
   void toggleItem(WorkoutSection section, String id, bool done) =>
       updateDay((d) => toggleItemInSection(d, section, id, done));
 
+  /// Records one set of an item as done (clamped); the item turns done after its last planned set.
+  void logSet(WorkoutSection section, String id, int index, double kg, int reps) =>
+      updateDay((d) => logSetInSection(d, section, id, index, kg, reps));
+
+  /// Finishes an item without logging sets.
+  void skipItem(WorkoutSection section, String id) => updateDay((d) => skipItemInSection(d, section, id));
+
   void deleteItem(WorkoutSection section, String id) => updateDay((d) => deleteItemInSection(d, section, id));
 
   /// Switches the session and refills the day's lists from that session's template.
