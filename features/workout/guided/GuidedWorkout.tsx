@@ -16,6 +16,8 @@ interface GuidedWorkoutProps {
   allData: Record<string, DayData>;
   onLogSet: (id: string, index: number, values: SetValues) => void;
   onClearSet: (id: string, index: number) => void;
+  /** Ticks or unticks a warm-up item. */
+  onToggleWarmup: (id: string, done: boolean) => void;
   onSkip: (id: string) => void;
   onShowChecklist: () => void;
   onFinish: () => void;
@@ -77,13 +79,21 @@ const SetEntry: React.FC<SetEntryProps> = ({ initial, editing, onComplete, onCle
   );
 };
 
-export const GuidedWorkout: React.FC<GuidedWorkoutProps> = ({ day, allData, onLogSet, onClearSet, onSkip, onShowChecklist, onFinish, onUpdateTimer, focusItemId = null }) => {
+export const GuidedWorkout: React.FC<GuidedWorkoutProps> = ({ day, allData, onLogSet, onClearSet, onToggleWarmup, onSkip, onShowChecklist, onFinish, onUpdateTimer, focusItemId = null }) => {
   const t = useT();
   const { language } = useLanguage();
   const rest = useRestTimer();
   const lastCompleteAt = useRef(-Infinity);
   const [editing, setEditing] = useState<{ id: string; index: number } | null>(null);
   const [focusId, setFocusId] = useState<string | null>(focusItemId);
+  // The workout opens on the warm-up when there is one left to do, unless it is already under way or was opened on a
+  // tapped exercise.
+  const [inWarmup, setInWarmup] = useState(
+    () =>
+      focusItemId === null &&
+      day.warmup.some((entry) => !entry.done) &&
+      !day.main.some((entry) => entry.done || (entry.sets ?? []).some((set) => set.done))
+  );
   const items = day.main;
   const focusedIndex = focusId ? items.findIndex((entry) => entry.id === focusId) : -1;
   const index = focusedIndex >= 0 ? focusedIndex : currentExerciseIndex(items);
@@ -102,6 +112,53 @@ export const GuidedWorkout: React.FC<GuidedWorkoutProps> = ({ day, allData, onLo
       {t("guided.checklist")}
     </button>
   );
+
+  if (inWarmup) {
+    const allTicked = day.warmup.every((entry) => entry.done);
+    return (
+      <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold text-label">{t("today.warmupTitle")}</h1>
+          {checklistButton}
+        </div>
+        <p className="text-sm text-labelSecondary">{t("guided.warmupHint")}</p>
+        <ul className="flex flex-col gap-2">
+          {day.warmup.map((entry) => (
+            <li key={entry.id}>
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={entry.done}
+                onClick={() => onToggleWarmup(entry.id, !entry.done)}
+                className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-surface px-4 py-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2",
+                    entry.done ? "border-primary bg-primary text-onPrimary" : "border-labelTertiary"
+                  )}
+                >
+                  {entry.done && <Check size={14} strokeWidth={3} />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={cn("block text-base font-semibold", entry.done && "text-labelTertiary line-through")}>{entry.text}</span>
+                  {entry.target && <span className="block text-sm text-labelSecondary">{entry.target}</span>}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          onClick={() => setInWarmup(false)}
+          className="flex min-h-14 w-full items-center justify-center rounded-2xl bg-primary text-lg font-bold text-onPrimary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+        >
+          {allTicked ? t("guided.startExercises") : t("guided.skipWarmup")}
+        </button>
+      </main>
+    );
+  }
 
   if (items.length === 0) {
     return (

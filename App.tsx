@@ -581,6 +581,7 @@ function App() {
               allData={allData}
               onLogSet={(id, index, values) => logSet("main", id, index, values)}
               onClearSet={(id, index) => clearSet("main", id, index)}
+              onToggleWarmup={(id, done) => toggleItem("warmup", id, done)}
               onUpdateTimer={(ms) => updateDay({ mainTimerMs: ms })}
               onSkip={(id) => skipItem("main", id)}
               onShowChecklist={() => overlay.setMode("checklist")}
