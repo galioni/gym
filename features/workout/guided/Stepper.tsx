@@ -40,9 +40,9 @@ export const Stepper: React.FC<StepperProps> = ({ value, step, min, max, decimal
     "flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-surfaceHighlight text-label active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50";
 
   return (
-    <div className="flex flex-1 flex-col items-center gap-2">
+    <div className="flex w-full flex-col gap-2">
       <span className="text-xs font-bold uppercase tracking-wider text-labelSecondary">{label}</span>
-      <div className="flex items-center gap-2">
+      <div className="flex w-full items-center justify-between gap-3">
         <button type="button" className={button} aria-label={t("guided.decrease", { label })} onClick={() => move(-1)}>
           <Minus size={22} aria-hidden="true" />
         </button>

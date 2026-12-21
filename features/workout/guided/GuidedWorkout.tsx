@@ -33,7 +33,7 @@ const SetEntry: React.FC<SetEntryProps> = ({ initial, onComplete }) => {
   const [reps, setReps] = useState(initial.reps);
   return (
     <div className="space-y-5">
-      <div className="flex gap-3">
+      <div className="flex flex-col gap-4">
         <Stepper value={kg} step={2.5} min={0} max={MAX_KG} decimals={1} label={t("guided.weight")} unit={t("guided.kg")} onChange={setKg} />
         <Stepper value={reps} step={1} min={0} max={MAX_REPS} decimals={0} label={t("guided.reps")} onChange={setReps} />
       </div>

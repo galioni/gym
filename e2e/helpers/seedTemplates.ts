@@ -2,8 +2,8 @@ export const TEMPLATE_STORAGE_KEY = "daily-workout-tracker:templates:v1";
 
 export interface SeedTemplate {
   label?: string;
-  warmup?: { text: string }[];
-  main?: { text: string }[];
+  warmup?: { text: string; target?: string }[];
+  main?: { text: string; target?: string }[];
 }
 
 /**

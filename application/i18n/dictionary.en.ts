@@ -200,4 +200,6 @@ export const en = {
   "guided.finish": "Finish",
   "guided.empty": "No exercises in this session.",
   "guided.progressLabel": "Workout progress",
+  "settings.restTime": "Rest between sets",
+  "settings.restSeconds": "s",
 } as const;

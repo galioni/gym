@@ -51,3 +51,20 @@ describe("useWorkoutOverlay", () => {
     expect(result.current.open).toBe(false);
   });
 });
+
+describe("useWorkoutOverlay mode", () => {
+  beforeEach(() => {
+    window.history.replaceState(null, "");
+  });
+
+  it("opens in guided mode, can switch to the checklist, and reopens in guided mode", () => {
+    const { result } = renderHook(() => useWorkoutOverlay());
+    act(() => result.current.openWorkout());
+    expect(result.current.mode).toBe("guided");
+    act(() => result.current.setMode("checklist"));
+    expect(result.current.mode).toBe("checklist");
+    act(() => firePopState());
+    act(() => result.current.openWorkout());
+    expect(result.current.mode).toBe("guided");
+  });
+});

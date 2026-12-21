@@ -4,8 +4,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * Full-screen workout view on mobile. Opening pushes one history entry so the browser or PWA back gesture
  * closes the view instead of leaving the app. The open state lives in memory only: a reload lands on Today.
  */
-export function useWorkoutOverlay(): { open: boolean; openWorkout: () => void; closeWorkout: () => void } {
+export type WorkoutMode = "guided" | "checklist";
+
+export function useWorkoutOverlay(): {
+  open: boolean;
+  mode: WorkoutMode;
+  setMode: (mode: WorkoutMode) => void;
+  openWorkout: () => void;
+  closeWorkout: () => void;
+} {
   const [open, setOpen] = useState(false);
+  // Every opening starts guided; the choice is not kept in history, so back still closes the whole view.
+  const [mode, setMode] = useState<WorkoutMode>("guided");
   const openRef = useRef(false);
 
   useEffect(() => {
@@ -22,6 +32,7 @@ export function useWorkoutOverlay(): { open: boolean; openWorkout: () => void; c
     if (openRef.current) return;
     window.history.pushState({ dgWorkout: true }, "");
     openRef.current = true;
+    setMode("guided");
     setOpen(true);
   }, []);
 
@@ -36,5 +47,5 @@ export function useWorkoutOverlay(): { open: boolean; openWorkout: () => void; c
     setOpen(false);
   }, []);
 
-  return { open, openWorkout, closeWorkout };
+  return { open, mode, setMode, openWorkout, closeWorkout };
 }

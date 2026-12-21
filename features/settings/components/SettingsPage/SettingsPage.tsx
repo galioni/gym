@@ -18,6 +18,7 @@ import { ExerciseLibraryEntry } from "../../../../application/workout/exerciseLi
 import { AiProviderSelector } from "../AiProviderSelector";
 import { ThemeSelector } from "../ThemeSelector";
 import { LanguageSelector } from "../LanguageSelector";
+import { RestTimeSelector } from "../RestTimeSelector";
 import { useLanguage, useT } from "../../../i18n/useI18n";
 import { useAuthSession } from "../../../auth/hooks/useAuthSession";
 import { useFeedback } from "../../../feedback/hooks/useFeedback";
@@ -174,6 +175,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
       <Card title={t("settings.language")}>
         <LanguageSelector />
+      </Card>
+
+      <Card title={t("settings.restTime")}>
+        <RestTimeSelector />
       </Card>
 
       {/* The mobile header no longer carries a menu, so signing out lives here. */}

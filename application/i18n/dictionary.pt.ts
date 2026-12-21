@@ -199,4 +199,6 @@ export const pt: Partial<Record<TranslationKey, string>> = {
   "guided.finish": "Concluir",
   "guided.empty": "Nenhum exercício nesta sessão.",
   "guided.progressLabel": "Progresso do treino",
+  "settings.restTime": "Descanso entre séries",
+  "settings.restSeconds": "s",
 };
