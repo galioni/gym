@@ -1,6 +1,7 @@
 import React from "react";
 import { Lock } from "lucide-react";
 import { cn } from "../../../utils";
+import { useT } from "../../i18n/useI18n";
 import { useUserSettings, type AiProvider } from "../hooks/useUserSettings";
 import { useSubscription } from "../../billing/hooks/useSubscription";
 
@@ -48,6 +49,7 @@ const PROVIDERS: ProviderConfig[] = [
 ];
 
 export const AiProviderSelector: React.FC = () => {
+  const t = useT();
   const { subscription, startCheckout } = useSubscription();
   const { aiProvider, enabledProviders, isLoading, setAiProvider } = useUserSettings();
 
@@ -60,7 +62,7 @@ export const AiProviderSelector: React.FC = () => {
 
   return (
     <div className="mb-3">
-      <div className="text-xs text-labelTertiary mb-2">AI Provider</div>
+      <div className="text-xs text-labelTertiary mb-2">{t("ai.provider")}</div>
       <div className="flex flex-wrap gap-2">
         {visible.map((provider) => {
           const isSelected = aiProvider === provider.id;
@@ -71,7 +73,7 @@ export const AiProviderSelector: React.FC = () => {
               type="button"
               disabled={isLocked || isLoading}
               onClick={() => void setAiProvider(provider.id)}
-              title={isLocked ? "Requires Pro plan" : provider.name}
+              title={isLocked ? t("ai.requiresPro") : provider.name}
               aria-pressed={isSelected}
               className={cn(
                 "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-all duration-150 active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary/50",
@@ -90,9 +92,9 @@ export const AiProviderSelector: React.FC = () => {
       </div>
       {!isPro && (
         <p className="mt-2 text-xs text-labelTertiary">
-          Claude and ChatGPT are included with Pro.{" "}
+          {t("ai.includedPro")}{" "}
           <button type="button" className="font-medium text-primary underline underline-offset-2" onClick={() => void startCheckout().catch(() => undefined)}>
-            Upgrade to Pro
+            {t("settings.upgradePro")}
           </button>
         </p>
       )}

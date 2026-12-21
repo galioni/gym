@@ -2,6 +2,8 @@
  * English is the source of truth: every key lives here, and `TranslationKey` is derived from it.
  * Placeholders look like {name}. Portuguese lives in dictionary.pt.ts and may lag behind (it falls back to this).
  */
+import { enScreens } from "./dictionary.en.screens";
+
 export const en = {
   "tab.today": "Today",
   "tab.plan": "Plan",
@@ -218,4 +220,30 @@ export const en = {
   "progress.trend": "Top weight per session: {name}",
   "progress.pr": "PR",
   "progress.allDays": "All days",
+  ...enScreens,
+  "today.exercisesTitle": "Today's exercises",
+  "today.warmupTitle": "Warm-up",
+  "today.setsProgress": "{done}/{total} sets",
+  "today.setsProgressOne": "{done}/{total} set",
+  "today.noPlanTitle": "No plan yet",
+  "today.noPlanBody": "A plan puts your sessions on weekdays, so Today always knows what is next.",
+  "today.noPlanAction": "Set up a plan",
+  "guided.editSet": "Edit set {n}: {set}",
+  "guided.updateSet": "Update set",
+  "guided.clearSet": "Clear set",
+  "guided.supersetHint": "Superset: go straight to the next exercise and rest after both.",
+  "guided.clock": "Workout time",
+  "shortcuts.title": "Keyboard Shortcuts",
+  "shortcuts.today": "Jump to today",
+  "shortcuts.copy": "Copy yesterday's notes & weight",
+  "shortcuts.help": "Show this help",
+  "shortcuts.note": "Shortcuts are disabled when typing in a field.",
+  "guided.completeBodyOne": "1 exercise done",
+  "err.syncIntegrityOf": "Cloud {what} data failed integrity check and was not written locally.",
+  "err.sessionMissing": "Missing authenticated session. Sign in again and retry sync.",
+  "err.syncStartFailed": "Could not start the sync: {detail}",
+  "err.allowanceReadFailed": "Could not read the sync allowance: {detail}",
+  "err.what.settings": "settings",
+  "today.exerciseDone": "Done",
+  "plans.aiDefaultLabel": "AI plan",
 } as const;

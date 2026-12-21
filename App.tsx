@@ -4,10 +4,11 @@ import { StickyFooter } from "./components/StickyFooter";
 import { AppPage, TabBar } from "./components/TabBar";
 import { X } from "lucide-react";
 import { scheduledSessionFor } from "./application/plans/weekRules";
-import { useT } from "./features/i18n/useI18n";
+import { useLanguage, useT } from "./features/i18n/useI18n";
 import { useWorkoutOverlay } from "./features/app-shell/useWorkoutOverlay";
 import { shouldShowStickyFooter } from "./features/app-shell/shellRules";
 import { TodayScreen } from "./features/today/TodayScreen";
+import { applyGeneratedPlan, planFromGenerated } from "./application/plans/generatedPlan";
 import { GuidedWorkout } from "./features/workout/guided/GuidedWorkout";
 import { PlanScreen } from "./features/plan/PlanScreen";
 import { buildTodayModel } from "./features/today/todayModel";
@@ -26,6 +27,7 @@ import { switchSyncOwner } from "./infrastructure/sync/syncOwner";
 import { useSyncOwnerPrompt } from "./features/sync/state/useSyncOwnerPrompt";
 import { useOnlineStatus } from "./features/sync/hooks/useOnlineStatus";
 import { deriveSyncStatus } from "./application/sync/syncStatus";
+import { localizeSyncStatus } from "./features/sync/syncStatusText";
 import { useWorkoutKeyboardShortcuts } from "./features/app-shell/hooks/useWorkoutKeyboardShortcuts";
 import { useModalFocus } from "./features/app-shell/hooks/useModalFocus";
 import { useCreateFirstSession } from "./features/app-shell/hooks/useCreateFirstSession";
@@ -109,6 +111,7 @@ function App() {
     toggleItem,
     deleteItem,
     logSet,
+    clearSet,
     skipItem,
     changeSessionType,
     deleteDay,
@@ -127,7 +130,8 @@ function App() {
     pruneRestorePoints,
   } = useSyncSettings(services.syncService);
 
-  const { plans, activePlanId, createPlan, updatePlan, deletePlan, setActivePlan } = usePlans(services.planService, dataRevision);
+  const [focusItemId, setFocusItemId] = useState<string | null>(null);
+  const { plans, activePlanId, isLoaded: plansLoaded, createPlan, updatePlan, deletePlan, setActivePlan } = usePlans(services.planService, dataRevision);
 
   const exerciseLibrary = useMemo(() => buildExerciseLibrary(allData), [allData]);
   const allSessionOptions = useMemo(() => getSessionOptions(templates), [templates]);
@@ -171,6 +175,7 @@ function App() {
   }, []);
   const isMobile = useMediaQuery("(max-width: 767px)");
   const t = useT();
+  const { language } = useLanguage();
   const overlay = useWorkoutOverlay();
   const inWorkout = isMobile && page === "dashboard" && overlay.open;
   const [activeTimer, setActiveTimer] = useState<{ section: "warmup" | "main"; scrollTo: () => void } | null>(null);
@@ -293,18 +298,17 @@ function App() {
   const allowanceLimited = isAllowanceLimited(allowanceStatus);
 
   const isOnline = useOnlineStatus();
-  const syncStatus = useMemo(
-    () =>
-      deriveSyncStatus({
-        isSyncing,
-        isOnline,
-        conflictCount: conflicts.length,
-        lastError: syncSettings.lastError,
-        lastSyncedAt: syncSettings.lastSyncedAt,
-        allowance: allowanceLimited ? { nextAvailableAt: allowanceStatus?.nextAvailableAt ?? null } : null,
-      }),
-    [isSyncing, isOnline, conflicts.length, syncSettings.lastError, syncSettings.lastSyncedAt, allowanceLimited, allowanceStatus?.nextAvailableAt]
-  );
+  const syncStatus = useMemo(() => {
+    const input = {
+      isSyncing,
+      isOnline,
+      conflictCount: conflicts.length,
+      lastError: syncSettings.lastError,
+      lastSyncedAt: syncSettings.lastSyncedAt,
+      allowance: allowanceLimited ? { nextAvailableAt: allowanceStatus?.nextAvailableAt ?? null } : null,
+    };
+    return localizeSyncStatus(t, language === "pt" ? "pt-BR" : "en-GB", deriveSyncStatus(input), input);
+  }, [t, language, isSyncing, isOnline, conflicts.length, syncSettings.lastError, syncSettings.lastSyncedAt, allowanceLimited, allowanceStatus?.nextAvailableAt]);
 
   useCrossTabReload(reloadFromStorage);
   useAutoSync({
@@ -460,6 +464,9 @@ function App() {
           initialValues={savedPlanParams ?? undefined}
           onComplete={async (generatedTemplates, params, meta) => {
             await replaceTemplates(generatedTemplates);
+            // The generated week becomes the active plan, so Today, Plan and Progress work for a new user straight away.
+            const draft = planFromGenerated(generatedTemplates, meta, t("plans.aiDefaultLabel"));
+            if (draft) await applyGeneratedPlan(draft, activePlanId, { createPlan, updatePlan, setActivePlan });
             localStorage.setItem(ONBOARDING_STORAGE_KEY, "true");
             localStorage.setItem(PLAN_PARAMS_STORAGE_KEY, JSON.stringify(params));
             setSavedPlanParams(params);
@@ -533,7 +540,12 @@ function App() {
           sessionOptions={sessionOptions}
           progress={getProgress(currentDay)}
           hasSessions={hasSessions}
-          onStart={overlay.openWorkout}
+          hasPlan={activePlan !== null || !plansLoaded}
+          onSetupPlan={() => setPage("settings")}
+          onStart={(itemId) => {
+            setFocusItemId(itemId ?? null);
+            overlay.openWorkout();
+          }}
           onDateChange={setCurrentDate}
           onSessionChange={changeSessionType}
           onJumpToday={jumpToToday}
@@ -558,9 +570,13 @@ function App() {
           </div>
           {overlay.mode === "guided" ? (
             <GuidedWorkout
+              key={currentDay.date}
+              focusItemId={focusItemId}
               day={currentDay}
               allData={allData}
               onLogSet={(id, index, values) => logSet("main", id, index, values)}
+              onClearSet={(id, index) => clearSet("main", id, index)}
+              onUpdateTimer={(ms) => updateDay({ mainTimerMs: ms })}
               onSkip={(id) => skipItem("main", id)}
               onShowChecklist={() => overlay.setMode("checklist")}
               onFinish={overlay.closeWorkout}
@@ -669,7 +685,7 @@ function App() {
           className="fixed inset-0 z-[90] flex items-center justify-center bg-scrim backdrop-blur-sm px-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Keyboard shortcuts"
+          aria-label={t("shortcuts.title")}
           onClick={() => setShowShortcutsModal(false)}
         >
           <div
@@ -679,21 +695,21 @@ function App() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-bold text-label">Keyboard Shortcuts</h2>
+              <h2 className="text-base font-bold text-label">{t("shortcuts.title")}</h2>
               <button
                 type="button"
                 onClick={() => setShowShortcutsModal(false)}
                 className="text-labelSecondary hover:text-label transition-colors text-xs"
-                aria-label="Close"
+                aria-label={t("common.close")}
               >
                 ✕
               </button>
             </div>
             <div className="space-y-2">
               {([
-                ["T", "Jump to today"],
-                ["D", "Copy yesterday's notes & weight"],
-                ["?", "Show this help"],
+                ["T", t("shortcuts.today")],
+                ["D", t("shortcuts.copy")],
+                ["?", t("shortcuts.help")],
               ] as [string, string][]).map(([key, label]) => (
                 <div key={key} className="flex items-center justify-between gap-4">
                   <span className="text-sm text-labelSecondary">{label}</span>
@@ -701,7 +717,7 @@ function App() {
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-[11px] text-labelTertiary">Shortcuts are disabled when typing in a field.</p>
+            <p className="mt-4 text-[11px] text-labelTertiary">{t("shortcuts.note")}</p>
           </div>
         </div>
       )}

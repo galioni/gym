@@ -38,6 +38,7 @@ test.describe("Guided workout (390x844)", () => {
     await expect(page.getByText("Set 2 of 2")).toBeVisible();
     await expect(page.getByRole("button", { name: "Skip rest" })).toBeVisible();
 
+    await page.waitForTimeout(500); // a tap right after the previous one is ignored on purpose (accidental double tap)
     await page.getByRole("button", { name: "Complete set" }).click();
     await expect(page.getByRole("heading", { name: "Lunge" })).toBeVisible();
 
@@ -61,6 +62,7 @@ test.describe("Guided workout (390x844)", () => {
   test("Finish after the last set returns to Today", async ({ page }) => {
     await page.getByRole("button", { name: "Start workout" }).click();
     for (let n = 0; n < 4; n++) {
+      await page.waitForTimeout(500); // taps right after each other are ignored on purpose
       await page.getByRole("button", { name: "Complete set" }).click();
     }
     await expect(page.getByText("Workout complete")).toBeVisible();

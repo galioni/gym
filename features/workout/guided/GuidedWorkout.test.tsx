@@ -2,6 +2,7 @@ import React from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DayData, WorkoutItem } from "../../../types";
+import { LanguageContext } from "../../i18n/useI18n";
 import { GuidedWorkout } from "./GuidedWorkout";
 
 const item = (id: string, text: string, extra: Partial<WorkoutItem> = {}): WorkoutItem => ({ id, text, target: "3x8-12", done: false, ...extra });
@@ -9,7 +10,9 @@ const day = (main: WorkoutItem[], date = "2026-12-21"): DayData => ({
   date, sessionType: "push-a", warmup: [], main, warmupNotes: "", mainNotes: "", warmupTimerMs: 0, mainTimerMs: 0, weight: "", checkNotes: "",
 });
 
-const handlers = () => ({ onLogSet: vi.fn(), onSkip: vi.fn(), onShowChecklist: vi.fn(), onFinish: vi.fn() });
+const handlers = () => ({
+  onLogSet: vi.fn(), onClearSet: vi.fn(), onSkip: vi.fn(), onShowChecklist: vi.fn(), onFinish: vi.fn(), onUpdateTimer: vi.fn(),
+});
 
 describe("GuidedWorkout", () => {
   beforeEach(() => vi.useFakeTimers());
@@ -62,6 +65,59 @@ describe("GuidedWorkout", () => {
     expect(screen.getByRole("heading", { name: "Fly" })).toBeTruthy();
   });
 
+  it("tapping a logged set edits it without starting the rest, and Clear set undoes it", () => {
+    const logged = item("a", "Bench", { target: "3x8", sets: [{ kg: 40, reps: 8, done: true }, { kg: 42.5, reps: 7, done: true }] });
+    const today = day([logged]);
+    const h = handlers();
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...h} />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit set 2: 42.5 kg × 7" }));
+    expect(screen.getByText("Set 2 of 3")).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox", { name: "Reps" }), { target: { value: "9" } });
+    fireEvent.click(screen.getByRole("button", { name: "Update set" }));
+    expect(h.onLogSet).toHaveBeenCalledWith("a", 1, { kg: 42.5, reps: 9 });
+    expect(screen.queryByText("1:30")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit set 1: 40 kg × 8" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear set" }));
+    expect(h.onClearSet).toHaveBeenCalledWith("a", 0);
+  });
+
+  it("opens on the exercise that was tapped on Today", () => {
+    const today = day([item("a", "Bench", { target: "1x8" }), item("b", "Fly", { target: "1x12" })]);
+    const h = handlers();
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} focusItemId="b" {...h} />);
+    expect(screen.getByRole("heading", { name: "Fly" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Complete set" }));
+    expect(h.onLogSet).toHaveBeenCalledWith("b", 0, { kg: 0, reps: 12 });
+  });
+
+  it("hides Skip exercise while a logged set is being edited, so a double tap on Clear cannot skip", () => {
+    const logged = item("a", "Bench", { target: "3x8", sets: [{ kg: 40, reps: 8, done: true }] });
+    const today = day([logged]);
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
+    expect(screen.getByRole("button", { name: "Skip exercise" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Edit set 1: 40 kg × 8" }));
+    expect(screen.queryByRole("button", { name: "Skip exercise" })).toBeNull();
+  });
+
+  it("announces the workout clock as a timer", () => {
+    const today = { ...day([item("a", "Bench")]), mainTimerMs: 65_000 };
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
+    expect(screen.getByRole("timer", { name: "Workout time" }).textContent).toBe("1:05");
+  });
+
+  it("shows the workout clock from the saved time", () => {
+    const today = { ...day([item("a", "Bench")]), mainTimerMs: 65_000 };
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
+    expect(screen.getByText("1:05")).toBeTruthy();
+  });
+
+  it("hints at a superset when the exercise is one", () => {
+    const today = day([item("a", "Superset: Row + Curl")]);
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
+    expect(screen.getByText("Superset: go straight to the next exercise and rest after both.")).toBeTruthy();
+  });
+
   it("Skip calls onSkip", () => {
     const today = day([item("a", "Bench")]);
     const h = handlers();
@@ -79,6 +135,34 @@ describe("GuidedWorkout", () => {
     unmount();
     render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
     expect(screen.queryByText(/Last time/)).toBeNull();
+  });
+
+  it("says '1 exercise done' in the singular", () => {
+    const today = day([item("a", "Bench", { done: true })]);
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
+    expect(screen.getByText("1 exercise done")).toBeTruthy();
+  });
+
+  it("writes weights with a decimal comma in Portuguese", () => {
+    const logged = item("a", "Bench", { target: "3x8", sets: [{ kg: 62.5, reps: 8, done: true }] });
+    const today = day([logged]);
+    render(
+      <LanguageContext.Provider value={{ language: "pt", setLanguage: () => undefined }}>
+        <GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />
+      </LanguageContext.Provider>
+    );
+    expect(screen.getByRole("button", { name: "Editar série 1: 62,5 kg × 8" })).toBeTruthy();
+    expect((screen.getByRole("textbox", { name: "Carga" }) as HTMLInputElement).value).toBe("62,5");
+  });
+
+  it("ignores a second tap on Complete set made right after the first", () => {
+    const today = day([item("a", "Bench", { target: "3x8" })]);
+    const h = handlers();
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...h} />);
+    const button = screen.getByRole("button", { name: "Complete set" });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(h.onLogSet).toHaveBeenCalledTimes(1);
   });
 
   it("shows a completion state and Finish when everything is done", () => {

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Button } from "../../../../components/ui/Button";
 import { useT } from "../../../i18n/useI18n";
+import { localizeMessage } from "../../../i18n/localizeMessage";
 import { CreateSessionTypeResult } from "../../../../application/workout/sessionTypes/sessionTypeRules";
 
 interface NoSessionsEmptyStateProps {
@@ -22,7 +23,7 @@ export const NoSessionsEmptyState: React.FC<NoSessionsEmptyStateProps> = ({ onCr
     setIsSubmitting(true);
     try {
       const result = await onCreate(trimmed);
-      setError(result.status === "error" ? result.message : null);
+      setError(result.status === "error" ? localizeMessage(t, result.message) : null);
     } finally {
       setIsSubmitting(false);
     }

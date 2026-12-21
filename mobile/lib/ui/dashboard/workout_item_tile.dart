@@ -4,13 +4,17 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../domain/models.dart';
+import '../../domain/set_rules.dart';
 
 /// One exercise in a checklist: tap to tick it, swipe left (or use the screen reader action) to remove it.
 class WorkoutItemTile extends StatefulWidget {
-  const WorkoutItemTile({super.key, required this.item, required this.onToggle, required this.onDelete, this.openUrl});
+  const WorkoutItemTile({super.key, required this.item, required this.onToggle, required this.onDelete, this.openUrl, this.onOpenSets});
 
   final WorkoutItem item;
   final void Function(bool done) onToggle;
+
+  /// Opens the "Log sets" sheet; null (no button) for items that are not logged per set.
+  final VoidCallback? onOpenSets;
 
   /// Asks the user to confirm and removes the item; true when it was removed.
   final Future<bool> Function() onDelete;
@@ -108,6 +112,16 @@ class _WorkoutItemTileState extends State<WorkoutItemTile> {
                                   const SizedBox(width: 4),
                                   Flexible(child: Text(item.equipment!, style: theme.textTheme.bodySmall?.copyWith(color: muted))),
                                 ]),
+                              ),
+                            if (widget.onOpenSets != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: OutlinedButton.icon(
+                                  onPressed: widget.onOpenSets,
+                                  icon: const Icon(Icons.edit_note, size: 18),
+                                  label: Text('Log sets  ${plannedSets(item).where((s) => s.done).length}/${plannedSets(item).length}'),
+                                  style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+                                ),
                               ),
                             if (item.description != null && item.description!.isNotEmpty) ...[
                               InkWell(

@@ -1,33 +1,52 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Check, ListChecks, Youtube } from "lucide-react";
 import { DayData, WorkoutItem } from "../../../types";
 import { getRestSeconds } from "../../../application/workout/restSetting";
-import { SetValues, defaultsFor, findLastSets, plannedSets } from "../../../application/workout/sets/setRules";
+import { SetValues, defaultsFor, findLastSets, isSuperset, plannedSets } from "../../../application/workout/sets/setRules";
 import { MAX_KG, MAX_REPS } from "../../../application/workout/sets/setLimits";
 import { cn } from "../../../utils";
-import { useT } from "../../i18n/useI18n";
+import { useLanguage, useT } from "../../i18n/useI18n";
 import { Stepper } from "./Stepper";
 import { currentExerciseIndex, nextSetIndex } from "./guidedModel";
 import { useRestTimer } from "./useRestTimer";
+import { useWorkoutClock } from "./useWorkoutClock";
 
 interface GuidedWorkoutProps {
   day: DayData;
   allData: Record<string, DayData>;
   onLogSet: (id: string, index: number, values: SetValues) => void;
+  onClearSet: (id: string, index: number) => void;
   onSkip: (id: string) => void;
   onShowChecklist: () => void;
   onFinish: () => void;
+  /** Called with the total workout time so it is saved on the day (mainTimerMs). */
+  onUpdateTimer: (ms: number) => void;
+  /** Open on this exercise (tapped on Today) instead of the next one still to do, until it is finished or skipped. */
+  focusItemId?: string | null;
 }
 
+/** A second tap on Complete set this soon after the first is an accident (the next set's button appears under the finger). */
+const DOUBLE_TAP_MS = 400;
+
 const formatClock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+const formatElapsed = (ms: number) => {
+  const seconds = Math.floor(ms / 1000);
+  const hours = Math.floor(seconds / 3600);
+  const rest = seconds % 3600;
+  return hours > 0 ? `${hours}:${String(Math.floor(rest / 60)).padStart(2, "0")}:${String(rest % 60).padStart(2, "0")}` : formatClock(seconds);
+};
 
 interface SetEntryProps {
   initial: SetValues;
-  onComplete: (values: SetValues) => void;
+  /** Editing an already logged set: "Update set" plus a way to undo it. */
+  editing: boolean;
+  /** `at` is the tap's event time (ms), used to ignore an accidental double tap. */
+  onComplete: (values: SetValues, at: number) => void;
+  onClear: () => void;
 }
 
 /** Keyed by exercise and set so the steppers start from fresh defaults for every set. */
-const SetEntry: React.FC<SetEntryProps> = ({ initial, onComplete }) => {
+const SetEntry: React.FC<SetEntryProps> = ({ initial, editing, onComplete, onClear }) => {
   const t = useT();
   const [kg, setKg] = useState(initial.kg);
   const [reps, setReps] = useState(initial.reps);
@@ -39,22 +58,39 @@ const SetEntry: React.FC<SetEntryProps> = ({ initial, onComplete }) => {
       </div>
       <button
         type="button"
-        onClick={() => onComplete({ kg, reps })}
+        onClick={(event) => onComplete({ kg, reps }, event.timeStamp)}
         className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-lg font-bold text-onPrimary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
       >
         <Check size={20} aria-hidden="true" />
-        {t("guided.completeSet")}
+        {editing ? t("guided.updateSet") : t("guided.completeSet")}
       </button>
+      {editing && (
+        <button
+          type="button"
+          onClick={onClear}
+          className="min-h-11 w-full rounded-xl text-sm font-semibold text-dangerText focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+        >
+          {t("guided.clearSet")}
+        </button>
+      )}
     </div>
   );
 };
 
-export const GuidedWorkout: React.FC<GuidedWorkoutProps> = ({ day, allData, onLogSet, onSkip, onShowChecklist, onFinish }) => {
+export const GuidedWorkout: React.FC<GuidedWorkoutProps> = ({ day, allData, onLogSet, onClearSet, onSkip, onShowChecklist, onFinish, onUpdateTimer, focusItemId = null }) => {
   const t = useT();
+  const { language } = useLanguage();
   const rest = useRestTimer();
+  const lastCompleteAt = useRef(-Infinity);
+  const [editing, setEditing] = useState<{ id: string; index: number } | null>(null);
+  const [focusId, setFocusId] = useState<string | null>(focusItemId);
   const items = day.main;
-  const index = currentExerciseIndex(items);
+  const focusedIndex = focusId ? items.findIndex((entry) => entry.id === focusId) : -1;
+  const index = focusedIndex >= 0 ? focusedIndex : currentExerciseIndex(items);
   const item = items[index] as WorkoutItem | undefined;
+  const hasProgress = items.some((entry) => entry.done || (entry.sets ?? []).some((set) => set.done));
+  // The stopwatch runs while there is an exercise left to do and stops, saved, on the completion screen.
+  const elapsed = useWorkoutClock(day.mainTimerMs, item !== undefined, hasProgress, onUpdateTimer);
 
   const checklistButton = (
     <button
@@ -80,7 +116,7 @@ export const GuidedWorkout: React.FC<GuidedWorkoutProps> = ({ day, allData, onLo
     return (
       <main className="mx-auto flex max-w-xl flex-col items-center gap-4 p-6 text-center">
         <h1 className="display-title text-4xl">{t("guided.complete")}</h1>
-        <p className="text-base text-labelSecondary">{t("guided.completeBody", { n: items.length })}</p>
+        <p className="text-base text-labelSecondary">{t(items.length === 1 ? "guided.completeBodyOne" : "guided.completeBody", { n: items.length })}</p>
         {checklistButton}
         <button
           type="button"
@@ -94,24 +130,44 @@ export const GuidedWorkout: React.FC<GuidedWorkoutProps> = ({ day, allData, onLo
   }
 
   const sets = plannedSets(item);
-  const setIndex = nextSetIndex(item);
+  const editIndex = editing && editing.id === item.id ? editing.index : null;
+  const setIndex = editIndex ?? nextSetIndex(item);
   const last = findLastSets(allData, day.date, item.text);
-  const describeSet = (set: { kg: number; reps: number }) => t("guided.loggedSet", { kg: set.kg, reps: set.reps });
-  const loggedSets = (item.sets ?? []).filter((set) => set.done);
+  const formatKg = (kg: number) => (language === "pt" ? String(kg).replace(".", ",") : String(kg));
+  const describeSet = (set: { kg: number; reps: number }) => t("guided.loggedSet", { kg: formatKg(set.kg), reps: set.reps });
 
-  const handleComplete = (values: SetValues) => {
+  const handleComplete = (values: SetValues, at: number) => {
+    if (at - lastCompleteAt.current < DOUBLE_TAP_MS) return;
+    lastCompleteAt.current = at;
     onLogSet(item.id, setIndex, values);
+    // Finishing the exercise that was opened from Today hands over to the next one still to do.
+    if (focusId && editIndex === null && sets.every((_, position) => position === setIndex || sets[position].done)) setFocusId(null);
+    if (editIndex !== null) {
+      setEditing(null);
+      return;
+    }
     rest.start(getRestSeconds());
+  };
+  const handleClear = () => {
+    onClearSet(item.id, setIndex);
+    setEditing(null);
   };
   const handleSkip = () => {
     rest.stop();
+    setEditing(null);
+    setFocusId(null);
     onSkip(item.id);
   };
 
   return (
     <main className="mx-auto max-w-xl space-y-5 p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-labelSecondary">{t("guided.exerciseOf", { n: index + 1, total: items.length })}</p>
+        <p className="text-sm font-semibold text-labelSecondary">
+          {t("guided.exerciseOf", { n: index + 1, total: items.length })}
+          <span role="timer" aria-label={t("guided.clock")} className="ml-3 tabular-nums text-label">
+            {formatElapsed(elapsed)}
+          </span>
+        </p>
         {checklistButton}
       </div>
 
@@ -138,13 +194,27 @@ export const GuidedWorkout: React.FC<GuidedWorkoutProps> = ({ day, allData, onLo
             {t("guided.watchVideo")}
           </a>
         )}
-        {loggedSets.length > 0 && (
+        {isSuperset(item) && <p className="rounded-xl bg-primary/10 px-3 py-2 text-sm font-semibold text-accentText">{t("guided.supersetHint")}</p>}
+        {(item.sets ?? []).some((set) => set.done) && (
           <ul className="flex flex-wrap gap-2">
-            {loggedSets.map((set, position) => (
-              <li key={position} className="rounded-full bg-primary/15 px-3 py-1 text-sm font-semibold text-accentText">
-                {describeSet(set)}
-              </li>
-            ))}
+            {(item.sets ?? []).map((set, position) =>
+              set.done ? (
+                <li key={position}>
+                  <button
+                    type="button"
+                    aria-label={t("guided.editSet", { n: position + 1, set: describeSet(set) })}
+                    aria-pressed={editIndex === position}
+                    onClick={() => setEditing({ id: item.id, index: position })}
+                    className={cn(
+                      "min-h-9 rounded-full px-3 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
+                      editIndex === position ? "bg-primary text-onPrimary" : "bg-primary/15 text-accentText"
+                    )}
+                  >
+                    {describeSet(set)}
+                  </button>
+                </li>
+              ) : null
+            )}
           </ul>
         )}
         {last && <p className="text-sm text-labelSecondary">{t("guided.lastTime", { sets: last.map(describeSet).join(", ") })}</p>}
@@ -167,15 +237,23 @@ export const GuidedWorkout: React.FC<GuidedWorkoutProps> = ({ day, allData, onLo
         </section>
       )}
 
-      <SetEntry key={`${item.id}-${setIndex}`} initial={defaultsFor(item, last, setIndex)} onComplete={handleComplete} />
+      <SetEntry
+        key={`${item.id}-${setIndex}-${editIndex === null ? "new" : "edit"}`}
+        initial={defaultsFor(item, last, setIndex)}
+        editing={editIndex !== null}
+        onComplete={handleComplete}
+        onClear={handleClear}
+      />
 
-      <button
-        type="button"
-        onClick={handleSkip}
-        className="min-h-11 w-full rounded-xl text-sm font-semibold text-labelSecondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-      >
-        {t("guided.skipExercise")}
-      </button>
+      {editIndex === null && (
+        <button
+          type="button"
+          onClick={handleSkip}
+          className="min-h-11 w-full rounded-xl text-sm font-semibold text-labelSecondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+        >
+          {t("guided.skipExercise")}
+        </button>
+      )}
     </main>
   );
 };

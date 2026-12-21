@@ -15,18 +15,24 @@ import {
 import { useFeedback } from "../../../feedback/hooks/useFeedback";
 import { useAuthSession } from "../../../auth/hooks/useAuthSession";
 import { canSyncNow, formatNextSync, isAllowanceLimited, SyncAllowanceStatus } from "../../../../application/sync/syncAllowance";
+import type { TranslateParams, TranslationKey } from "../../../../application/i18n/translate";
+import { useLanguage, useT } from "../../../i18n/useI18n";
+import { localizeMessage } from "../../../i18n/localizeMessage";
+import { localizeSyncStatus } from "../../syncStatusText";
 
-function relativeTime(iso: string): string {
+type T = (key: TranslationKey, params?: TranslateParams) => string;
+
+function relativeTime(t: T, iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
   const m = Math.floor(diff / 60_000);
-  if (m < 1) return "just now";
-  if (m < 60) return `${m}m ago`;
+  if (m < 1) return t("sync.ago.justNow");
+  if (m < 60) return t("sync.ago.minutes", { n: m });
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
+  if (h < 24) return t("sync.ago.hours", { n: h });
+  return t("sync.ago.days", { n: Math.floor(h / 24) });
 }
 
-function formatConflictPath(entity: SyncEntity, path: string): string {
+function formatConflictPath(t: T, locale: string, entity: SyncEntity, path: string): string {
   const parts = path.split(".");
   if (entity === "workoutData") {
     const [dateKey, field, idx, sub] = parts;
@@ -34,26 +40,27 @@ function formatConflictPath(entity: SyncEntity, path: string): string {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey);
     const dateStr = match
       ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).toLocaleDateString(
-          "en-GB",
+          locale,
           { day: "numeric", month: "short" }
         )
       : dateKey;
-    const simple: Record<string, string> = {
-      weight: "body weight",
-      warmupNotes: "warm-up notes",
-      mainNotes: "main notes",
-      checkNotes: "check-in notes",
-      sessionType: "session type",
+    const simple: Record<string, TranslationKey> = {
+      weight: "sync.path.weight",
+      warmupNotes: "sync.path.warmupNotes",
+      mainNotes: "sync.path.mainNotes",
+      checkNotes: "sync.path.checkNotes",
+      sessionType: "sync.path.sessionType",
     };
     if (!field) return dateStr;
-    if (simple[field]) return `${dateStr} — ${simple[field]}`;
+    if (simple[field]) return `${dateStr} — ${t(simple[field])}`;
     if (field === "warmup" || field === "main") {
-      const sec = field === "warmup" ? "warm-up" : "main";
+      const sec = field === "warmup" ? t("sync.path.warmup") : t("sync.path.main");
       const n = idx !== undefined ? ` #${Number(idx) + 1}` : "";
-      if (sub === "done") return `${dateStr} — ${sec}${n} (checked)`;
-      if (sub === "text") return `${dateStr} — ${sec}${n} name`;
-      if (sub === "target") return `${dateStr} — ${sec}${n} target`;
-      return `${dateStr} — ${sec}${n}`;
+      const head = dateStr;
+      if (sub === "done") return t("sync.path.rowChecked", { head, sec, n });
+      if (sub === "text") return t("sync.path.rowName", { head, sec, n });
+      if (sub === "target") return t("sync.path.rowTarget", { head, sec, n });
+      return `${head} — ${sec}${n}`;
     }
     return `${dateStr} — ${field}`;
   }
@@ -62,17 +69,17 @@ function formatConflictPath(entity: SyncEntity, path: string): string {
     if (!sessionKey) return path;
     const session = sessionKey.split(/[-_]/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
     if (!section) return session;
-    const sec = section === "warmup" ? "warm-up" : section;
+    const sec = section === "warmup" ? t("sync.path.warmup") : section === "main" ? t("sync.path.main") : section;
     const n = idx !== undefined ? ` #${Number(idx) + 1}` : "";
-    if (sub === "text") return `${session} — ${sec}${n} name`;
-    if (sub === "target") return `${session} — ${sec}${n} target`;
+    if (sub === "text") return t("sync.path.rowName", { head: session, sec, n });
+    if (sub === "target") return t("sync.path.rowTarget", { head: session, sec, n });
     return `${session} — ${sec}${n}`;
   }
   if (entity === "plans") {
-    return `Plan "${path}"`;
+    return t("sync.path.plan", { name: path });
   }
   if (entity === "settings") {
-    return path === "activePlanId" ? "Active plan" : "Plan details";
+    return path === "activePlanId" ? t("sync.path.activePlan") : t("sync.path.planDetails");
   }
   return path;
 }
@@ -108,6 +115,11 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
   onPruneRestorePoints,
 }) => {
   const { showToast, confirm } = useFeedback();
+  const t = useT();
+  const { language } = useLanguage();
+  const locale = language === "pt" ? "pt-BR" : "en-GB";
+  // English keeps the browser's own format for date and time, as before.
+  const dateTimeLocale = language === "pt" ? "pt-BR" : undefined;
   const { session } = useAuthSession();
   const isAuthenticated = Boolean(session);
   const [resolutions, setResolutions] = useState<Partial<Record<SyncEntity, ConflictResolution>>>({});
@@ -116,16 +128,18 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
   const limited = isAllowanceLimited(allowance);
   const syncAvailable = canSyncNow(allowance);
   const nextSync = allowance?.nextAvailableAt ?? null;
-  const status = deriveSyncStatus({
+  const statusInput = {
     isSyncing,
     isOnline,
     conflictCount: conflicts.length,
     lastError,
     lastSyncedAt,
     allowance: limited ? { nextAvailableAt: nextSync } : null,
-  });
+  };
+  const englishStatus = deriveSyncStatus(statusInput);
+  const status = localizeSyncStatus(t, locale, englishStatus, statusInput);
   // The red banner below carries the error text; the headline only summarises it.
-  const headlineDetail = lastError && status.detail === lastError ? "Sync hit a problem. Your data is safe on this device." : status.detail;
+  const headlineDetail = lastError && englishStatus.detail === lastError ? t("sync.problemHeadline") : status.detail;
   const hasConflicts = conflicts.length > 0;
   const showMessage = Boolean(syncMessage) && syncMessage !== lastError && !hasConflicts && syncMessage !== "Sync completed.";
   const canResolve = useMemo(
@@ -135,30 +149,30 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
 
   const toastSyncResult = (result: SyncNowResult) => {
     if (result.status === "success") {
-      showToast({ tone: "success", title: result.message || "Sync completed" });
+      showToast({ tone: "success", title: result.message ? localizeMessage(t, result.message) : t("sync.completed") });
       return;
     }
     if (result.status === "conflict") {
       showToast({
         tone: "info",
-        title: "Conflict resolution required",
-        description: result.message,
+        title: t("sync.conflictRequired"),
+        description: localizeMessage(t, result.message),
       });
       return;
     }
     if (result.status === "error" && result.reason === "allowance") {
       showToast({
         tone: "info",
-        title: "This month's sync has been used",
+        title: t("sync.allowanceUsed"),
         description: result.nextAvailableAt
-          ? `Nothing is lost: your data is safe on this device. The next sync is available on ${formatNextSync(result.nextAvailableAt)}.`
-          : "Nothing is lost: your data is safe on this device.",
-        ...(onUpgrade ? { action: { label: "Upgrade to Pro", onClick: onUpgrade } } : {}),
+          ? t("sync.allowanceNext", { date: formatNextSync(result.nextAvailableAt, locale) })
+          : t("sync.allowanceSafe"),
+        ...(onUpgrade ? { action: { label: t("settings.upgradePro"), onClick: onUpgrade } } : {}),
       });
       return;
     }
     if (result.status === "error") {
-      showToast({ tone: "error", title: "Sync failed", description: result.message });
+      showToast({ tone: "error", title: t("sync.failed"), description: localizeMessage(t, result.message) });
     }
   };
 
@@ -167,10 +181,10 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
     if (limited && allowance?.windowEndsAt === null) {
       const nextOpens = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
       const go = await confirm({
-        title: "Use this month's sync?",
-        description: `The Free plan syncs once every 30 days, in both directions. Syncing now uses it, and the next sync will be available on ${formatNextSync(nextOpens)}. Pro syncs automatically and without limit.`,
-        confirmLabel: "Sync now",
-        cancelLabel: "Not now",
+        title: t("sync.confirmTitle"),
+        description: t("sync.confirmBody", { date: formatNextSync(nextOpens, locale) }),
+        confirmLabel: t("sync.syncNow"),
+        cancelLabel: t("sync.notNow"),
       });
       if (!go) return;
     }
@@ -178,8 +192,8 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
       const result = await onSyncNow(hasConflicts ? resolutions : undefined);
       toastSyncResult(result);
     } catch (error) {
-      const description = error instanceof Error ? error.message : "Unexpected sync failure.";
-      showToast({ tone: "error", title: "Sync failed", description });
+      const description = error instanceof Error ? localizeMessage(t, error.message) : t("sync.unexpectedSync");
+      showToast({ tone: "error", title: t("sync.failed"), description });
     }
   };
 
@@ -187,20 +201,20 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
     try {
       const result = await onRollback(id);
       if (result.status === "success") {
-        showToast({ tone: "success", title: "Rollback complete" });
+        showToast({ tone: "success", title: t("sync.rollbackComplete") });
         return;
       }
-      showToast({ tone: "error", title: "Rollback failed", description: result.message });
+      showToast({ tone: "error", title: t("sync.rollbackFailed"), description: localizeMessage(t, result.message) });
     } catch (error) {
-      const description = error instanceof Error ? error.message : "Unexpected rollback failure.";
-      showToast({ tone: "error", title: "Rollback failed", description });
+      const description = error instanceof Error ? localizeMessage(t, error.message) : t("sync.unexpectedRollback");
+      showToast({ tone: "error", title: t("sync.rollbackFailed"), description });
     }
   };
 
   return (
     <Card
       className="motion-rise"
-      title="Sync Settings"
+      title={t("sync.title")}
       headerAction={
         <Button
           variant="secondary"
@@ -210,18 +224,18 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
           disabled={isSyncing || !isAuthenticated || (hasConflicts && !canResolve) || (limited && !syncAvailable)}
         >
           <RefreshCw size={14} className={isSyncing ? "animate-spin" : ""} />
-          {isSyncing ? "Syncing..." : "Sync now"}
+          {isSyncing ? t("sync.syncing") : t("sync.syncNow")}
         </Button>
       }
     >
       <div className="mb-4 flex items-start gap-3 rounded-xl border border-border bg-background/40 p-3">
         <SyncStatusIndicator status={status} onClick={() => undefined} className="-m-1 shrink-0 pointer-events-none" />
         <div className="min-w-0 space-y-0.5">
-          <div className="text-sm font-semibold text-label">{limited ? "Free plan: one sync every 30 days" : "Your data syncs automatically"}</div>
+          <div className="text-sm font-semibold text-label">{limited ? t("sync.titleLimited") : t("sync.titleAuto")}</div>
           <div className="text-xs text-labelSecondary">{headlineDetail}</div>
           <div className="text-xs text-labelTertiary break-words">
-            {isAuthenticated ? `Signed in as ${session?.user.email ?? "Google"}` : "Not signed in — sync disabled"}
-            {lastSyncedAt ? ` · last sync ${new Date(lastSyncedAt).toLocaleString()}` : ""}
+            {isAuthenticated ? t("sync.signedIn", { email: session?.user.email ?? "Google" }) : t("sync.notSignedIn")}
+            {lastSyncedAt ? ` · ${t("sync.lastSync", { date: new Date(lastSyncedAt).toLocaleString(dateTimeLocale) })}` : ""}
           </div>
         </div>
       </div>
@@ -230,13 +244,13 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
         <div className="mb-3 flex flex-col gap-2 rounded-xl border border-border bg-background/40 p-3 text-xs text-labelSecondary sm:flex-row sm:items-center sm:justify-between">
           <span>
             {syncAvailable
-              ? "A sync is available now. It sends and receives your changes in one go, then the next opens in 30 days."
-              : `Your sync for this period has been used. The next one is available on ${formatNextSync(nextSync ?? new Date().toISOString())}.`}{" "}
-            The cloud keeps your last 7 days; older entries stay on this device.
+              ? t("sync.availableNow")
+              : t("sync.usedUp", { date: formatNextSync(nextSync ?? new Date().toISOString(), locale) })}{" "}
+            {t("sync.keeps7")}
           </span>
           {onUpgrade && (
             <Button variant="primary" size="sm" className="shrink-0" onClick={onUpgrade}>
-              Upgrade to Pro
+              {t("settings.upgradePro")}
             </Button>
           )}
         </div>
@@ -246,12 +260,12 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
           (for example a rollback result) so nothing is said twice. */}
       {showMessage && (
         <div className="mb-3 rounded-xl border border-border bg-background/40 p-3 text-xs text-labelSecondary">
-          {syncMessage}
+          {localizeMessage(t, syncMessage)}
         </div>
       )}
       {lastError && (
         <div className="mb-3 rounded-xl border border-danger/40 bg-danger/10 p-3 text-xs text-dangerText">
-          {lastError}
+          {localizeMessage(t, lastError)}
         </div>
       )}
 
@@ -260,24 +274,24 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
           {conflicts.map((conflict) => {
             const entityLabel =
               conflict.entity === "workoutData"
-                ? "Workout data"
+                ? t("sync.entity.workoutData")
                 : conflict.entity === "templates"
-                  ? "Templates"
-                  : "Plans";
+                  ? t("sync.entity.templates")
+                  : t("sync.entity.plans");
             const localNewer = conflict.localUpdatedAt >= conflict.cloudUpdatedAt;
             const chosen = resolutions[conflict.entity];
             return (
               <div key={conflict.entity} className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3 space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-sm font-semibold text-label">{entityLabel} conflict</div>
+                    <div className="text-sm font-semibold text-label">{t("sync.conflictTitle", { entity: entityLabel })}</div>
                     <div className="text-xs text-labelSecondary mt-0.5">
-                      This device {relativeTime(conflict.localUpdatedAt)}
+                      {t("sync.deviceAge", { ago: relativeTime(t, conflict.localUpdatedAt) })}
                       {" · "}
-                      Cloud {relativeTime(conflict.cloudUpdatedAt)}
+                      {t("sync.cloudAge", { ago: relativeTime(t, conflict.cloudUpdatedAt) })}
                       {localNewer
-                        ? <span className="text-primary"> · This device is newer</span>
-                        : <span className="text-labelSecondary"> · Cloud is newer</span>}
+                        ? <span className="text-primary"> · {t("sync.deviceNewer")}</span>
+                        : <span className="text-labelSecondary"> · {t("sync.cloudNewer")}</span>}
                     </div>
                   </div>
                 </div>
@@ -285,19 +299,19 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
                 {conflict.previewPaths.length > 0 && (
                   <div className="rounded-lg border border-border bg-background/40 px-2.5 py-2">
                     <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-labelTertiary mb-1.5">
-                      What differs
+                      {t("sync.whatDiffers")}
                     </div>
                     <ul className="space-y-0.5">
                       {conflict.previewPaths.map((path) => (
                         <li key={`${conflict.entity}-${path}`} className="text-xs text-labelSecondary">
-                          {formatConflictPath(conflict.entity, path)}
+                          {formatConflictPath(t, locale, conflict.entity, path)}
                         </li>
                       ))}
                     </ul>
                   </div>
                 )}
 
-                <div className="flex flex-wrap gap-2" role="group" aria-label={`${entityLabel} conflict: choose a version`}>
+                <div className="flex flex-wrap gap-2" role="group" aria-label={t("sync.chooseGroup", { entity: entityLabel })}>
                   <Button
                     size="sm"
                     aria-pressed={chosen === "keepLocal"}
@@ -306,7 +320,7 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
                       setResolutions((current) => ({ ...current, [conflict.entity]: "keepLocal" }))
                     }
                   >
-                    Keep this device
+                    {t("sync.keepDevice")}
                   </Button>
                   <Button
                     size="sm"
@@ -316,15 +330,15 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
                       setResolutions((current) => ({ ...current, [conflict.entity]: "keepCloud" }))
                     }
                   >
-                    Keep cloud
+                    {t("sync.keepCloud")}
                   </Button>
                 </div>
 
                 {chosen && (
                   <p className="text-[11px] text-labelTertiary">
                     {chosen === "keepLocal"
-                      ? "This device's version wins for overlapping changes. Any cloud-only changes are preserved."
-                      : "Cloud version wins for overlapping changes. Any local-only changes are preserved."}
+                      ? t("sync.keepDeviceNote")
+                      : t("sync.keepCloudNote")}
                   </p>
                 )}
               </div>
@@ -339,9 +353,9 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
               disabled={isSyncing || !canResolve}
             >
               <RefreshCw size={14} className={isSyncing ? "animate-spin" : ""} />
-              Apply choices and sync
+              {t("sync.apply")}
             </Button>
-            {!canResolve && <p className="text-xs text-labelSecondary">Choose a version for each conflict above.</p>}
+            {!canResolve && <p className="text-xs text-labelSecondary">{t("sync.chooseEach")}</p>}
           </div>
         </div>
       )}
@@ -350,8 +364,8 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
         <div className="mt-4 rounded-xl border border-border p-3">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <div className="text-sm text-label font-semibold">Safety snapshots</div>
-              <div className="text-xs text-labelTertiary mt-0.5">Saved automatically before a sync that changes your data. Roll back if a sync overwrote something you wanted to keep.</div>
+              <div className="text-sm text-label font-semibold">{t("sync.snapshots")}</div>
+              <div className="text-xs text-labelTertiary mt-0.5">{t("sync.snapshotsBody")}</div>
             </div>
             {restorePoints.length > 1 && (
               <Button
@@ -360,7 +374,7 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
                 className="text-xs text-labelSecondary hover:text-dangerText"
                 onClick={() => void onPruneRestorePoints()}
               >
-                Keep newest only
+                {t("sync.keepNewest")}
               </Button>
             )}
           </div>
@@ -368,10 +382,10 @@ export const SyncSettingsPanel: React.FC<SyncSettingsPanelProps> = ({
             {restorePoints.map((point) => (
               <div key={point.id} className="flex flex-col items-start gap-2 rounded-lg border border-border p-2 sm:flex-row sm:items-center sm:justify-between">
                 <div className="text-xs text-labelSecondary">
-                  {new Date(point.createdAt).toLocaleString()}
+                  {new Date(point.createdAt).toLocaleString(dateTimeLocale)}
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => void handleRollback(point.id)}>
-                  Rollback
+                  {t("sync.rollback")}
                 </Button>
               </div>
             ))}

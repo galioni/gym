@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Minus, Plus } from "lucide-react";
-import { useT } from "../../i18n/useI18n";
+import { useLanguage, useT } from "../../i18n/useI18n";
 
 interface StepperProps {
   value: number;
@@ -21,6 +21,8 @@ const normalize = (raw: number, min: number, max: number, decimals: 0 | 1): numb
 
 export const Stepper: React.FC<StepperProps> = ({ value, step, min, max, decimals, label, unit, onChange }) => {
   const t = useT();
+  const { language } = useLanguage();
+  const shown = language === "pt" ? String(value).replace(".", ",") : String(value);
   // While typing, show what was typed (so "6." or "62," survive); otherwise the committed value.
   const [draft, setDraft] = useState<string | null>(null);
 
@@ -51,7 +53,7 @@ export const Stepper: React.FC<StepperProps> = ({ value, step, min, max, decimal
             type="text"
             inputMode="decimal"
             aria-label={label}
-            value={draft ?? String(value)}
+            value={draft ?? shown}
             onChange={(event) => handleType(event.target.value)}
             onBlur={() => setDraft(null)}
             className="w-20 bg-transparent text-center text-4xl font-bold tabular-nums text-label focus:outline-none"

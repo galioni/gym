@@ -13,6 +13,11 @@ const model: TodayModel = {
   dayNumber: 1,
   dayCount: 7,
   isRestDay: false,
+  exercises: [
+    { id: "a", text: "Bench press", target: "3x8-12", plannedSets: 3, doneSets: 2, done: false },
+    { id: "b", text: "Fly", target: "3x12", plannedSets: 3, doneSets: 0, done: true },
+  ],
+  warmup: [{ id: "w", text: "Bike", target: "5 min", plannedSets: 3, doneSets: 0, done: false }],
   upcoming: [
     { date: "2026-12-22", weekday: 1, sessionType: "pull-a", label: "Pull A", done: false },
     { date: "2026-12-23", weekday: 2, sessionType: "legs-a", label: "Legs A", done: true },
@@ -29,6 +34,8 @@ const baseProps = {
   ],
   progress: 0,
   hasSessions: true,
+  hasPlan: true,
+  onSetupPlan: vi.fn(),
   onStart: vi.fn(),
   onDateChange: vi.fn(),
   onSessionChange: vi.fn(),
@@ -37,6 +44,63 @@ const baseProps = {
   onCreateFirstSession: vi.fn(),
   onGenerateWithAi: vi.fn(),
 };
+
+describe("TodayScreen plan card", () => {
+  afterEach(cleanup);
+
+  it("offers to set up a plan when sessions exist but there is no active plan", () => {
+    const onSetupPlan = vi.fn();
+    render(<TodayScreen {...baseProps} hasPlan={false} onSetupPlan={onSetupPlan} />);
+    expect(screen.getByText("No plan yet")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Set up a plan" }));
+    expect(onSetupPlan).toHaveBeenCalled();
+  });
+
+  it("does not show it when a plan is active", () => {
+    render(<TodayScreen {...baseProps} hasPlan />);
+    expect(screen.queryByText("No plan yet")).toBeNull();
+  });
+});
+
+describe("TodayScreen planned exercises", () => {
+  afterEach(cleanup);
+
+  it("lists the exercises with their targets and set progress, plus the warm-up", () => {
+    render(<TodayScreen {...baseProps} />);
+    const list = screen.getByRole("list", { name: "Today's exercises" });
+    expect(list.textContent).toContain("Bench press");
+    expect(list.textContent).toContain("3x8-12");
+    expect(list.textContent).toContain("2/3 sets");
+    expect(screen.getByRole("list", { name: "Warm-up" }).textContent).toContain("Bike");
+  });
+
+  it("tapping an exercise opens the workout on that exercise", () => {
+    const onStart = vi.fn();
+    render(<TodayScreen {...baseProps} onStart={onStart} />);
+    fireEvent.click(screen.getByRole("button", { name: /Fly/ }));
+    expect(onStart).toHaveBeenCalledWith("b");
+  });
+
+  it("the main button opens the workout on the next pending exercise (no exercise given)", () => {
+    const onStart = vi.fn();
+    render(<TodayScreen {...baseProps} onStart={onStart} />);
+    fireEvent.click(screen.getByRole("button", { name: /Start workout|Continue|Review|Train anyway/ }));
+    expect(onStart).toHaveBeenCalledWith();
+  });
+
+  it("says in words which exercises are done, and does not show set progress for a skipped one", () => {
+    render(<TodayScreen {...baseProps} />);
+    const fly = screen.getByRole("button", { name: /Fly/ });
+    expect(fly.textContent).toContain("Done");
+    expect(fly.textContent).not.toContain("0/3 sets");
+    expect(screen.getByRole("button", { name: /Bench press/ }).textContent).not.toContain("Done");
+  });
+
+  it("shows no list on a rest day", () => {
+    render(<TodayScreen {...baseProps} model={{ ...model, isRestDay: true, exercises: [], warmup: [] }} />);
+    expect(screen.queryByRole("list", { name: "Today's exercises" })).toBeNull();
+  });
+});
 
 describe("TodayScreen", () => {
   afterEach(() => {

@@ -5,6 +5,7 @@ import {
   applyDayUpdates,
   clearDayKeepingSession,
   deleteItemInSection,
+  clearSetInSection,
   logSetInSection,
   resetSectionsFromTemplate,
   skipItemInSection,
@@ -31,6 +32,17 @@ describe("WorkoutStateTransitions sets", () => {
 
     expect(skipped.main[0].done).toBe(true);
     expect(skipped.main[0].sets).toEqual(logged.main[0].sets);
+  });
+
+  it("clears one set and reopens the item", () => {
+    const day = base();
+    const id = day.main[0].id;
+    let current = logSetInSection(day, "main", id, 0, { kg: 20, reps: 10 });
+    current = logSetInSection(current, "main", id, 1, { kg: 20, reps: 10 });
+    const cleared = clearSetInSection(current, "main", id, 1);
+
+    expect(cleared.main[0].sets?.[1]).toEqual({ kg: 20, reps: 10, done: false });
+    expect(cleared.main[0].sets?.[0].done).toBe(true);
   });
 
   it("unticking an item keeps its logged sets", () => {
