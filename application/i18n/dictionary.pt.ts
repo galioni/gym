@@ -219,4 +219,11 @@ export const pt: Partial<Record<TranslationKey, string>> = {
   "progress.pr": "Recorde",
   "progress.allDays": "Todos os dias",
   ...ptScreens,
+  "today.exercisesTitle": "Exercícios de hoje",
+  "today.warmupTitle": "Aquecimento",
+  "today.setsProgress": "{done}/{total} séries",
+  "today.setsProgressOne": "{done}/{total} série",
+  "today.noPlanTitle": "Ainda sem plano",
+  "today.noPlanBody": "Um plano coloca suas sessões nos dias da semana, e a tela Hoje sempre sabe o que vem a seguir.",
+  "today.noPlanAction": "Montar um plano",
 };

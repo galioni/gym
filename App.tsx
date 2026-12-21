@@ -8,6 +8,7 @@ import { useT } from "./features/i18n/useI18n";
 import { useWorkoutOverlay } from "./features/app-shell/useWorkoutOverlay";
 import { shouldShowStickyFooter } from "./features/app-shell/shellRules";
 import { TodayScreen } from "./features/today/TodayScreen";
+import { planFromGenerated } from "./application/plans/generatedPlan";
 import { GuidedWorkout } from "./features/workout/guided/GuidedWorkout";
 import { PlanScreen } from "./features/plan/PlanScreen";
 import { buildTodayModel } from "./features/today/todayModel";
@@ -460,6 +461,16 @@ function App() {
           initialValues={savedPlanParams ?? undefined}
           onComplete={async (generatedTemplates, params, meta) => {
             await replaceTemplates(generatedTemplates);
+            // The generated week becomes the active plan, so Today, Plan and Progress work for a new user straight away.
+            const draft = planFromGenerated(generatedTemplates, meta);
+            if (draft) {
+              try {
+                const created = await createPlan(draft.label, draft.sessionIds, draft.schedule);
+                await setActivePlan(created.id);
+              } catch (error) {
+                console.error("Could not create the plan for the generated sessions", error);
+              }
+            }
             localStorage.setItem(ONBOARDING_STORAGE_KEY, "true");
             localStorage.setItem(PLAN_PARAMS_STORAGE_KEY, JSON.stringify(params));
             setSavedPlanParams(params);
@@ -533,6 +544,8 @@ function App() {
           sessionOptions={sessionOptions}
           progress={getProgress(currentDay)}
           hasSessions={hasSessions}
+          hasPlan={activePlan !== null}
+          onSetupPlan={() => setPage("settings")}
           onStart={overlay.openWorkout}
           onDateChange={setCurrentDate}
           onSessionChange={changeSessionType}

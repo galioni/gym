@@ -221,4 +221,11 @@ export const en = {
   "progress.pr": "PR",
   "progress.allDays": "All days",
   ...enScreens,
+  "today.exercisesTitle": "Today's exercises",
+  "today.warmupTitle": "Warm-up",
+  "today.setsProgress": "{done}/{total} sets",
+  "today.setsProgressOne": "{done}/{total} set",
+  "today.noPlanTitle": "No plan yet",
+  "today.noPlanBody": "A plan puts your sessions on weekdays, so Today always knows what is next.",
+  "today.noPlanAction": "Set up a plan",
 } as const;

@@ -5,7 +5,53 @@ import type { CreateSessionTypeResult } from "../../application/workout/sessionT
 import { cn, fromLocalDateKey } from "../../utils";
 import { useLanguage, useT } from "../i18n/useI18n";
 import { NoSessionsEmptyState } from "../app-shell/components/DashboardContent/NoSessionsEmptyState";
-import type { TodayModel } from "./todayModel";
+import type { PlannedExercise, TodayModel } from "./todayModel";
+
+interface ExerciseListProps {
+  label: string;
+  items: PlannedExercise[];
+  showSets: boolean;
+  onOpen: () => void;
+}
+
+const ExerciseList: React.FC<ExerciseListProps> = ({ label, items, showSets, onOpen }) => {
+  const t = useT();
+  return (
+    <ul aria-label={label} className="flex flex-col gap-1.5">
+      {items.map((item) => {
+        const detail = [
+          item.target,
+          showSets ? t(item.plannedSets === 1 ? "today.setsProgressOne" : "today.setsProgress", { done: item.doneSets, total: item.plannedSets }) : null,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        return (
+          <li key={item.id}>
+            <button
+              type="button"
+              onClick={onOpen}
+              className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-surface px-4 py-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2",
+                  item.done ? "border-primary bg-primary text-onPrimary" : "border-labelTertiary"
+                )}
+              >
+                {item.done && <Check size={14} strokeWidth={3} />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className={cn("block truncate text-base font-semibold", item.done && "text-labelTertiary line-through")}>{item.text}</span>
+                {detail && <span className="block truncate text-sm text-labelSecondary">{detail}</span>}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+};
 
 interface TodayScreenProps {
   model: TodayModel;
@@ -15,6 +61,9 @@ interface TodayScreenProps {
   /** 0-100: share of ticked items in the day's checklist. */
   progress: number;
   hasSessions: boolean;
+  /** An active plan exists; without one Today offers to set it up. */
+  hasPlan: boolean;
+  onSetupPlan: () => void;
   onStart: () => void;
   onDateChange: (date: string) => void;
   onSessionChange: (sessionType: SessionType) => void;
@@ -31,6 +80,8 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
   sessionOptions,
   progress,
   hasSessions,
+  hasPlan,
+  onSetupPlan,
   onStart,
   onDateChange,
   onSessionChange,
@@ -118,6 +169,33 @@ export const TodayScreen: React.FC<TodayScreenProps> = ({
           {startLabel}
         </button>
       </section>
+
+      {model.exercises.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-labelSecondary">{t("today.exercisesTitle")}</h2>
+          <ExerciseList label={t("today.exercisesTitle")} items={model.exercises} showSets onOpen={onStart} />
+          {model.warmup.length > 0 && (
+            <div className="space-y-2 pt-2">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-labelSecondary">{t("today.warmupTitle")}</h2>
+              <ExerciseList label={t("today.warmupTitle")} items={model.warmup} showSets={false} onOpen={onStart} />
+            </div>
+          )}
+        </section>
+      )}
+
+      {!hasPlan && (
+        <section className="space-y-2 rounded-2xl border border-border bg-surface p-4">
+          <h2 className="text-base font-bold">{t("today.noPlanTitle")}</h2>
+          <p className="text-sm text-labelSecondary">{t("today.noPlanBody")}</p>
+          <button
+            type="button"
+            onClick={onSetupPlan}
+            className="min-h-11 rounded-xl bg-primary px-4 text-sm font-bold text-onPrimary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+          >
+            {t("today.noPlanAction")}
+          </button>
+        </section>
+      )}
 
       {model.upcoming.length > 0 && (
         <section aria-label={t("today.comingUp")}>

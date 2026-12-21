@@ -137,3 +137,24 @@ describe("buildTodayModel after the review", () => {
     expect(rest.upcoming.map((d) => d.date)).toEqual(["2026-12-28"]);
   });
 });
+
+describe("buildTodayModel planned exercises", () => {
+  it("lists the day's main exercises and warm-up with targets, planned sets and progress", () => {
+    const day = dayFor("2026-12-21", "push-a");
+    day.main[0] = { ...day.main[0], sets: [{ kg: 40, reps: 8, done: true }, { kg: 40, reps: 8, done: true }, { kg: 0, reps: 0, done: false }] };
+    day.main[1] = { ...day.main[1], done: true };
+    const model = buildTodayModel({ currentDate: "2026-12-21", currentDay: day, plan: scheduled, templates, sessionOptions, allData: {} });
+
+    expect(model.exercises).toHaveLength(6);
+    expect(model.exercises[0]).toMatchObject({ text: "Exercise 1", target: "3x8-12", plannedSets: 3, doneSets: 2, done: false });
+    expect(model.exercises[1]).toMatchObject({ done: true, doneSets: 0 });
+    expect(model.warmup.map((item) => item.text)).toEqual(["Bike"]);
+  });
+
+  it("has no exercises on a rest day and for a session without any", () => {
+    const rest = buildTodayModel({ currentDate: "2026-12-24", currentDay: dayFor("2026-12-24", "push-a"), plan: scheduled, templates, sessionOptions, allData: {} });
+    expect(rest.isRestDay).toBe(true);
+    expect(rest.exercises).toEqual([]);
+    expect(rest.warmup).toEqual([]);
+  });
+});

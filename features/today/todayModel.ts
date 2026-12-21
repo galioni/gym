@@ -1,4 +1,4 @@
-import { DayData, Plan, SessionOption, Templates, WeekDay } from "../../types";
+import { DayData, Plan, SessionOption, Templates, WeekDay, WorkoutItem } from "../../types";
 import { getWeekDates, isDayDone } from "../../application/plans/weekRules";
 import { toLocalDateKey } from "../../utils";
 import { parsePlannedSets } from "../../application/workout/sets/setRules";
@@ -13,6 +13,15 @@ export interface UpcomingDay {
   done: boolean;
 }
 
+export interface PlannedExercise {
+  id: string;
+  text: string;
+  target?: string;
+  plannedSets: number;
+  doneSets: number;
+  done: boolean;
+}
+
 export interface TodayModel {
   label: string;
   focus?: string;
@@ -22,8 +31,20 @@ export interface TodayModel {
   dayNumber: number | null;
   dayCount: number | null;
   isRestDay: boolean;
+  /** The day's main exercises in order (empty on a rest day). */
+  exercises: PlannedExercise[];
+  warmup: PlannedExercise[];
   upcoming: UpcomingDay[];
 }
+
+const toPlanned = (item: WorkoutItem): PlannedExercise => ({
+  id: item.id,
+  text: item.text,
+  target: item.target,
+  plannedSets: parsePlannedSets(item.target),
+  doneSets: (item.sets ?? []).filter((set) => set.done).length,
+  done: item.done,
+});
 
 export { parsePlannedSets };
 
@@ -94,6 +115,8 @@ export function buildTodayModel(input: {
     upcoming.push({ date, weekday: first, sessionType, label: labelFor(sessionType), done: entry != null && entry.sessionType === sessionType && isDayDone(entry) });
   }
 
+  const isRestDay = hasSchedule && !scheduledDays.includes(weekday) && !isDayDone(currentDay);
+
   return {
     label: labelFor(currentDay.sessionType),
     focus: templates[currentDay.sessionType]?.focus,
@@ -102,7 +125,9 @@ export function buildTodayModel(input: {
     estimatedMinutes: estimateMinutes(exerciseCount, setCount),
     dayNumber,
     dayCount,
-    isRestDay: hasSchedule && !scheduledDays.includes(weekday) && !isDayDone(currentDay),
+    isRestDay,
+    exercises: isRestDay ? [] : currentDay.main.map(toPlanned),
+    warmup: isRestDay ? [] : currentDay.warmup.map(toPlanned),
     upcoming,
   };
 }
