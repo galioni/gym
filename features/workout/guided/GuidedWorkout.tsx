@@ -81,6 +81,7 @@ export const GuidedWorkout: React.FC<GuidedWorkoutProps> = ({ day, allData, onLo
       <main className="mx-auto flex max-w-xl flex-col items-center gap-4 p-6 text-center">
         <h1 className="display-title text-4xl">{t("guided.complete")}</h1>
         <p className="text-base text-labelSecondary">{t("guided.completeBody", { n: items.length })}</p>
+        {checklistButton}
         <button
           type="button"
           onClick={onFinish}

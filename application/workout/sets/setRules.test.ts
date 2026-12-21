@@ -73,6 +73,10 @@ describe("defaultsFor", () => {
     expect(defaultsFor(item(), last, 1)).toEqual({ kg: 57.5, reps: 7 });
     expect(defaultsFor(item(), last, 2)).toEqual({ kg: 57.5, reps: 7 });
   });
+  it("starts a set that is already logged from its own values, not last time's", () => {
+    const logged = item({ sets: [done(45, 6)] });
+    expect(defaultsFor(logged, [done(60, 8)], 0)).toEqual({ kg: 45, reps: 6 });
+  });
   it("then the previous set of this session, then zero kg and the target reps", () => {
     expect(defaultsFor(item({ sets: [done(20, 10)] }), undefined, 1)).toEqual({ kg: 20, reps: 10 });
     expect(defaultsFor(item(), undefined, 0)).toEqual({ kg: 0, reps: 8 });

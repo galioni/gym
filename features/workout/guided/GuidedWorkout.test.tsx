@@ -90,6 +90,25 @@ describe("GuidedWorkout", () => {
     expect(h.onFinish).toHaveBeenCalled();
   });
 
+  it("offers the checklist from the completion screen (warm-up, notes and check-in live there)", () => {
+    const today = day([item("a", "Bench", { done: true })]);
+    const h = handlers();
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...h} />);
+    fireEvent.click(screen.getByRole("button", { name: "Checklist" }));
+    expect(h.onShowChecklist).toHaveBeenCalled();
+  });
+
+  it("re-entering an unticked, fully logged exercise edits its last set with its own numbers instead of restarting at set 1", () => {
+    const logged = item("a", "Bench", { target: "3x8", sets: [{ kg: 40, reps: 8, done: true }, { kg: 42.5, reps: 8, done: true }, { kg: 45, reps: 6, done: true }] });
+    const today = day([logged]);
+    const h = handlers();
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...h} />);
+    expect(screen.getByText("Set 3 of 3")).toBeTruthy();
+    expect((screen.getByRole("textbox", { name: "Weight" }) as HTMLInputElement).value).toBe("45");
+    fireEvent.click(screen.getByRole("button", { name: "Complete set" }));
+    expect(h.onLogSet).toHaveBeenCalledWith("a", 2, { kg: 45, reps: 6 });
+  });
+
   it("with no exercises offers the checklist instead of crashing", () => {
     const today = day([]);
     const h = handlers();

@@ -17,8 +17,8 @@ describe("guidedModel", () => {
     expect(nextSetIndex(item({ sets: [{ kg: 1, reps: 1, done: true }, { kg: 1, reps: 1, done: false }] }))).toBe(1);
   });
 
-  it("nextSetIndex is 0 when every set is already done", () => {
+  it("nextSetIndex is the last set when every set is already done (an unticked, fully logged exercise)", () => {
     const all = Array.from({ length: 3 }, () => ({ kg: 1, reps: 1, done: true }));
-    expect(nextSetIndex(item({ sets: all }))).toBe(0);
+    expect(nextSetIndex(item({ sets: all }))).toBe(2);
   });
 });

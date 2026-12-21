@@ -52,11 +52,12 @@ export function findLastSets(allData: Record<string, DayData>, beforeDate: strin
   return undefined;
 }
 
-/** Starting stepper values for a set: last time's same set, last time's last set, the previous set today, then the target. */
+/** Starting stepper values for a set: the set's own values when already logged, else last time's same set, last time's last set, the previous set today, then the target. */
 export function defaultsFor(item: WorkoutItem, last: SetLog[] | undefined, setIndex: number): SetValues {
   const pick = (set: SetLog | undefined): SetValues | undefined => (set ? { kg: set.kg, reps: set.reps } : undefined);
   const logged = (item.sets ?? []).filter((set) => set.done);
   return (
+    (item.sets?.[setIndex]?.done ? pick(item.sets[setIndex]) : undefined) ??
     pick(last?.[setIndex]) ??
     pick(last?.[(last?.length ?? 0) - 1]) ??
     pick(logged[logged.length - 1]) ?? { kg: 0, reps: repsFromTarget(item.target) }
