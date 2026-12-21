@@ -1,5 +1,6 @@
 import { DayData, SessionType, Templates } from "../../../types";
 import { createEmptyDay } from "../../../utils";
+import { logSet, skipItem, SetValues } from "../sets/setRules";
 
 export type WorkoutSectionKey = "warmup" | "main";
 
@@ -20,6 +21,28 @@ export function toggleItemInSection(
   done: boolean
 ): DayData {
   const nextItems = day[section].map((item) => (item.id === id ? { ...item, done } : item));
+  return applyDayUpdates(day, { [section]: nextItems });
+}
+
+/**
+ * Records one set of an item (see logSet).
+ */
+export function logSetInSection(
+  day: DayData,
+  section: WorkoutSectionKey,
+  id: string,
+  index: number,
+  values: SetValues
+): DayData {
+  const nextItems = day[section].map((item) => (item.id === id ? logSet(item, index, values) : item));
+  return applyDayUpdates(day, { [section]: nextItems });
+}
+
+/**
+ * Finishes an item without recording sets (logged sets are kept).
+ */
+export function skipItemInSection(day: DayData, section: WorkoutSectionKey, id: string): DayData {
+  const nextItems = day[section].map((item) => (item.id === id ? skipItem(item) : item));
   return applyDayUpdates(day, { [section]: nextItems });
 }
 

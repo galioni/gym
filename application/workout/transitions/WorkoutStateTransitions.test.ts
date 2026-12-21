@@ -5,9 +5,44 @@ import {
   applyDayUpdates,
   clearDayKeepingSession,
   deleteItemInSection,
+  logSetInSection,
   resetSectionsFromTemplate,
+  skipItemInSection,
   toggleItemInSection,
 } from "./WorkoutStateTransitions";
+
+describe("WorkoutStateTransitions sets", () => {
+  const base = () => createEmptyDay("2026-02-17", "tennis", SAMPLE_TEMPLATES);
+
+  it("logs a set on the matching item only and leaves the others identical", () => {
+    const day = base();
+    const [first, ...rest] = day.main;
+    const updated = logSetInSection(day, "main", first.id, 0, { kg: 20, reps: 10 });
+
+    expect(updated.main[0].sets?.[0]).toEqual({ kg: 20, reps: 10, done: true });
+    rest.forEach((item, index) => expect(updated.main[index + 1]).toBe(item));
+  });
+
+  it("skips an item without losing its sets", () => {
+    const day = base();
+    const id = day.main[0].id;
+    const logged = logSetInSection(day, "main", id, 0, { kg: 20, reps: 10 });
+    const skipped = skipItemInSection(logged, "main", id);
+
+    expect(skipped.main[0].done).toBe(true);
+    expect(skipped.main[0].sets).toEqual(logged.main[0].sets);
+  });
+
+  it("unticking an item keeps its logged sets", () => {
+    const day = base();
+    const id = day.main[0].id;
+    const logged = logSetInSection(day, "main", id, 0, { kg: 20, reps: 10 });
+    const unticked = toggleItemInSection(toggleItemInSection(logged, "main", id, true), "main", id, false);
+
+    expect(unticked.main[0].done).toBe(false);
+    expect(unticked.main[0].sets).toEqual(logged.main[0].sets);
+  });
+});
 
 describe("WorkoutStateTransitions", () => {
   it("applies partial updates without mutating unrelated fields", () => {
