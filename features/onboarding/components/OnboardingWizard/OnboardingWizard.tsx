@@ -4,8 +4,10 @@ import { GeneratedPlanMeta, PlanParams, Templates } from "../../../../types";
 import { Button } from "../../../../components/ui/Button";
 import { useAuthSession } from "../../../auth/hooks/useAuthSession";
 import { cn } from "../../../../utils";
-import { formatRetryWait } from "../../utils/formatRetryWait";
+import { localizedRetryWait } from "../../utils/formatRetryWait";
 import { useSubscription } from "../../../billing/hooks/useSubscription";
+import type { TranslationKey } from "../../../../application/i18n/translate";
+import { useT } from "../../../i18n/useI18n";
 
 interface OnboardingWizardProps {
   onComplete: (templates: Templates, params: PlanParams, meta?: GeneratedPlanMeta) => Promise<void>;
@@ -28,45 +30,40 @@ type BodyFocus =
   | "glutes"
   | "cardio";
 
-const GOALS: { value: Goal; label: string; sub: string }[] = [
-  { value: "strength", label: "Build strength", sub: "Compound lifts, progressive overload" },
-  { value: "muscle", label: "Build muscle", sub: "Volume-focused, 8–15 reps" },
-  { value: "weight_loss", label: "Lose weight", sub: "Mixed cardio + resistance" },
-  { value: "endurance", label: "Improve endurance", sub: "Cardio & conditioning" },
-  { value: "active", label: "Stay active", sub: "General fitness, feel good" },
+const GOALS: { value: Goal; label: TranslationKey; sub: TranslationKey }[] = [
+  { value: "strength", label: "onb.goal.strength", sub: "onb.goal.strength.sub" },
+  { value: "muscle", label: "onb.goal.muscle", sub: "onb.goal.muscle.sub" },
+  { value: "weight_loss", label: "onb.goal.weight_loss", sub: "onb.goal.weight_loss.sub" },
+  { value: "endurance", label: "onb.goal.endurance", sub: "onb.goal.endurance.sub" },
+  { value: "active", label: "onb.goal.active", sub: "onb.goal.active.sub" },
 ];
 
-const EXPERIENCE_LEVELS: { value: Experience; label: string; sub: string }[] = [
-  { value: "beginner", label: "Beginner", sub: "Less than 1 year" },
-  { value: "intermediate", label: "Intermediate", sub: "1–3 years" },
-  { value: "advanced", label: "Advanced", sub: "3+ years" },
+const EXPERIENCE_LEVELS: { value: Experience; label: TranslationKey; sub: TranslationKey }[] = [
+  { value: "beginner", label: "onb.exp.beginner", sub: "onb.exp.beginner.sub" },
+  { value: "intermediate", label: "onb.exp.intermediate", sub: "onb.exp.intermediate.sub" },
+  { value: "advanced", label: "onb.exp.advanced", sub: "onb.exp.advanced.sub" },
 ];
 
-const EQUIPMENT_OPTIONS: { value: Equipment; label: string; sub: string }[] = [
-  { value: "full_gym", label: "Full gym", sub: "Barbells, machines, cables" },
-  { value: "home_gym", label: "Home gym", sub: "Dumbbells & barbell" },
-  { value: "minimal", label: "Minimal", sub: "Bands & bodyweight" },
-  { value: "bodyweight", label: "Bodyweight", sub: "No equipment" },
+const EQUIPMENT_OPTIONS: { value: Equipment; label: TranslationKey; sub: TranslationKey }[] = [
+  { value: "full_gym", label: "onb.equip.full_gym", sub: "onb.equip.full_gym.sub" },
+  { value: "home_gym", label: "onb.equip.home_gym", sub: "onb.equip.home_gym.sub" },
+  { value: "minimal", label: "onb.equip.minimal", sub: "onb.equip.minimal.sub" },
+  { value: "bodyweight", label: "onb.equip.bodyweight", sub: "onb.equip.bodyweight.sub" },
 ];
 
-const BODY_FOCUS_OPTIONS: { value: BodyFocus; label: string }[] = [
-  { value: "full_body", label: "Full body" },
-  { value: "chest", label: "Chest" },
-  { value: "back", label: "Back" },
-  { value: "shoulders", label: "Shoulders" },
-  { value: "arms", label: "Arms" },
-  { value: "core", label: "Core / Abs" },
-  { value: "legs", label: "Legs" },
-  { value: "glutes", label: "Glutes" },
-  { value: "cardio", label: "Cardio" },
+const BODY_FOCUS_OPTIONS: { value: BodyFocus; label: TranslationKey }[] = [
+  { value: "full_body", label: "onb.focus.full_body" },
+  { value: "chest", label: "onb.focus.chest" },
+  { value: "back", label: "onb.focus.back" },
+  { value: "shoulders", label: "onb.focus.shoulders" },
+  { value: "arms", label: "onb.focus.arms" },
+  { value: "core", label: "onb.focus.core" },
+  { value: "legs", label: "onb.focus.legs" },
+  { value: "glutes", label: "onb.focus.glutes" },
+  { value: "cardio", label: "onb.focus.cardio" },
 ];
 
-const DURATIONS: { value: Duration; label: string }[] = [
-  { value: "30", label: "30 min" },
-  { value: "45", label: "45 min" },
-  { value: "60", label: "60 min" },
-  { value: "90", label: "90 min" },
-];
+const DURATIONS: Duration[] = ["30", "45", "60", "90"];
 
 function OptionCard<T extends string>({
   value,
@@ -101,12 +98,13 @@ function OptionCard<T extends string>({
 }
 
 function DayButton({ n, selected, onClick }: { n: number; selected: boolean; onClick: () => void }) {
+  const t = useT();
   return (
     <button
       type="button"
       role="radio"
       aria-checked={selected}
-      aria-label={`${n} days`}
+      aria-label={t("onb.days.n", { n })}
       onClick={onClick}
       className={cn(
         "h-11 w-11 rounded-xl text-sm font-bold border transition-all duration-150",
@@ -120,14 +118,10 @@ function DayButton({ n, selected, onClick }: { n: number; selected: boolean; onC
   );
 }
 
-const GENERATING_STEPS = [
-  "Analysing your goals...",
-  "Selecting exercises...",
-  "Building your schedule...",
-  "Finalising your plan...",
-];
+const GENERATING_STEPS: TranslationKey[] = ["onb.gen.1", "onb.gen.2", "onb.gen.3", "onb.gen.4"];
 
 function GeneratingText() {
+  const t = useT();
   const [step, setStep] = React.useState(0);
   React.useEffect(() => {
     const id = window.setInterval(() => {
@@ -135,7 +129,7 @@ function GeneratingText() {
     }, 2200);
     return () => window.clearInterval(id);
   }, []);
-  return <span>{GENERATING_STEPS[step]}</span>;
+  return <span>{t(GENERATING_STEPS[step])}</span>;
 }
 
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
@@ -148,6 +142,7 @@ function Section({ label, children }: { label: string; children: React.ReactNode
 }
 
 export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, onSkip, initialValues }) => {
+  const t = useT();
   const { session } = useAuthSession();
   const isRebuilding = !!initialValues;
   const [goal, setGoal] = useState<Goal | null>(initialValues?.goal ?? null);
@@ -190,17 +185,17 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
         const body = await res.json().catch(() => ({})) as { error?: string; retryAfter?: number; plan?: string };
         if (res.status === 429) {
           const wait = body.retryAfter && body.retryAfter > 0
-            ? ` Try again in ${formatRetryWait(body.retryAfter)}.`
-            : " Try again later.";
-          // A refusal that names the plan carries its own explanation (what Free includes, what Pro adds).
-          const reason = body.plan && body.error ? body.error : "You've hit the plan generation limit.";
+            ? t("onb.err.tryIn", { wait: localizedRetryWait(t, body.retryAfter) })
+            : t("onb.err.tryLater");
+          // A refusal that names the plan carries its own explanation (what Free includes, what Pro adds); that text comes from the server.
+          const reason = body.plan && body.error ? body.error : t("onb.err.limit");
           if (body.plan === "free") setErrorOffersUpgrade(true);
-          throw new Error(`${reason}${wait}`);
+          throw new Error(`${reason} ${wait}`);
         }
         if (res.status >= 500) {
-          throw new Error("Plan generation failed due to a server error. Please try again in a moment.");
+          throw new Error(t("onb.err.server"));
         }
-        throw new Error(body.error ?? "Plan generation failed. Please try again.");
+        throw new Error(body.error ?? t("onb.err.failed"));
       }
 
       const { templates, split, schedule, progression, notes } = await res.json() as {
@@ -219,7 +214,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
       ) as typeof templates;
       await onComplete(stamped, params, meta);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setError(err instanceof Error ? err.message : t("onb.err.generic"));
     } finally {
       setIsGenerating(false);
     }
@@ -234,46 +229,46 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
             <Dumbbell size={22} />
             <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Daily Grind</span>
           </div>
-          <h1 className="text-3xl font-bold text-label">{isRebuilding ? "Rebuild your plan" : "Build your plan"}</h1>
-          <p className="text-sm text-labelSecondary">{isRebuilding ? "Adjust your preferences and we'll generate a fresh set of session templates." : "Answer a few questions and we'll generate a training plan tailored to you."}</p>
+          <h1 className="text-3xl font-bold text-label">{isRebuilding ? t("onb.title.rebuild") : t("onb.title.build")}</h1>
+          <p className="text-sm text-labelSecondary">{isRebuilding ? t("onb.sub.rebuild") : t("onb.sub.build")}</p>
         </div>
 
         <div className="rounded-[1.4rem] border border-border bg-surface/60 backdrop-blur-xl p-5 space-y-5">
 
-          <Section label="What's your goal?">
-            <div role="radiogroup" aria-label="Goal" className="grid grid-cols-1 gap-2">
+          <Section label={t("onb.goal.label")}>
+            <div role="radiogroup" aria-label={t("onb.goal.aria")} className="grid grid-cols-1 gap-2">
               {GOALS.map((g) => (
-                <OptionCard key={g.value} value={g.value} selected={goal === g.value} label={g.label} sub={g.sub} onClick={setGoal} />
+                <OptionCard key={g.value} value={g.value} selected={goal === g.value} label={t(g.label)} sub={t(g.sub)} onClick={setGoal} />
               ))}
             </div>
           </Section>
 
-          <Section label="Training experience">
-            <div role="radiogroup" aria-label="Training experience" className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <Section label={t("onb.exp.label")}>
+            <div role="radiogroup" aria-label={t("onb.exp.label")} className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {EXPERIENCE_LEVELS.map((e) => (
-                <OptionCard key={e.value} value={e.value} selected={experience === e.value} label={e.label} sub={e.sub} onClick={setExperience} />
+                <OptionCard key={e.value} value={e.value} selected={experience === e.value} label={t(e.label)} sub={t(e.sub)} onClick={setExperience} />
               ))}
             </div>
           </Section>
 
-          <Section label="Days per week">
-            <div role="radiogroup" aria-label="Days per week" className="flex gap-2">
+          <Section label={t("onb.days.label")}>
+            <div role="radiogroup" aria-label={t("onb.days.label")} className="flex gap-2">
               {[2, 3, 4, 5, 6].map((n) => (
                 <DayButton key={n} n={n} selected={daysPerWeek === n} onClick={() => setDaysPerWeek(n)} />
               ))}
             </div>
           </Section>
 
-          <Section label="Equipment">
-            <div role="radiogroup" aria-label="Equipment" className="grid grid-cols-2 gap-2">
+          <Section label={t("onb.equip.label")}>
+            <div role="radiogroup" aria-label={t("onb.equip.label")} className="grid grid-cols-2 gap-2">
               {EQUIPMENT_OPTIONS.map((e) => (
-                <OptionCard key={e.value} value={e.value} selected={equipment === e.value} label={e.label} sub={e.sub} onClick={setEquipment} />
+                <OptionCard key={e.value} value={e.value} selected={equipment === e.value} label={t(e.label)} sub={t(e.sub)} onClick={setEquipment} />
               ))}
             </div>
           </Section>
 
-          <Section label="Body focus (optional — select all that apply)">
-            <div role="group" aria-label="Body focus" className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <Section label={t("onb.focus.label")}>
+            <div role="group" aria-label={t("onb.focus.aria")} className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {BODY_FOCUS_OPTIONS.map((b) => (
                 <button
                   key={b.value}
@@ -288,29 +283,29 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
                       : "border-border bg-fill/5 text-labelSecondary hover:border-borderStrong"
                   )}
                 >
-                  {b.label}
+                  {t(b.label)}
                 </button>
               ))}
             </div>
           </Section>
 
-          <Section label="Session duration">
-            <div role="radiogroup" aria-label="Session duration" className="flex gap-2">
+          <Section label={t("onb.duration.label")}>
+            <div role="radiogroup" aria-label={t("onb.duration.label")} className="flex gap-2">
               {DURATIONS.map((d) => (
                 <button
-                  key={d.value}
+                  key={d}
                   type="button"
                   role="radio"
-                  aria-checked={duration === d.value}
-                  onClick={() => setDuration(d.value)}
+                  aria-checked={duration === d}
+                  onClick={() => setDuration(d)}
                   className={cn(
                     "flex-1 py-2.5 rounded-xl text-sm font-medium border transition-all duration-150",
-                    duration === d.value
+                    duration === d
                       ? "border-primary bg-primary/20 text-primary"
                       : "border-border bg-fill/5 text-labelSecondary hover:border-borderStrong"
                   )}
                 >
-                  {d.label}
+                  {t("settings.minutes", { n: d })}
                 </button>
               ))}
             </div>
@@ -320,8 +315,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
             <div className="rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-dangerText">
               <p>{error}</p>
               {errorOffersUpgrade && (
-                <Button variant="primary" size="sm" className="mt-2" onClick={() => void startCheckout().catch(() => setError("Could not start checkout. Try again."))}>
-                  Upgrade to Pro
+                <Button variant="primary" size="sm" className="mt-2" onClick={() => void startCheckout().catch(() => setError(t("settings.checkoutError")))}>
+                  {t("settings.upgradePro")}
                 </Button>
               )}
             </div>
@@ -342,7 +337,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
             ) : (
               <>
                 <Sparkles size={16} />
-                Generate my plan
+                {t("onb.generate")}
               </>
             )}
           </Button>
@@ -354,11 +349,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ onComplete, 
             onClick={onSkip}
             className="w-full text-center text-xs text-labelTertiary hover:text-labelSecondary transition-colors py-2"
           >
-            {isRebuilding ? "Cancel — keep my current plan" : "Skip — I'll set up my plan manually"}
+            {isRebuilding ? t("onb.cancelRebuild") : t("onb.skip")}
           </button>
           {!isRebuilding && (
             <p className="text-[11px] text-labelTertiary leading-relaxed">
-              Skipping leaves you with an empty template list. You can build templates in <span className="text-labelTertiary">Settings → Templates</span> or generate a plan any time from <span className="text-labelTertiary">Settings → AI Plan</span>.
+              {t("onb.skipNoteBefore")}<span className="text-labelTertiary">{t("workout.emptySettingsPath")}</span>{t("onb.skipNoteMiddle")}<span className="text-labelTertiary">{t("onb.skipAiPath")}</span>{t("onb.skipNoteAfter")}
             </p>
           )}
         </div>

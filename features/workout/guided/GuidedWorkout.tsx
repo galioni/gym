@@ -24,7 +24,7 @@ interface GuidedWorkoutProps {
 }
 
 /** A second tap on Complete set this soon after the first is an accident (the next set's button appears under the finger). */
-const DOUBLE_TAP_MS = 600;
+const DOUBLE_TAP_MS = 400;
 
 const formatClock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 const formatElapsed = (ms: number) => {

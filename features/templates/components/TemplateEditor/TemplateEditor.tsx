@@ -13,6 +13,8 @@ import {
 } from "../../../../application/workout/sessionTypes/sessionTypeRules";
 import { TemplateRowList } from "./TemplateRowList";
 import { ExerciseLibraryEntry } from "../../../../application/workout/exerciseLibrary";
+import { useT } from "../../../i18n/useI18n";
+import { localizeMessage } from "../../../i18n/localizeMessage";
 
 interface TemplateEditorProps {
   templates: Templates;
@@ -46,6 +48,7 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
   exerciseLibrary,
 }) => {
   const { showToast } = useFeedback();
+  const t = useT();
   const [session, setSession] = useState<SessionType>(sessionOptions[0]?.value ?? "");
   const [section, setSection] = useState<TemplateSectionKey>("main");
   const [rows, setRows] = useState<TemplateData[TemplateSectionKey]>([]);
@@ -95,10 +98,10 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
 
   useEffect(() => {
     if (saveError && saveError !== previousSaveErrorRef.current) {
-      showToast({ tone: "error", title: "Template save failed", description: saveError });
+      showToast({ tone: "error", title: t("tpl.saveFailed"), description: localizeMessage(t, saveError) });
     }
     previousSaveErrorRef.current = saveError;
-  }, [saveError, showToast]);
+  }, [saveError, showToast, t]);
 
   useEffect(() => {
     if (isCreating) newLabelRef.current?.focus();
@@ -120,10 +123,10 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
     const validationErrors = onSaveSection(session, section, rows);
     setErrors(validationErrors);
     if (validationErrors.length > 0) {
-      showToast({ tone: "error", title: validationErrors[0].message });
+      showToast({ tone: "error", title: localizeMessage(t, validationErrors[0].message) });
       return;
     }
-    showToast({ tone: "success", title: "Template saved" });
+    showToast({ tone: "success", title: t("tpl.saved") });
   };
 
   const handleCreateSubmit = async () => {
@@ -131,12 +134,12 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
     setIsSubmittingCreate(true);
     const result = await onCreateSessionType(newLabel.trim());
     if (result.status === "success") {
-      showToast({ tone: "success", title: result.message });
+      showToast({ tone: "success", title: localizeMessage(t, result.message) });
       if (result.sessionType) setSession(result.sessionType);
       setNewLabel("");
       setIsCreating(false);
     } else {
-      showToast({ tone: "error", title: result.message });
+      showToast({ tone: "error", title: localizeMessage(t, result.message) });
     }
     setIsSubmittingCreate(false);
   };
@@ -145,21 +148,21 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
     if (renameLabel.trim().length === 0) return;
     const result = await onRenameSessionType(session, renameLabel.trim());
     if (result.status === "success") {
-      showToast({ tone: "success", title: result.message });
+      showToast({ tone: "success", title: localizeMessage(t, result.message) });
       if (result.newSessionType) setSession(result.newSessionType);
       setIsRenaming(false);
       setRenameLabel("");
     } else {
-      showToast({ tone: "error", title: result.message });
+      showToast({ tone: "error", title: localizeMessage(t, result.message) });
     }
   };
 
   const handleDeleteSession = async () => {
     const result = await onDeleteSessionType(session);
     if (result.status === "success") {
-      showToast({ tone: "success", title: result.message });
+      showToast({ tone: "success", title: localizeMessage(t, result.message) });
     } else if (result.message !== "Cancelled.") {
-      showToast({ tone: "error", title: result.message });
+      showToast({ tone: "error", title: localizeMessage(t, result.message) });
     }
   };
 
@@ -177,7 +180,7 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
           if (e.key === "Enter") void handleCreateSubmit();
           if (e.key === "Escape") { setIsCreating(false); setNewLabel(""); }
         }}
-        placeholder="e.g. Morning Yoga"
+        placeholder={t("tpl.namePlaceholder")}
         className="flex-1 bg-background/70 border border-border rounded-xl px-3 py-2 text-sm text-label outline-none focus:ring-2 focus:ring-primary/50"
       />
       <Button
@@ -186,14 +189,14 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
         onClick={() => void handleCreateSubmit()}
         disabled={isSubmittingCreate || newLabel.trim().length === 0}
       >
-        Create
+        {t("tpl.create")}
       </Button>
       <Button
         variant="ghost"
         size="sm"
         onClick={() => { setIsCreating(false); setNewLabel(""); }}
       >
-        Cancel
+        {t("common.cancel")}
       </Button>
     </div>
   );
@@ -201,15 +204,15 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
   // Nothing to edit yet: no row editing, reset or video controls, only a way to create the first session.
   if (sessionOptions.length === 0) {
     return (
-      <Card className="motion-rise" title="Session Templates">
-        <p className="text-sm text-labelSecondary mb-3">No sessions yet.</p>
+      <Card className="motion-rise" title={t("tpl.title")}>
+        <p className="text-sm text-labelSecondary mb-3">{t("tpl.noSessions")}</p>
         {createForm}
       </Card>
     );
   }
 
   return (
-    <Card className="motion-rise" title="Session Templates">
+    <Card className="motion-rise" title={t("tpl.title")}>
 
       {/* Session selector row */}
       <div className="flex items-center gap-2 mb-4">
@@ -225,7 +228,7 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
                 if (e.key === "Enter") void handleRenameSubmit();
                 if (e.key === "Escape") { setIsRenaming(false); setRenameLabel(""); }
               }}
-              placeholder="Session name"
+              placeholder={t("tpl.sessionName")}
               className="flex-1 bg-background/70 border border-primary/40 rounded-xl px-3 py-2 text-sm text-label outline-none focus:ring-2 focus:ring-primary/50"
             />
             <button
@@ -233,7 +236,7 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
               onClick={() => void handleRenameSubmit()}
               disabled={renameLabel.trim().length === 0}
               className="text-primary hover:text-label disabled:opacity-40 transition-colors"
-              title="Confirm rename"
+              title={t("tpl.confirmRename")}
             >
               <Check size={16} />
             </button>
@@ -241,7 +244,7 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
               type="button"
               onClick={() => { setIsRenaming(false); setRenameLabel(""); }}
               className="text-labelTertiary hover:text-labelSecondary transition-colors"
-              title="Cancel"
+              title={t("common.cancel")}
             >
               <X size={16} />
             </button>
@@ -265,12 +268,12 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
                 return (
                   <>
                     {userOpts.length > 0 && (
-                      <optgroup label="My Sessions">
+                      <optgroup label={t("header.mySessions")}>
                         {userOpts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                       </optgroup>
                     )}
-                    <optgroup label="AI Generated">
-                      {aiOpts.map((o) => <option key={o.value} value={o.value}>{o.label} [AI]</option>)}
+                    <optgroup label={t("header.aiGenerated")}>
+                      {aiOpts.map((o) => <option key={o.value} value={o.value}>{o.label} {t("tpl.aiSuffix")}</option>)}
                     </optgroup>
                   </>
                 );
@@ -280,7 +283,7 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
               type="button"
               onClick={() => { setIsRenaming(true); setRenameLabel(currentOption?.label ?? ""); }}
               className="text-labelTertiary hover:text-labelSecondary transition-colors p-1"
-              title="Rename session type"
+              title={t("tpl.renameSession")}
             >
               <Pencil size={15} />
             </button>
@@ -288,7 +291,7 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
               type="button"
               onClick={() => void handleDeleteSession()}
               className="text-labelTertiary hover:text-dangerText transition-colors p-1"
-              title="Delete session type"
+              title={t("tpl.deleteSession")}
             >
               <Trash2 size={15} />
             </button>
@@ -300,10 +303,10 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
                   ? "border-primary/40 bg-primary/10 text-primary"
                   : "border-border text-labelSecondary hover:text-label hover:border-borderStrong"
               }`}
-              title="Add new session type"
+              title={t("tpl.addSession")}
             >
               <Plus size={14} />
-              <span className="hidden sm:inline">New</span>
+              <span className="hidden sm:inline">{t("tpl.new")}</span>
             </button>
           </>
         )}
@@ -315,11 +318,11 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
           {currentOption.source === "ai" ? (
             <span className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wider text-primary border border-primary/30 bg-primary/10 px-1.5 py-0.5 rounded">
               <Sparkles size={9} />
-              AI Generated
+              {t("header.aiGenerated")}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wider text-labelSecondary border border-border bg-fill/5 px-1.5 py-0.5 rounded">
-              User Created
+              {t("tpl.userCreated")}
             </span>
           )}
         </div>
@@ -330,7 +333,7 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
         <div className="mb-4">
           <div className="flex items-center gap-1.5 mb-1.5">
             <Youtube size={12} className="text-dangerText/70" />
-            <span className="text-[11px] text-labelTertiary font-medium">Session video URL</span>
+            <span className="text-[11px] text-labelTertiary font-medium">{t("tpl.videoUrl")}</span>
           </div>
           <input
             type="url"
@@ -345,7 +348,7 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
             }`}
           />
           {videoUrl.trim().length > 0 && !YOUTUBE_URL_RE.test(videoUrl.trim()) && (
-            <p className="mt-1 text-[11px] text-dangerText">Must be a valid YouTube URL</p>
+            <p className="mt-1 text-[11px] text-dangerText">{t("tpl.invalidYoutube")}</p>
           )}
         </div>
       )}
@@ -365,7 +368,7 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
                 section === s ? "bg-fill/10 text-label" : "text-labelSecondary hover:text-label"
               }`}
             >
-              {s === "warmup" ? "Warm-up" : "Main"}
+              {s === "warmup" ? t("footer.warmup") : t("footer.main")}
             </button>
           ))}
         </div>
@@ -376,11 +379,11 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
             className="gap-1.5 text-xs"
             onClick={() => {
               onUndoSection(session, section);
-              showToast({ tone: "info", title: "Last change undone" });
+              showToast({ tone: "info", title: t("tpl.undone") });
             }}
           >
             <Undo2 size={13} />
-            Undo
+            {t("tpl.undo")}
           </Button>
           <Button
             variant="ghost"
@@ -388,11 +391,11 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
             className="gap-1.5 text-xs"
             onClick={() => {
               onResetSection(session, section);
-              showToast({ tone: "info", title: "Section cleared" });
+              showToast({ tone: "info", title: t("tpl.cleared") });
             }}
           >
             <RotateCcw size={13} />
-            Reset
+            {t("tpl.reset")}
           </Button>
         </div>
       </div>
@@ -400,7 +403,7 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
       {/* Validation errors */}
       {errors.length > 0 && (
         <div className="mb-3 rounded-xl border border-danger/40 bg-danger/10 p-3 text-xs text-dangerText">
-          {errors[0].message}
+          {localizeMessage(t, errors[0].message)}
         </div>
       )}
 
@@ -416,11 +419,11 @@ export const TemplateEditor: React.FC<TemplateEditorProps> = ({
           onClick={() => setRows((prev) => [...prev, { id: generateId(), text: "", target: "" }])}
         >
           <Plus size={14} />
-          Add Exercise
+          {t("tpl.addExercise")}
         </Button>
         <Button variant="primary" size="sm" className="gap-2" onClick={handleSave}>
           <Save size={14} />
-          Save
+          {t("tpl.save")}
         </Button>
       </div>
 

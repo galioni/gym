@@ -4,7 +4,7 @@ import { StickyFooter } from "./components/StickyFooter";
 import { AppPage, TabBar } from "./components/TabBar";
 import { X } from "lucide-react";
 import { scheduledSessionFor } from "./application/plans/weekRules";
-import { useT } from "./features/i18n/useI18n";
+import { useLanguage, useT } from "./features/i18n/useI18n";
 import { useWorkoutOverlay } from "./features/app-shell/useWorkoutOverlay";
 import { shouldShowStickyFooter } from "./features/app-shell/shellRules";
 import { TodayScreen } from "./features/today/TodayScreen";
@@ -27,6 +27,7 @@ import { switchSyncOwner } from "./infrastructure/sync/syncOwner";
 import { useSyncOwnerPrompt } from "./features/sync/state/useSyncOwnerPrompt";
 import { useOnlineStatus } from "./features/sync/hooks/useOnlineStatus";
 import { deriveSyncStatus } from "./application/sync/syncStatus";
+import { localizeSyncStatus } from "./features/sync/syncStatusText";
 import { useWorkoutKeyboardShortcuts } from "./features/app-shell/hooks/useWorkoutKeyboardShortcuts";
 import { useModalFocus } from "./features/app-shell/hooks/useModalFocus";
 import { useCreateFirstSession } from "./features/app-shell/hooks/useCreateFirstSession";
@@ -173,6 +174,7 @@ function App() {
   }, []);
   const isMobile = useMediaQuery("(max-width: 767px)");
   const t = useT();
+  const { language } = useLanguage();
   const overlay = useWorkoutOverlay();
   const inWorkout = isMobile && page === "dashboard" && overlay.open;
   const [activeTimer, setActiveTimer] = useState<{ section: "warmup" | "main"; scrollTo: () => void } | null>(null);
@@ -295,18 +297,17 @@ function App() {
   const allowanceLimited = isAllowanceLimited(allowanceStatus);
 
   const isOnline = useOnlineStatus();
-  const syncStatus = useMemo(
-    () =>
-      deriveSyncStatus({
-        isSyncing,
-        isOnline,
-        conflictCount: conflicts.length,
-        lastError: syncSettings.lastError,
-        lastSyncedAt: syncSettings.lastSyncedAt,
-        allowance: allowanceLimited ? { nextAvailableAt: allowanceStatus?.nextAvailableAt ?? null } : null,
-      }),
-    [isSyncing, isOnline, conflicts.length, syncSettings.lastError, syncSettings.lastSyncedAt, allowanceLimited, allowanceStatus?.nextAvailableAt]
-  );
+  const syncStatus = useMemo(() => {
+    const input = {
+      isSyncing,
+      isOnline,
+      conflictCount: conflicts.length,
+      lastError: syncSettings.lastError,
+      lastSyncedAt: syncSettings.lastSyncedAt,
+      allowance: allowanceLimited ? { nextAvailableAt: allowanceStatus?.nextAvailableAt ?? null } : null,
+    };
+    return localizeSyncStatus(t, language === "pt" ? "pt-BR" : "en-GB", deriveSyncStatus(input), input);
+  }, [t, language, isSyncing, isOnline, conflicts.length, syncSettings.lastError, syncSettings.lastSyncedAt, allowanceLimited, allowanceStatus?.nextAvailableAt]);
 
   useCrossTabReload(reloadFromStorage);
   useAutoSync({

@@ -11,6 +11,7 @@ import { TEMPLATE_TARGET_MAX_LENGTH, TEMPLATE_TEXT_MAX_LENGTH } from "../../../.
 import { TemplateData, TemplateSectionKey } from "../../../../types";
 import { ExerciseLibraryEntry } from "../../../../application/workout/exerciseLibrary";
 import { ExerciseInput } from "./ExerciseInput";
+import { useT } from "../../../i18n/useI18n";
 
 interface TemplateRowListProps {
   section: TemplateSectionKey;
@@ -25,6 +26,7 @@ export const TemplateRowList: React.FC<TemplateRowListProps> = ({
   onRowsChange,
   library,
 }) => {
+  const t = useT();
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [isCoarsePointer, setIsCoarsePointer] = useState(false);
   const [expandedUrlRows, setExpandedUrlRows] = useState<Set<string>>(new Set());
@@ -90,8 +92,8 @@ export const TemplateRowList: React.FC<TemplateRowListProps> = ({
             }}
             onDragEnd={() => setDragIndex(null)}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background/40 text-labelTertiary cursor-default sm:cursor-grab sm:active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
-            title="Drag to reorder"
-            aria-label="Reorder row"
+            title={t("tpl.dragReorder")}
+            aria-label={t("tpl.reorderRow")}
           >
             <GripVertical size={14} />
           </button>
@@ -108,7 +110,7 @@ export const TemplateRowList: React.FC<TemplateRowListProps> = ({
               );
             }}
             library={library}
-            placeholder="Exercise"
+            placeholder={t("tpl.exercise")}
             maxLength={TEMPLATE_TEXT_MAX_LENGTH}
             className="col-span-3 sm:col-span-1"
           />
@@ -116,7 +118,7 @@ export const TemplateRowList: React.FC<TemplateRowListProps> = ({
             type="text"
             value={row.target ?? ""}
             onChange={(event) => handleRowChange(index, "target", event.target.value)}
-            placeholder="Target (e.g. 3x8-12)"
+            placeholder={t("tpl.target")}
             maxLength={TEMPLATE_TARGET_MAX_LENGTH}
             className="col-span-3 bg-background/60 border border-border rounded-xl px-3 py-2 text-sm text-label outline-none focus:ring-2 focus:ring-primary/50 sm:col-span-1"
           />
@@ -124,7 +126,7 @@ export const TemplateRowList: React.FC<TemplateRowListProps> = ({
             variant="ghost"
             size="icon"
             className="h-8 w-8 p-0 col-start-3 row-start-1 justify-self-end rounded-lg sm:col-start-auto sm:row-start-auto sm:justify-self-auto"
-            title="Remove row"
+            title={t("tpl.removeRow")}
             onClick={() => onRowsChange((previous) => previous.filter((_, rowIndex) => rowIndex !== index))}
           >
             <Trash2 size={13} />
@@ -135,7 +137,7 @@ export const TemplateRowList: React.FC<TemplateRowListProps> = ({
                 type="url"
                 value={row.videoUrl ?? ""}
                 onChange={(event) => handleRowChange(index, "videoUrl", event.target.value)}
-                placeholder="YouTube URL (optional)"
+                placeholder={t("tpl.ytPlaceholder")}
                 autoFocus={!row.videoUrl}
                 className={`w-full bg-background/60 border rounded-lg px-2.5 py-1.5 text-[11px] text-labelSecondary outline-none focus:ring-2 placeholder:text-labelTertiary ${
                   row.videoUrl && !isValidYouTubeUrl(row.videoUrl)
@@ -146,7 +148,7 @@ export const TemplateRowList: React.FC<TemplateRowListProps> = ({
               {row.videoUrl && !isValidYouTubeUrl(row.videoUrl) && (
                 <p className="flex items-center gap-1 text-xs text-dangerText pl-1">
                   <AlertCircle size={11} />
-                  Must be a valid YouTube URL
+                  {t("tpl.invalidYoutube")}
                 </p>
               )}
             </div>
@@ -158,7 +160,7 @@ export const TemplateRowList: React.FC<TemplateRowListProps> = ({
                 className="flex items-center gap-1.5 text-[11px] text-labelTertiary hover:text-labelSecondary transition-colors"
               >
                 <Link size={11} />
-                Add YT Link
+                {t("tpl.addYt")}
               </button>
             </div>
           )}
@@ -168,14 +170,14 @@ export const TemplateRowList: React.FC<TemplateRowListProps> = ({
                 type="text"
                 value={row.equipment ?? ""}
                 onChange={(event) => handleRowChange(index, "equipment", event.target.value)}
-                placeholder="Equipment (e.g. Barbell + squat rack)"
+                placeholder={t("tpl.equipmentPlaceholder")}
                 maxLength={50}
                 className="w-full bg-background/60 border border-border rounded-lg px-2.5 py-1.5 text-[11px] text-labelSecondary outline-none focus:ring-2 focus:ring-primary/50 placeholder:text-labelTertiary"
               />
               <textarea
                 value={row.description ?? ""}
                 onChange={(event) => handleRowChange(index, "description", event.target.value)}
-                placeholder="How to perform (e.g. Feet shoulder-width apart, descend until thighs parallel, drive through heels)"
+                placeholder={t("tpl.howToPlaceholder")}
                 maxLength={200}
                 rows={2}
                 className="w-full bg-background/60 border border-border rounded-lg px-2.5 py-1.5 text-[11px] text-labelSecondary outline-none focus:ring-2 focus:ring-primary/50 placeholder:text-labelTertiary resize-none"
@@ -189,7 +191,7 @@ export const TemplateRowList: React.FC<TemplateRowListProps> = ({
                 className="flex items-center gap-1.5 text-[11px] text-labelTertiary hover:text-labelSecondary transition-colors"
               >
                 <Info size={11} />
-                Add equipment &amp; description
+                {t("tpl.addDetails")}
               </button>
             </div>
           )}

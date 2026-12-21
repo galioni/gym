@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "../../../../components/ui/Button";
 import { CreateSessionTypeResult } from "../../../../application/workout/sessionTypes/sessionTypeRules";
+import { useT } from "../../../i18n/useI18n";
 
 interface SessionTypeCreateFormProps {
   onCreateSessionType: (label: string) => Promise<CreateSessionTypeResult>;
@@ -14,6 +15,7 @@ export const SessionTypeCreateForm: React.FC<SessionTypeCreateFormProps> = ({
   onCreated,
   onShowMessage,
 }) => {
+  const t = useT();
   const [label, setLabel] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -38,7 +40,7 @@ export const SessionTypeCreateForm: React.FC<SessionTypeCreateFormProps> = ({
         type="text"
         value={label}
         onChange={(event) => setLabel(event.target.value)}
-        placeholder="New session type"
+        placeholder={t("tpl.newSessionType")}
         className="bg-background/70 border border-border rounded-xl px-3 py-2 text-sm text-label focus:ring-2 focus:ring-primary/50 outline-none"
       />
       <Button
@@ -49,7 +51,7 @@ export const SessionTypeCreateForm: React.FC<SessionTypeCreateFormProps> = ({
         disabled={isSubmitting || label.trim().length === 0}
       >
         <Plus size={14} />
-        Add Session Type
+        {t("tpl.addSessionType")}
       </Button>
     </>
   );

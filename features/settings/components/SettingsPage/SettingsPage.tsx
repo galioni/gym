@@ -31,7 +31,7 @@ import {
   PLANS_STORAGE_KEY,
   ACTIVE_PLAN_STORAGE_KEY,
 } from "../../../../constants";
-import { WHEN_PRO_ENDS, freePlanSummary } from "../../../../application/plans/planCatalog";
+import { billingCopy } from "../../planCopy";
 
 interface SettingsPageProps {
   onBack: () => void;
@@ -244,12 +244,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 </Button>
               )}
             </div>
-            <p className="text-xs text-labelTertiary">{WHEN_PRO_ENDS}</p>
+            <p className="text-xs text-labelTertiary">{billingCopy(t).whenProEnds}</p>
           </div>
         ) : (
           <div className="space-y-3">
             <div className="text-sm text-labelSecondary">
-              {t("settings.freePlanBefore")}<span className="font-semibold text-label">{t("settings.freePlanName")}</span>. {freePlanSummary()}
+              {t("settings.freePlanBefore")}<span className="font-semibold text-label">{t("settings.freePlanName")}</span>. {billingCopy(t).freeSummary}
             </div>
             <Button variant="primary" size="sm" className="gap-2" onClick={() => void startCheckout().catch(() => showToast({ tone: "error", title: t("settings.checkoutError") }))}>
               {t("settings.upgradePro")}

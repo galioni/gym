@@ -3,6 +3,8 @@ import { Plus, Pencil, Trash2, Check, X, CalendarDays } from "lucide-react";
 import { Plan, SessionOption } from "../../../../types";
 import { Button } from "../../../../components/ui/Button";
 import { cn } from "../../../../utils";
+import type { TranslationKey } from "../../../../application/i18n/translate";
+import { useT } from "../../../i18n/useI18n";
 
 interface PlansEditorProps {
   plans: Plan[];
@@ -14,13 +16,13 @@ interface PlansEditorProps {
   onSetActivePlan: (id: string | null) => Promise<void>;
 }
 
-const DAY_LABELS: Record<number, string> = {
-  0: "Monday", 1: "Tuesday", 2: "Wednesday", 3: "Thursday",
-  4: "Friday", 5: "Saturday", 6: "Sunday",
+const DAY_LABEL_KEYS: Record<number, TranslationKey> = {
+  0: "plans.day.0", 1: "plans.day.1", 2: "plans.day.2", 3: "plans.day.3",
+  4: "plans.day.4", 5: "plans.day.5", 6: "plans.day.6",
 };
 
-const DAY_ABBR: Record<number, string> = {
-  0: "Mo", 1: "Tu", 2: "We", 3: "Th", 4: "Fr", 5: "Sa", 6: "Su",
+const DAY_ABBR_KEYS: Record<number, TranslationKey> = {
+  0: "dash.day.0", 1: "dash.day.1", 2: "dash.day.2", 3: "dash.day.3", 4: "dash.day.4", 5: "dash.day.5", 6: "dash.day.6",
 };
 
 const WEEK_DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
@@ -61,13 +63,14 @@ function DayScheduleGrid({
   schedule: Partial<Record<number, string>>;
   onChange: (schedule: Partial<Record<number, string>>) => void;
 }) {
+  const t = useT();
   return (
     <div>
-      <p className="text-[11px] uppercase tracking-widest text-labelTertiary mb-2">Day schedule</p>
+      <p className="text-[11px] uppercase tracking-widest text-labelTertiary mb-2">{t("plans.schedule")}</p>
       <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 items-center max-w-xs">
         {WEEK_DAYS.map((day) => (
           <React.Fragment key={day}>
-            <span className="text-xs text-labelSecondary w-20">{DAY_LABELS[day]}</span>
+            <span className="text-xs text-labelSecondary w-20">{t(DAY_LABEL_KEYS[day])}</span>
             <select
               value={schedule[day] ?? ""}
               onChange={(e) => {
@@ -113,6 +116,7 @@ function PlanRow({
   onUpdate: (updates: Partial<Pick<Plan, "label" | "sessionIds" | "schedule">>) => Promise<void>;
   onDelete: () => Promise<void>;
 }) {
+  const t = useT();
   const [isEditing, setIsEditing] = useState(false);
   const [label, setLabel] = useState(plan.label);
   const [selectedSessions, setSelectedSessions] = useState<string[]>(plan.sessionIds);
@@ -168,7 +172,7 @@ function PlanRow({
           maxLength={40}
         />
         <div>
-          <p className="text-[11px] uppercase tracking-widest text-labelTertiary mb-2">Sessions</p>
+          <p className="text-[11px] uppercase tracking-widest text-labelTertiary mb-2">{t("plans.sessions")}</p>
           <div className="flex flex-wrap gap-2">
             {sessionOptions.map((opt) => (
               <SessionToggle
@@ -191,7 +195,7 @@ function PlanRow({
           )}
         >
           <CalendarDays size={11} />
-          Assign sessions to days
+          {t("plans.assignDays")}
         </button>
         {isScheduleEnabled && (
           <DayScheduleGrid
@@ -204,11 +208,11 @@ function PlanRow({
         <div className="flex gap-2">
           <Button size="sm" variant="primary" className="gap-1" onClick={() => void handleSave()} disabled={!label.trim()}>
             <Check size={13} />
-            Save
+            {t("plans.save")}
           </Button>
           <Button size="sm" variant="ghost" className="gap-1" onClick={handleCancel}>
             <X size={13} />
-            Cancel
+            {t("common.cancel")}
           </Button>
         </div>
       </div>
@@ -220,10 +224,10 @@ function PlanRow({
   const sessionSummary = hasSchedule
     ? (Object.entries(plan.schedule!) as [string, string][])
         .sort(([a], [b]) => Number(a) - Number(b))
-        .map(([day, session]) => `${DAY_ABBR[Number(day)]}: ${labelFor(session)}`)
+        .map(([day, session]) => `${t(DAY_ABBR_KEYS[Number(day)])}: ${labelFor(session)}`)
         .join(" · ")
     : plan.sessionIds.length === 0
-    ? "No sessions"
+    ? t("plans.noSessions")
     : plan.sessionIds.map(labelFor).join(", ");
 
   return (
@@ -237,9 +241,9 @@ function PlanRow({
           {isActive && (
             <span
               className="text-[10px] font-bold uppercase tracking-wider text-primary border border-primary/30 bg-primary/10 px-1.5 py-0.5 rounded-md"
-              title="This plan is active — the session dropdown in the header only shows its sessions"
+              title={t("plans.activeTitle")}
             >
-              Active
+              {t("plans.active")}
             </span>
           )}
           {hasSchedule && (
@@ -257,13 +261,13 @@ function PlanRow({
           className="text-xs"
           onClick={() => void onSetActive()}
         >
-          {isActive ? "Deactivate" : "Set active"}
+          {isActive ? t("plans.deactivate") : t("plans.setActive")}
         </Button>
         <button
           type="button"
           onClick={() => setIsEditing(true)}
           className="p-1.5 rounded-lg text-labelSecondary hover:text-label hover:bg-fill/10 transition-colors"
-          aria-label="Edit plan"
+          aria-label={t("plans.edit")}
         >
           <Pencil size={13} />
         </button>
@@ -271,7 +275,7 @@ function PlanRow({
           type="button"
           onClick={() => void onDelete()}
           className="p-1.5 rounded-lg text-labelSecondary hover:text-dangerText hover:bg-red-400/10 transition-colors"
-          aria-label="Delete plan"
+          aria-label={t("plans.delete")}
         >
           <Trash2 size={13} />
         </button>
@@ -289,6 +293,7 @@ function CreatePlanForm({
   onCancel: () => void;
   onCreate: (label: string, sessionIds: string[], schedule?: Plan["schedule"]) => Promise<void>;
 }) {
+  const t = useT();
   const [label, setLabel] = useState("");
   const [selectedSessions, setSelectedSessions] = useState<string[]>([]);
   const [isScheduleEnabled, setIsScheduleEnabled] = useState(false);
@@ -323,13 +328,13 @@ function CreatePlanForm({
         type="text"
         value={label}
         onChange={(e) => setLabel(e.target.value)}
-        placeholder="Plan name (e.g. Strength block)"
+        placeholder={t("plans.namePlaceholder")}
         className="w-full bg-background/70 border border-border rounded-lg px-3 py-2 text-sm text-label placeholder-labelTertiary focus:ring-2 focus:ring-primary/50 outline-none"
         autoFocus
         maxLength={40}
       />
       <div>
-        <p className="text-[11px] uppercase tracking-widest text-labelTertiary mb-2">Sessions in this plan</p>
+        <p className="text-[11px] uppercase tracking-widest text-labelTertiary mb-2">{t("plans.sessionsInPlan")}</p>
         <div className="flex flex-wrap gap-2">
           {sessionOptions.map((opt) => (
             <SessionToggle
@@ -352,7 +357,7 @@ function CreatePlanForm({
         )}
       >
         <CalendarDays size={11} />
-        Assign sessions to days
+        {t("plans.assignDays")}
       </button>
       {isScheduleEnabled && (
         <DayScheduleGrid
@@ -365,11 +370,11 @@ function CreatePlanForm({
       <div className="flex gap-2">
         <Button size="sm" variant="primary" className="gap-1" onClick={() => void handleCreate()} disabled={!label.trim()}>
           <Check size={13} />
-          Create
+          {t("plans.create")}
         </Button>
         <Button size="sm" variant="ghost" className="gap-1" onClick={onCancel}>
           <X size={13} />
-          Cancel
+          {t("common.cancel")}
         </Button>
       </div>
     </div>
@@ -385,6 +390,7 @@ export const PlansEditor: React.FC<PlansEditorProps> = ({
   onDeletePlan,
   onSetActivePlan,
 }) => {
+  const t = useT();
   const [isCreating, setIsCreating] = useState(false);
 
   const handleCreate = async (label: string, sessionIds: string[], schedule?: Plan["schedule"]) => {
@@ -396,8 +402,8 @@ export const PlansEditor: React.FC<PlansEditorProps> = ({
     <div className="space-y-3">
       {plans.length === 0 && !isCreating && (
         <div className="text-xs text-labelTertiary space-y-1">
-          <p>No plans yet.</p>
-          <p>A plan groups a set of sessions (e.g. "Strength block: Push, Pull, Legs"). When you activate a plan, the session dropdown in the header only shows its sessions.</p>
+          <p>{t("plans.empty")}</p>
+          <p>{t("plans.emptyHelp")}</p>
         </div>
       )}
 
@@ -427,7 +433,7 @@ export const PlansEditor: React.FC<PlansEditorProps> = ({
           onClick={() => setIsCreating(true)}
         >
           <Plus size={14} />
-          New plan
+          {t("plans.new")}
         </Button>
       )}
     </div>
