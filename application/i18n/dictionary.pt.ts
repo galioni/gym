@@ -231,4 +231,10 @@ export const pt: Partial<Record<TranslationKey, string>> = {
   "guided.clearSet": "Desfazer série",
   "guided.supersetHint": "Superset: vá direto para o próximo exercício e descanse depois dos dois.",
   "guided.clock": "Tempo de treino",
+  "shortcuts.title": "Atalhos do teclado",
+  "shortcuts.today": "Ir para hoje",
+  "shortcuts.copy": "Copiar notas e peso de ontem",
+  "shortcuts.help": "Mostrar esta ajuda",
+  "shortcuts.note": "Os atalhos ficam desativados enquanto você digita em um campo.",
+  "guided.completeBodyOne": "1 exercício concluído",
 };

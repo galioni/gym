@@ -233,4 +233,10 @@ export const en = {
   "guided.clearSet": "Clear set",
   "guided.supersetHint": "Superset: go straight to the next exercise and rest after both.",
   "guided.clock": "Workout time",
+  "shortcuts.title": "Keyboard Shortcuts",
+  "shortcuts.today": "Jump to today",
+  "shortcuts.copy": "Copy yesterday's notes & weight",
+  "shortcuts.help": "Show this help",
+  "shortcuts.note": "Shortcuts are disabled when typing in a field.",
+  "guided.completeBodyOne": "1 exercise done",
 } as const;

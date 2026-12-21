@@ -2,6 +2,7 @@ import React from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DayData, WorkoutItem } from "../../../types";
+import { LanguageContext } from "../../i18n/useI18n";
 import { GuidedWorkout } from "./GuidedWorkout";
 
 const item = (id: string, text: string, extra: Partial<WorkoutItem> = {}): WorkoutItem => ({ id, text, target: "3x8-12", done: false, ...extra });
@@ -110,6 +111,33 @@ describe("GuidedWorkout", () => {
     unmount();
     render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
     expect(screen.queryByText(/Last time/)).toBeNull();
+  });
+
+  it("says '1 exercise done' in the singular", () => {
+    const today = day([item("a", "Bench", { done: true })]);
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />);
+    expect(screen.getByText("1 exercise done")).toBeTruthy();
+  });
+
+  it("writes weights with a decimal comma in Portuguese", () => {
+    const logged = item("a", "Bench", { target: "3x8", sets: [{ kg: 62.5, reps: 8, done: true }] });
+    const today = day([logged]);
+    render(
+      <LanguageContext.Provider value={{ language: "pt", setLanguage: () => undefined }}>
+        <GuidedWorkout day={today} allData={{ [today.date]: today }} {...handlers()} />
+      </LanguageContext.Provider>
+    );
+    expect(screen.getByRole("button", { name: "Editar série 1: 62,5 kg × 8" })).toBeTruthy();
+  });
+
+  it("ignores a second tap on Complete set made right after the first", () => {
+    const today = day([item("a", "Bench", { target: "3x8" })]);
+    const h = handlers();
+    render(<GuidedWorkout day={today} allData={{ [today.date]: today }} {...h} />);
+    const button = screen.getByRole("button", { name: "Complete set" });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(h.onLogSet).toHaveBeenCalledTimes(1);
   });
 
   it("shows a completion state and Finish when everything is done", () => {

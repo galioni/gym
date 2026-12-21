@@ -1,11 +1,11 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Check, ListChecks, Youtube } from "lucide-react";
 import { DayData, WorkoutItem } from "../../../types";
 import { getRestSeconds } from "../../../application/workout/restSetting";
 import { SetValues, defaultsFor, findLastSets, isSuperset, plannedSets } from "../../../application/workout/sets/setRules";
 import { MAX_KG, MAX_REPS } from "../../../application/workout/sets/setLimits";
 import { cn } from "../../../utils";
-import { useT } from "../../i18n/useI18n";
+import { useLanguage, useT } from "../../i18n/useI18n";
 import { Stepper } from "./Stepper";
 import { currentExerciseIndex, nextSetIndex } from "./guidedModel";
 import { useRestTimer } from "./useRestTimer";
@@ -22,6 +22,9 @@ interface GuidedWorkoutProps {
   /** Called with the total workout time so it is saved on the day (mainTimerMs). */
   onUpdateTimer: (ms: number) => void;
 }
+
+/** A second tap on Complete set this soon after the first is an accident (the next set's button appears under the finger). */
+const DOUBLE_TAP_MS = 600;
 
 const formatClock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 const formatElapsed = (ms: number) => {
@@ -73,7 +76,9 @@ const SetEntry: React.FC<SetEntryProps> = ({ initial, editing, onComplete, onCle
 
 export const GuidedWorkout: React.FC<GuidedWorkoutProps> = ({ day, allData, onLogSet, onClearSet, onSkip, onShowChecklist, onFinish, onUpdateTimer }) => {
   const t = useT();
+  const { language } = useLanguage();
   const rest = useRestTimer();
+  const lastCompleteAt = useRef(0);
   const [editing, setEditing] = useState<{ id: string; index: number } | null>(null);
   const items = day.main;
   const index = currentExerciseIndex(items);
@@ -105,7 +110,7 @@ export const GuidedWorkout: React.FC<GuidedWorkoutProps> = ({ day, allData, onLo
     return (
       <main className="mx-auto flex max-w-xl flex-col items-center gap-4 p-6 text-center">
         <h1 className="display-title text-4xl">{t("guided.complete")}</h1>
-        <p className="text-base text-labelSecondary">{t("guided.completeBody", { n: items.length })}</p>
+        <p className="text-base text-labelSecondary">{t(items.length === 1 ? "guided.completeBodyOne" : "guided.completeBody", { n: items.length })}</p>
         {checklistButton}
         <button
           type="button"
@@ -122,9 +127,13 @@ export const GuidedWorkout: React.FC<GuidedWorkoutProps> = ({ day, allData, onLo
   const editIndex = editing && editing.id === item.id ? editing.index : null;
   const setIndex = editIndex ?? nextSetIndex(item);
   const last = findLastSets(allData, day.date, item.text);
-  const describeSet = (set: { kg: number; reps: number }) => t("guided.loggedSet", { kg: set.kg, reps: set.reps });
+  const formatKg = (kg: number) => (language === "pt" ? String(kg).replace(".", ",") : String(kg));
+  const describeSet = (set: { kg: number; reps: number }) => t("guided.loggedSet", { kg: formatKg(set.kg), reps: set.reps });
 
   const handleComplete = (values: SetValues) => {
+    const now = Date.now();
+    if (now - lastCompleteAt.current < DOUBLE_TAP_MS) return;
+    lastCompleteAt.current = now;
     onLogSet(item.id, setIndex, values);
     if (editIndex !== null) {
       setEditing(null);

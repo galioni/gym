@@ -685,7 +685,7 @@ function App() {
           className="fixed inset-0 z-[90] flex items-center justify-center bg-scrim backdrop-blur-sm px-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Keyboard shortcuts"
+          aria-label={t("shortcuts.title")}
           onClick={() => setShowShortcutsModal(false)}
         >
           <div
@@ -695,21 +695,21 @@ function App() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-bold text-label">Keyboard Shortcuts</h2>
+              <h2 className="text-base font-bold text-label">{t("shortcuts.title")}</h2>
               <button
                 type="button"
                 onClick={() => setShowShortcutsModal(false)}
                 className="text-labelSecondary hover:text-label transition-colors text-xs"
-                aria-label="Close"
+                aria-label={t("common.close")}
               >
                 ✕
               </button>
             </div>
             <div className="space-y-2">
               {([
-                ["T", "Jump to today"],
-                ["D", "Copy yesterday's notes & weight"],
-                ["?", "Show this help"],
+                ["T", t("shortcuts.today")],
+                ["D", t("shortcuts.copy")],
+                ["?", t("shortcuts.help")],
               ] as [string, string][]).map(([key, label]) => (
                 <div key={key} className="flex items-center justify-between gap-4">
                   <span className="text-sm text-labelSecondary">{label}</span>
@@ -717,7 +717,7 @@ function App() {
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-[11px] text-labelTertiary">Shortcuts are disabled when typing in a field.</p>
+            <p className="mt-4 text-[11px] text-labelTertiary">{t("shortcuts.note")}</p>
           </div>
         </div>
       )}
