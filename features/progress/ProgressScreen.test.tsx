@@ -39,6 +39,23 @@ describe("ProgressScreen", () => {
     expect(screen.getByText("1 session done")).toBeTruthy();
   });
 
+  it("the week bars are 8 list items, each with a labelled image inside", () => {
+    render(<ProgressScreen allData={{}} plan={plan} today={today} onShowDays={vi.fn()} />);
+    const bars = screen.getAllByRole("img", { name: /^Week of / });
+    expect(bars).toHaveLength(8);
+    // the list keeps its listitem semantics: the labelled image is inside the item, not the item itself
+    expect(bars[7].tagName.toLowerCase()).not.toBe("li");
+    expect(bars[7].closest("li")).not.toBeNull();
+    expect(bars[7].getAttribute("aria-label")).toBe("Week of 21 Dec: 0 of 3 sessions");
+  });
+
+  it("scrolls to the top when it appears (coming back from All days)", () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
+    render(<ProgressScreen allData={{}} today={today} onShowDays={vi.fn()} />);
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    scrollTo.mockRestore();
+  });
+
   it("calls onShowDays from All days", () => {
     const onShowDays = vi.fn();
     render(<ProgressScreen allData={{}} today={today} onShowDays={onShowDays} />);

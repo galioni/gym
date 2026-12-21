@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { DayData, Plan } from "../../types";
 import { exerciseProgress, weeklyConsistency } from "../../application/progress/progressModel";
 import { fromLocalDateKey } from "../../utils";
@@ -17,6 +17,10 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ allData, plan, t
   const t = useT();
   const { language } = useLanguage();
   const locale = language === "pt" ? "pt-BR" : "en-GB";
+  // Coming back from "All days" must not keep that list's scroll offset.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   const weeks = useMemo(() => weeklyConsistency(allData, plan, today), [allData, plan, today]);
   const exercises = useMemo(() => exerciseProgress(allData), [allData]);
   const hasWeight = useMemo(() => Object.values(allData).some((day) => day.weight.trim().length > 0), [allData]);
@@ -45,16 +49,13 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({ allData, plan, t
           <p className="mb-2 text-xs font-bold uppercase tracking-wider text-labelSecondary">{t("progress.lastWeeks")}</p>
           <ul className="flex h-20 items-end gap-1.5">
             {weeks.map((week) => (
-              <li
-                key={week.weekStart}
-                role="img"
-                aria-label={t("progress.weekBar", {
-                  date: fromLocalDateKey(week.weekStart).toLocaleDateString(locale, { day: "numeric", month: "short" }),
-                  value: barValue(week),
-                })}
-                className="flex h-full flex-1 items-end"
-              >
+              <li key={week.weekStart} className="flex h-full flex-1 items-end">
                 <span
+                  role="img"
+                  aria-label={t("progress.weekBar", {
+                    date: fromLocalDateKey(week.weekStart).toLocaleDateString(locale, { day: "numeric", month: "short" }),
+                    value: barValue(week),
+                  })}
                   className="w-full rounded-md"
                   style={{
                     height: `${barHeight(week)}%`,

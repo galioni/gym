@@ -161,6 +161,10 @@ function App() {
   const [page, setPage] = useState<AppPage>("dashboard");
   // Mobile Progress tab: the overview, or the list of all days behind its "All days" button.
   const [showDays, setShowDays] = useState(false);
+  // The day list opens at its top (Progress scrolls itself to the top when it returns).
+  useEffect(() => {
+    if (showDays) window.scrollTo(0, 0);
+  }, [showDays]);
   const selectPage = useCallback((next: AppPage) => {
     setShowDays(false);
     setPage(next);
