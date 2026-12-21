@@ -1,11 +1,9 @@
 import React, { useMemo } from "react";
 import { Check, ChevronRight } from "lucide-react";
 import { DayData, Plan, SessionOption } from "../../../../types";
-import { toLocalDateKey } from "../../../../utils";
-
-const DAY_ABBR: Record<number, string> = {
-  0: "Mo", 1: "Tu", 2: "We", 3: "Th", 4: "Fr", 5: "Sa", 6: "Su",
-};
+import { getWeekDates, isDayDone } from "../../../../application/plans/weekRules";
+import { useT } from "../../../i18n/useI18n";
+import type { TranslationKey } from "../../../../application/i18n/translate";
 
 const WEEK_DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
 
@@ -16,21 +14,6 @@ interface WeekPlanBarProps {
   currentDate: string;
   currentSessionType: string;
   onSelectSession?: (sessionType: string) => void;
-}
-
-function getWeekDates(dateStr: string): string[] {
-  const d = new Date(dateStr + "T00:00:00");
-  const dow = d.getDay();
-  const mondayOffset = dow === 0 ? -6 : 1 - dow;
-  return Array.from({ length: 7 }, (_, i) => {
-    const date = new Date(d);
-    date.setDate(d.getDate() + mondayOffset + i);
-    return toLocalDateKey(date);
-  });
-}
-
-function isDayDone(day: DayData): boolean {
-  return [...day.warmup, ...day.main].some((item) => item.done);
 }
 
 function Pill({
@@ -50,6 +33,7 @@ function Pill({
   sessionLabel: string;
   onSelect?: () => void;
 }) {
+  const t = useT();
   const interactive = !done && Boolean(onSelect);
 
   const className = [
@@ -68,13 +52,13 @@ function Pill({
   ].join(" ");
 
   const statusText = done
-    ? "completed"
+    ? t("dash.status.completed")
     : isCurrent
-    ? "today"
+    ? t("dash.status.today")
     : isNext
-    ? "next"
+    ? t("dash.status.next")
     : isOverdue
-    ? "overdue"
+    ? t("dash.status.overdue")
     : undefined;
 
   return (
@@ -112,6 +96,7 @@ export const WeekPlanBar: React.FC<WeekPlanBarProps> = ({
   currentSessionType,
   onSelectSession,
 }) => {
+  const t = useT();
   const labelFor = (sessionType: string) =>
     sessionOptions.find((o) => o.value === sessionType)?.label ?? sessionType;
 
@@ -179,7 +164,7 @@ export const WeekPlanBar: React.FC<WeekPlanBarProps> = ({
         {allDone ? (
           <span className="inline-flex items-center gap-1 text-xs text-successText font-medium">
             <Check size={11} />
-            Week complete
+            {t("dash.weekComplete")}
           </span>
         ) : (
           scheduleSlots.map((slot, i) => (
@@ -189,7 +174,7 @@ export const WeekPlanBar: React.FC<WeekPlanBarProps> = ({
               isCurrent={!slot.done && slot.sessionType === currentSessionType}
               isNext={i === scheduleNextIndex}
               isOverdue={!slot.done && i !== scheduleNextIndex && slot.day < todayMonIdx}
-              dayLabel={DAY_ABBR[slot.day]}
+              dayLabel={t(`dash.day.${slot.day}` as TranslationKey)}
               sessionLabel={labelFor(slot.sessionType)}
               onSelect={onSelectSession ? () => onSelectSession(slot.sessionType) : undefined}
             />
@@ -212,7 +197,7 @@ export const WeekPlanBar: React.FC<WeekPlanBarProps> = ({
       {allDone ? (
         <span className="inline-flex items-center gap-1 text-xs text-successText font-medium">
           <Check size={11} />
-          Week complete
+          {t("dash.weekComplete")}
         </span>
       ) : (
         orderedSlots.map((slot, i) => (

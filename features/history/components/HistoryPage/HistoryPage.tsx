@@ -5,6 +5,8 @@ import { getProgress, fromLocalDateKey, toLocalDateKey, cn } from "../../../../u
 import { getSessionLabel } from "../../../../application/workout/sessionTypes/sessionTypeRules";
 import { WeightChart } from "../WeightChart/WeightChart";
 import { SwipeToDeleteRow } from "./SwipeToDeleteRow";
+import { useLanguage, useT } from "../../../i18n/useI18n";
+import type { TranslationKey, TranslateParams } from "../../../../application/i18n/translate";
 
 interface HistoryPageProps {
   allData: Record<string, DayData>;
@@ -113,7 +115,23 @@ function StatCard({ icon, value, label }: { icon: React.ReactNode; value: string
   );
 }
 
+// weekLabel above is pinned to English by the shared contract with the Flutter client (contract/history.contract.test.ts reads its
+// source), so the screen translates its two relative labels here and formats every other week with the active locale.
+function localizedWeekLabel(
+  weekStart: string,
+  t: (key: TranslationKey, params?: TranslateParams) => string,
+  locale: string
+): string {
+  const label = weekLabel(weekStart);
+  if (label === "This week") return t("history.thisWeek");
+  if (label === "Last week") return t("history.lastWeek");
+  return fromLocalDateKey(weekStart).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+}
+
 export function HistoryPage({ allData, onSelectDay, onDeleteDay, onBack }: HistoryPageProps) {
+  const t = useT();
+  const { language } = useLanguage();
+  const locale = language === "pt" ? "pt-BR" : "en-GB";
   const worthyDays = useMemo(
     () => Object.values(allData).filter(isWorthyDay).sort((a, b) => b.date.localeCompare(a.date)),
     [allData]
@@ -152,22 +170,22 @@ export function HistoryPage({ allData, onSelectDay, onDeleteDay, onBack }: Histo
         <button
           onClick={onBack}
           className="inline-flex items-center justify-center h-9 w-9 text-labelSecondary hover:text-label hover:bg-fill/10 rounded-full transition-colors"
-          aria-label="Back"
+          aria-label={t("history.back")}
         >
           <ArrowLeft size={18} />
         </button>
-        <h2 className="text-xl font-bold text-label">Workout History</h2>
+        <h2 className="text-xl font-bold text-label">{t("history.title")}</h2>
       </div>
 
       <div className="flex gap-3">
-        <StatCard icon={<Flame size={18} />} value={streak} label="Day streak" />
-        <StatCard icon={<Dumbbell size={18} />} value={totalWorkouts} label="Total workouts" />
-        <StatCard icon={<CalendarCheck size={18} />} value={thisWeek} label="This week" />
+        <StatCard icon={<Flame size={18} />} value={streak} label={t("history.streak")} />
+        <StatCard icon={<Dumbbell size={18} />} value={totalWorkouts} label={t("history.total")} />
+        <StatCard icon={<CalendarCheck size={18} />} value={thisWeek} label={t("history.thisWeek")} />
       </div>
 
       {hasWeightData && (
         <div className="bg-surface/60 border border-border rounded-2xl px-4 py-4 space-y-1">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-labelTertiary mb-3">Body weight</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-labelTertiary mb-3">{t("history.bodyWeight")}</p>
           <WeightChart allData={allData} />
         </div>
       )}
@@ -175,7 +193,7 @@ export function HistoryPage({ allData, onSelectDay, onDeleteDay, onBack }: Histo
       {weekGroups.length === 0 ? (
         <div className="text-center text-labelTertiary py-16">
           <Dumbbell size={36} className="mx-auto mb-3 opacity-30" />
-          <p className="text-sm">No workout history yet. Start tracking!</p>
+          <p className="text-sm">{t("history.empty")}</p>
         </div>
       ) : (
         <div className="space-y-6">
@@ -184,16 +202,16 @@ export function HistoryPage({ allData, onSelectDay, onDeleteDay, onBack }: Histo
             return (
             <div key={weekStart}>
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-labelTertiary mb-2 px-1">
-                {weekLabel(weekStart)}
+                {localizedWeekLabel(weekStart, t, locale)}
                 {weeklyVolume > 0 && (
-                  <span className="font-normal normal-case tracking-normal"> · {weeklyVolume} sets</span>
+                  <span className="font-normal normal-case tracking-normal">{t("history.sets", { n: weeklyVolume })}</span>
                 )}
               </p>
               <div className="space-y-1">
                 {days.map((day) => {
                   const pct = getProgress(day);
                   const sessionLabel = getSessionLabel(day.sessionType);
-                  const dateStr = fromLocalDateKey(day.date).toLocaleDateString("en-GB", {
+                  const dateStr = fromLocalDateKey(day.date).toLocaleDateString(locale, {
                     weekday: "short",
                     day: "numeric",
                     month: "short",
@@ -235,7 +253,7 @@ export function HistoryPage({ allData, onSelectDay, onDeleteDay, onBack }: Histo
                         type="button"
                         onClick={() => onDeleteDay(day.date)}
                         className="hidden md:flex shrink-0 items-center justify-center h-9 w-9 rounded-lg text-labelTertiary hover:text-dangerText hover:bg-red-400/10 opacity-0 group-hover:opacity-100 transition-opacity"
-                        aria-label="Delete day"
+                        aria-label={t("history.deleteDay")}
                         tabIndex={-1}
                       >
                         <Trash2 size={14} />

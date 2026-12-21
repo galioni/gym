@@ -1,4 +1,5 @@
 import { RefreshCw } from "lucide-react";
+import { useT } from "../features/i18n/useI18n";
 
 interface UpdateBannerProps {
   visible: boolean;
@@ -6,6 +7,7 @@ interface UpdateBannerProps {
 }
 
 export function UpdateBanner({ visible, onUpdate }: UpdateBannerProps) {
+  const t = useT();
   if (!visible) return null;
 
   return (
@@ -16,14 +18,14 @@ export function UpdateBanner({ visible, onUpdate }: UpdateBannerProps) {
     >
       <span className="inline-flex items-center gap-2">
         <RefreshCw size={13} className="shrink-0" aria-hidden="true" />
-        A new version of Daily Grind is ready. Your data is saved on this device.
+        {t("banner.update")}
       </span>
       <button
         type="button"
         onClick={onUpdate}
         className="rounded-full bg-primary px-3 py-1 font-semibold text-onPrimary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
-        Update now
+        {t("banner.updateNow")}
       </button>
     </div>
   );

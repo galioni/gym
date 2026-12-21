@@ -66,6 +66,8 @@ Application logic depends on repository interfaces; storage details stay in infr
 
 ## Features
 
+- **iPhone-first shell** — below 768 px the app has a bottom tab bar (Today, Plan, Progress, You). Today shows the day's session with one Start button, and Start opens the workout full screen (the browser or PWA back gesture closes it). From 768 px up the original desktop dashboard is unchanged
+- **Language and theme** — English by default, Portuguese (pt-BR) from You → Language; the choice is stored on the device (`dg-lang`), with no auto-detection. The default theme is dark; a saved Light, Dark or System choice is always respected
 - **AI onboarding** — wizard on first login generates a personalised training plan with AI (Gemini by default; Pro can choose Claude or ChatGPT); questions cover goal, experience, days/week, equipment, session duration, and optional body-focus areas (multi-select: chest, back, shoulders, arms, core, legs, glutes, full body, cardio)
 - **Regenerate plan** — Settings → AI Plan → Regenerate reruns the wizard at any time
 - **Custom session types** — add, rename, and delete session types from the template editor

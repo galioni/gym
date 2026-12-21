@@ -2,7 +2,7 @@ export type ThemePreference = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
 
 export const THEME_STORAGE_KEY = "dg-theme";
-export const DEFAULT_THEME_PREFERENCE: ThemePreference = "light";
+export const DEFAULT_THEME_PREFERENCE: ThemePreference = "dark";
 
 const THEME_ATTRIBUTE: Record<ResolvedTheme, string> = {
   light: "apple-light",
@@ -11,22 +11,8 @@ const THEME_ATTRIBUTE: Record<ResolvedTheme, string> = {
 
 const BROWSER_CHROME: Record<ResolvedTheme, { themeColor: string; statusBar: string }> = {
   light: { themeColor: "#F2F2F7", statusBar: "default" },
-  dark: { themeColor: "#0f172a", statusBar: "black-translucent" },
+  dark: { themeColor: "#0B0F14", statusBar: "black-translucent" },
 };
-
-const FONTS_LINK_ID = "dg-fonts";
-
-/** The editorial (dark) theme's webfonts; light uses the system font stack and loads none. */
-function ensureDarkFonts(): void {
-  if (document.getElementById(FONTS_LINK_ID)) return;
-  const href = document.querySelector('meta[name="dg-dark-fonts"]')?.getAttribute("content");
-  if (!href) return;
-  const link = document.createElement("link");
-  link.id = FONTS_LINK_ID;
-  link.rel = "stylesheet";
-  link.href = href;
-  document.head.appendChild(link);
-}
 
 export function isThemePreference(value: unknown): value is ThemePreference {
   return value === "light" || value === "dark" || value === "system";
@@ -51,7 +37,6 @@ export function applyTheme(preference: ThemePreference): ResolvedTheme {
   const resolved = resolveTheme(preference);
   const chrome = BROWSER_CHROME[resolved];
   document.documentElement.setAttribute("data-theme", THEME_ATTRIBUTE[resolved]);
-  if (resolved === "dark") ensureDarkFonts();
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", chrome.themeColor);
   document
     .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')

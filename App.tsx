@@ -1,11 +1,21 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Header } from "./components/Header";
 import { StickyFooter } from "./components/StickyFooter";
+import { AppPage, TabBar } from "./components/TabBar";
+import { X } from "lucide-react";
+import { scheduledSessionFor } from "./application/plans/weekRules";
+import { useT } from "./features/i18n/useI18n";
+import { useWorkoutOverlay } from "./features/app-shell/useWorkoutOverlay";
+import { shouldShowStickyFooter } from "./features/app-shell/shellRules";
+import { TodayScreen } from "./features/today/TodayScreen";
+import { PlanScreen } from "./features/plan/PlanScreen";
+import { buildTodayModel } from "./features/today/todayModel";
+import { useMediaQuery } from "./features/app-shell/useMediaQuery";
 import { useWorkoutTracker } from "./features/workout/state/useWorkoutTracker";
 import { QASmokePanel } from "./features/qa/components/QASmokePanel/QASmokePanel";
 import { useTemplates } from "./features/templates/state/useTemplates";
-import { GeneratedPlanMeta, PlanParams, SessionType, WeekDay } from "./types";
-import { toLocalDateKey } from "./utils";
+import { GeneratedPlanMeta, PlanParams, SessionType } from "./types";
+import { toLocalDateKey, getProgress } from "./utils";
 import { createWorkoutServices } from "./infrastructure/workout/factory/createWorkoutServices";
 import { useSyncSettings } from "./features/sync/state/useSyncSettings";
 import { useAutoSync, useCrossTabReload } from "./features/sync/state/useAutoSync";
@@ -120,16 +130,14 @@ function App() {
     () => plans.find((p) => p.id === activePlanId) ?? null,
     [plans, activePlanId]
   );
-  // Auto-set session type from plan schedule when starting a fresh day
+  // Auto-set session type from plan schedule when starting a fresh day (today only)
   useEffect(() => {
     if (!activePlan?.schedule || !isLoaded) return;
     if (allSessionOptions.length === 0) return; // nothing to schedule
     if (allData[currentDate] !== undefined) return; // day already has data — respect user's choice
     const today = toLocalDateKey(new Date());
-    if (currentDate !== today) return; // only auto-set for today
-    const dow = new Date().getDay();
-    const monIdx = (dow === 0 ? 6 : dow - 1) as WeekDay;
-    const scheduled = activePlan.schedule[monIdx];
+    if (currentDate !== today) return; // only today: viewing another day must not write a record
+    const scheduled = scheduledSessionFor(activePlan, currentDate);
     if (!scheduled) return;
     changeSessionType(scheduled);
   }, [currentDate, activePlan, allData, isLoaded, changeSessionType, allSessionOptions]);
@@ -138,8 +146,17 @@ function App() {
     if (!activePlan || activePlan.sessionIds.length === 0) return allSessionOptions;
     return allSessionOptions.filter((o) => activePlan.sessionIds.includes(o.value));
   }, [allSessionOptions, activePlan]);
+
+  const todayModel = useMemo(
+    () => buildTodayModel({ currentDate, currentDay, plan: activePlan ?? undefined, templates, sessionOptions, allData }),
+    [currentDate, currentDay, activePlan, templates, sessionOptions, allData]
+  );
   const [stickyFooterHeight, setStickyFooterHeight] = useState(124);
-  const [page, setPage] = useState<"dashboard" | "settings" | "history">("dashboard");
+  const [page, setPage] = useState<AppPage>("dashboard");
+  const isMobile = useMediaQuery("(max-width: 767px)");
+  const t = useT();
+  const overlay = useWorkoutOverlay();
+  const inWorkout = isMobile && page === "dashboard" && overlay.open;
   const [activeTimer, setActiveTimer] = useState<{ section: "warmup" | "main"; scrollTo: () => void } | null>(null);
   const [timerRunning, setTimerRunning] = useState({ warmup: false, main: false });
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
@@ -210,24 +227,24 @@ function App() {
   const handleSyncConflicts = useCallback(() => {
     showToast({
       tone: "info",
-      title: "Sync needs your attention",
-      description: "The same day was changed on two devices. Choose which version to keep.",
+      title: t("app.sync.title"),
+      description: t("app.sync.body"),
       durationMs: 10000,
-      action: { label: "Review", onClick: () => setPage("settings") },
+      action: { label: t("app.sync.review"), onClick: () => setPage("settings") },
     });
-  }, [showToast]);
+  }, [showToast, t]);
   const handleStorageLimit = useCallback(
     (message: string) => {
       const onFreePlan = !isLoadingSubscription && subscription.plan === "free";
       showToast({
         tone: "error",
-        title: "Cloud storage limit reached",
-        description: onFreePlan ? `${message} Pro raises the limits.` : message,
+        title: t("app.limit.title"),
+        description: onFreePlan ? t("app.limit.proRaises", { message }) : message,
         durationMs: 15000,
-        ...(onFreePlan ? { action: { label: "Upgrade to Pro", onClick: () => void startCheckout().catch(() => undefined) } } : {}),
+        ...(onFreePlan ? { action: { label: t("settings.upgradePro"), onClick: () => void startCheckout().catch(() => undefined) } } : {}),
       });
     },
-    [showToast, isLoadingSubscription, subscription.plan, startCheckout]
+    [showToast, isLoadingSubscription, subscription.plan, startCheckout, t]
   );
   // Two places can notice the mismatch (at sign-in, and the automatic sync); only one question may be open.
   const ownerPromptOpenRef = useRef(false);
@@ -235,11 +252,10 @@ function App() {
     if (ownerPromptOpenRef.current) return;
     ownerPromptOpenRef.current = true;
     const switchAccount = await confirm({
-      title: "Another account's data is on this device",
-      description:
-        "Nothing is synced until you choose, so the two accounts stay separate. Switching removes the other account's workouts from this browser (they remain in that account's cloud if they were synced).",
-      confirmLabel: "Switch to this account",
-      cancelLabel: "Sign out",
+      title: t("app.owner.title"),
+      description: t("app.owner.body"),
+      confirmLabel: t("app.owner.switch"),
+      cancelLabel: t("app.owner.signOut"),
       tone: "danger",
     });
     ownerPromptOpenRef.current = false;
@@ -249,7 +265,7 @@ function App() {
     } else {
       await signOut();
     }
-  }, [confirm, signOut, userId]);
+  }, [confirm, signOut, userId, t]);
   useSyncOwnerPrompt(userId, () => void handleOwnerMismatch());
 
   // The Free plan syncs once every 30 days, by hand. Read again after every sync so the screen shows the next date.
@@ -295,55 +311,57 @@ function App() {
     () =>
       ({
         "--sticky-footer-height": `${stickyFooterHeight}px`,
+        // Room for the fixed bottom tab bar (mobile only) and the iPhone home indicator.
+        paddingBottom: isMobile && !inWorkout ? "calc(env(safe-area-inset-bottom) + 4.5rem)" : undefined,
       }) as React.CSSProperties,
-    [stickyFooterHeight]
+    [stickyFooterHeight, isMobile, inWorkout]
   );
 
   const handleClearDay = useCallback(async () => {
     const confirmed = await confirm({
-      title: "Clear all day data?",
-      description: "This removes workout entries, notes, and checks for the selected day.",
-      confirmLabel: "Clear Day",
-      cancelLabel: "Cancel",
+      title: t("app.clear.title"),
+      description: t("app.clear.body"),
+      confirmLabel: t("app.clear.confirm"),
+      cancelLabel: t("common.cancel"),
       tone: "danger",
     });
     if (!confirmed) {
       return;
     }
     clearCurrentDay();
-    showToast({ tone: "success", title: "Day cleared" });
-  }, [clearCurrentDay, confirm, showToast]);
+    showToast({ tone: "success", title: t("app.clear.done") });
+  }, [clearCurrentDay, confirm, showToast, t]);
 
   const handleDuplicatePreviousDayNotesAndWeight = useCallback(() => {
     const duplicated = duplicatePreviousDayNotesAndWeight();
     if (!duplicated) {
       showToast({
         tone: "info",
-        title: "Nothing to duplicate",
-        description: "No previous day notes or weight were found.",
+        title: t("app.dup.nothing"),
+        description: t("app.dup.nothingBody"),
       });
       return;
     }
-    showToast({ tone: "success", title: "Previous notes and weight duplicated" });
-  }, [duplicatePreviousDayNotesAndWeight, showToast]);
+    showToast({ tone: "success", title: t("app.dup.done") });
+  }, [duplicatePreviousDayNotesAndWeight, showToast, t]);
 
   const handleDeleteItem = useCallback(
     async (section: "warmup" | "main", id: string) => {
       const confirmed = await confirm({
-        title: "Remove exercise?",
-        description: "This action removes the item from your current workout list.",
-        confirmLabel: "Delete",
-        cancelLabel: "Cancel",
+        title: t("app.item.title"),
+        description: t("app.item.body"),
+        confirmLabel: t("common.delete"),
+        cancelLabel: t("common.cancel"),
         tone: "danger",
       });
       if (!confirmed) {
         return false;
       }
       deleteItem(section, id);
-      showToast({ tone: "info", title: "Exercise removed" });
+      showToast({ tone: "info", title: t("app.item.removed") });
       return true;
     },
-    [confirm, deleteItem, showToast]
+    [confirm, deleteItem, showToast, t]
   );
 
   // Warn before unload if a debounced save is still in flight
@@ -361,22 +379,18 @@ function App() {
       const isInUse = usedSessionTypes.has(sessionType);
       const label = getSessionLabel(sessionType);
       const confirmed = await confirm({
-        title: isInUse
-          ? `"${label}" is used in your workout history`
-          : `Delete "${label}"?`,
-        description: isInUse
-          ? "Those days will keep their data but their session label will show as unknown. Delete anyway?"
-          : "This removes the session type and its template. Existing workout days are not affected.",
-        confirmLabel: "Delete",
-        cancelLabel: "Cancel",
+        title: isInUse ? t("app.session.inUse", { label }) : t("app.session.delete", { label }),
+        description: isInUse ? t("app.session.inUseBody") : t("app.session.deleteBody"),
+        confirmLabel: t("common.delete"),
+        cancelLabel: t("common.cancel"),
         tone: "danger",
       });
       if (!confirmed) {
-        return { status: "error" as const, message: "Cancelled." };
+        return { status: "error" as const, message: t("app.cancelled") };
       }
       return removeSessionType(sessionType);
     },
-    [confirm, removeSessionType, usedSessionTypes]
+    [confirm, removeSessionType, usedSessionTypes, t]
   );
 
   const closeShortcutsModal = useCallback(() => setShowShortcutsModal(false), []);
@@ -392,11 +406,10 @@ function App() {
 
   const handleRegeneratePlan = useCallback(async () => {
     const confirmed = await confirm({
-      title: "Replace all session templates?",
-      description:
-        "This will overwrite every session template with a new AI-generated plan. Your current exercises and customisations will be permanently lost.",
-      confirmLabel: "Continue",
-      cancelLabel: "Cancel",
+      title: t("app.regen.title"),
+      description: t("app.regen.body"),
+      confirmLabel: t("common.continue"),
+      cancelLabel: t("common.cancel"),
       tone: "danger",
     });
     if (!confirmed) return;
@@ -406,7 +419,7 @@ function App() {
     localStorage.removeItem(ONBOARDING_STORAGE_KEY);
     setHasOnboarded(false);
     setPage("dashboard");
-  }, [confirm]);
+  }, [confirm, t]);
 
   const handleCreateFirstSession = useCreateFirstSession({ addSessionType, setCurrentDate });
 
@@ -451,9 +464,31 @@ function App() {
     );
   }
 
+  const dashboardContent = (
+    <DashboardContent
+      currentDay={currentDay}
+      timerRunning={timerRunning}
+      onTimerRunningChange={handleTimerRunningChange}
+      onToggleItem={toggleItem}
+      onDeleteItem={handleDeleteItem}
+      onUpdateDay={updateDay}
+      onUpdateDayDebounced={updateDayDebounced}
+      onActiveTimerChange={setActiveTimer}
+      currentDate={currentDate}
+      sessionOptions={sessionOptions}
+      sessionVideoUrl={templates[currentDay.sessionType]?.videoUrl}
+      activePlan={activePlan}
+      allData={allData}
+      onSelectSessionType={changeSessionType}
+      hasSessions={hasSessions}
+      onCreateFirstSession={handleCreateFirstSession}
+      onGenerateWithAi={handleGenerateWithAi}
+    />
+  );
+
   return (
     <div className="min-h-screen bg-background text-label" style={appShellStyle}>
-      <Header
+      {!inWorkout && <Header
         currentDate={currentDate}
         onDateChange={(event) => setCurrentDate(event.target.value)}
         sessionType={currentDay.sessionType}
@@ -468,32 +503,58 @@ function App() {
         onUpgrade={!isLoadingSubscription && subscription.plan === "free" ? () => void startCheckout() : undefined}
         syncStatus={syncStatus}
         hasSessions={hasSessions}
-      />
+      />}
       <OfflineBanner />
       <UpdateBanner visible={updateAvailable} onUpdate={applyUpdate} />
 
-      {page === "dashboard" && (
-        <DashboardContent
-          currentDay={currentDay}
-          timerRunning={timerRunning}
-          onTimerRunningChange={handleTimerRunningChange}
-          onToggleItem={toggleItem}
-          onDeleteItem={handleDeleteItem}
-          onUpdateDay={updateDay}
-          onUpdateDayDebounced={updateDayDebounced}
-          onActiveTimerChange={setActiveTimer}
+      {page === "dashboard" && !isMobile && dashboardContent}
+
+      {page === "dashboard" && isMobile && !overlay.open && (
+        <TodayScreen
+          model={todayModel}
           currentDate={currentDate}
-          onDateChange={(event) => setCurrentDate(event.target.value)}
+          sessionType={currentDay.sessionType}
           sessionOptions={sessionOptions}
-          onSessionTypeChange={(event) => changeSessionType(event.target.value as SessionType)}
-          onJumpToday={jumpToToday}
-          sessionVideoUrl={templates[currentDay.sessionType]?.videoUrl}
-          activePlan={activePlan}
-          allData={allData}
-          onSelectSessionType={changeSessionType}
+          progress={getProgress(currentDay)}
           hasSessions={hasSessions}
+          onStart={overlay.openWorkout}
+          onDateChange={setCurrentDate}
+          onSessionChange={changeSessionType}
+          onJumpToday={jumpToToday}
+          onSelectUpcoming={setCurrentDate}
           onCreateFirstSession={handleCreateFirstSession}
           onGenerateWithAi={handleGenerateWithAi}
+        />
+      )}
+
+      {inWorkout && (
+        <>
+          <div className="sticky top-0 z-40 flex items-center gap-2 border-b border-border bg-background/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur">
+            <button
+              type="button"
+              onClick={overlay.closeWorkout}
+              aria-label={t("common.close")}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-labelSecondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+            >
+              <X size={22} aria-hidden="true" />
+            </button>
+            <p className="truncate text-base font-bold">{todayModel.label}</p>
+          </div>
+          {dashboardContent}
+        </>
+      )}
+
+      {page === "plan" && (
+        <PlanScreen
+          plan={activePlan ?? undefined}
+          currentDate={currentDate}
+          sessionOptions={sessionOptions}
+          allData={allData}
+          onSelectDay={(date) => {
+            setCurrentDate(date);
+            setPage("dashboard");
+          }}
+          onManagePlans={() => setPage("settings")}
         />
       )}
 
@@ -504,7 +565,7 @@ function App() {
             onSelectDay={(dateKey) => { setCurrentDate(dateKey); setPage("dashboard"); }}
             onDeleteDay={(dateKey) => {
               deleteDay(dateKey);
-              showToast({ tone: "info", title: "Day removed from history" });
+              showToast({ tone: "info", title: t("app.history.removed") });
             }}
             onBack={() => setPage("dashboard")}
           />
@@ -550,7 +611,7 @@ function App() {
         </React.Suspense>
       )}
 
-      {page === "dashboard" && hasSessions && (
+      {shouldShowStickyFooter({ page, hasSessions, isMobile, inWorkout }) && (
         <StickyFooter
           day={currentDay}
           isSaving={isSaving}
@@ -559,6 +620,8 @@ function App() {
           activeTimer={activeTimer}
         />
       )}
+
+      {isMobile && !inWorkout && <TabBar active={page} onSelect={setPage} />}
 
       {isQAMode && <QASmokePanel />}
 

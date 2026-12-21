@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { DayData } from "../../../../types";
 import { fromLocalDateKey } from "../../../../utils";
+import { useLanguage, useT } from "../../../i18n/useI18n";
 
 // Applied through style (not SVG attributes) so they follow the active theme's primary token.
 const PRIMARY = "rgb(var(--color-primary))";
@@ -24,6 +25,8 @@ interface WeightChartProps {
 }
 
 export function WeightChart({ allData }: WeightChartProps) {
+  const t = useT();
+  const { language } = useLanguage();
   const entries = useMemo<WeightEntry[]>(() => {
     return Object.values(allData)
       .flatMap((day) => {
@@ -37,7 +40,7 @@ export function WeightChart({ allData }: WeightChartProps) {
   if (entries.length === 0) {
     return (
       <p className="text-xs text-labelTertiary text-center py-3">
-        No weight logged yet — add your weight in the daily tracker.
+        {t("weight.empty")}
       </p>
     );
   }
@@ -46,7 +49,7 @@ export function WeightChart({ allData }: WeightChartProps) {
   const first = entries[0];
 
   const formatDate = (d: string) =>
-    fromLocalDateKey(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    fromLocalDateKey(d).toLocaleDateString(language === "pt" ? "pt-BR" : "en-GB", { day: "numeric", month: "short" });
 
   if (entries.length === 1) {
     return (

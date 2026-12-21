@@ -2,6 +2,7 @@ import React, { useRef, useCallback } from "react";
 import { WorkoutSection } from "../../../../components/WorkoutSection";
 import { DailyCheckCard } from "../../../workout/components/DailyCheckCard/DailyCheckCard";
 import { DayData } from "../../../../types";
+import { useT } from "../../../i18n/useI18n";
 
 interface DashboardWorkoutGridProps {
   currentDay: DayData;
@@ -24,6 +25,7 @@ export const DashboardWorkoutGrid: React.FC<DashboardWorkoutGridProps> = ({
   onUpdateDayDebounced,
   onActiveTimerChange,
 }) => {
+  const t = useT();
   const warmupRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
 
@@ -57,7 +59,7 @@ export const DashboardWorkoutGrid: React.FC<DashboardWorkoutGridProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
         <div ref={warmupRef} className="motion-rise motion-delay-1">
           <WorkoutSection
-            title="Warm-up"
+            title={t("dash.warmup")}
             items={currentDay.warmup}
             timerMs={currentDay.warmupTimerMs}
             initialTimerRunning={timerRunning?.warmup}
@@ -72,7 +74,7 @@ export const DashboardWorkoutGrid: React.FC<DashboardWorkoutGridProps> = ({
 
         <div ref={mainRef} className="motion-rise motion-delay-2">
           <WorkoutSection
-            title="Main Session"
+            title={t("dash.mainSession")}
             items={currentDay.main}
             timerMs={currentDay.mainTimerMs}
             initialTimerRunning={timerRunning?.main}

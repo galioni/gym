@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowLeft, Sparkles, Trash2 } from "lucide-react";
+import { ArrowLeft, LogOut, Sparkles, Trash2 } from "lucide-react";
 import { TemplateEditor } from "../../../templates/components/TemplateEditor/TemplateEditor";
 import { SyncSettingsPanel } from "../../../sync/components/SyncSettingsPanel/SyncSettingsPanel";
 import { PlansEditor } from "../../../plans/components/PlansEditor/PlansEditor";
@@ -17,6 +17,8 @@ import {
 import { ExerciseLibraryEntry } from "../../../../application/workout/exerciseLibrary";
 import { AiProviderSelector } from "../AiProviderSelector";
 import { ThemeSelector } from "../ThemeSelector";
+import { LanguageSelector } from "../LanguageSelector";
+import { useLanguage, useT } from "../../../i18n/useI18n";
 import { useAuthSession } from "../../../auth/hooks/useAuthSession";
 import { useFeedback } from "../../../feedback/hooks/useFeedback";
 import { useSubscription } from "../../../billing/hooks/useSubscription";
@@ -106,17 +108,18 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   onSetActivePlan,
   exerciseLibrary,
 }) => {
-  const { signOut, session } = useAuthSession();
+  const t = useT();
+  const { language } = useLanguage();
+  const { signOut, session, isWorking: isSigningOut } = useAuthSession();
   const { confirm, showToast } = useFeedback();
   const { subscription, isLoading: isSubscriptionLoading, fetchError: subscriptionFetchError, startCheckout, openBillingPortal } = useSubscription();
 
   const handleDeleteAllData = async () => {
     const confirmed = await confirm({
-      title: "Delete account and all data?",
-      description:
-        "This permanently removes your account, all workout history, templates, and cloud sync data. You will be signed out. This cannot be undone.",
-      confirmLabel: "Delete everything",
-      cancelLabel: "Cancel",
+      title: t("settings.confirm.title"),
+      description: t("settings.confirm.body"),
+      confirmLabel: t("settings.confirm.confirm"),
+      cancelLabel: t("common.cancel"),
       tone: "danger",
     });
     if (!confirmed) return;
@@ -139,14 +142,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         });
         if (!response.ok) {
           const body = await response.json().catch(() => ({})) as { error?: string };
-          throw new Error(body.error ?? "Server deletion failed");
+          throw new Error(body.error ?? t("settings.serverDeletionFailed"));
         }
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Unknown error";
+        const message = error instanceof Error ? error.message : t("settings.unknownError");
         showToast({
           tone: "error",
-          title: "Server data deletion failed",
-          description: `Local data cleared. Server error: ${message}. Contact support if cloud data persists.`,
+          title: t("settings.deleteFailed"),
+          description: t("settings.deleteFailedBody", { message }),
         });
       }
     }
@@ -159,15 +162,25 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-2 text-sm text-labelSecondary hover:text-label transition-colors"
+        className="hidden md:inline-flex items-center gap-2 text-sm text-labelSecondary hover:text-label transition-colors"
       >
         <ArrowLeft size={16} />
-        Back
+        {t("settings.back")}
       </button>
 
-      <Card title="Appearance">
+      <Card title={t("settings.appearance")}>
         <ThemeSelector />
       </Card>
+
+      <Card title={t("settings.language")}>
+        <LanguageSelector />
+      </Card>
+
+      {/* The mobile header no longer carries a menu, so signing out lives here. */}
+      <Button variant="secondary" className="w-full gap-2 md:hidden" onClick={() => void signOut()} disabled={isSigningOut}>
+        <LogOut size={16} aria-hidden="true" />
+        {t("header.signOut")}
+      </Button>
 
       <TemplateEditor
         templates={templates}
@@ -184,10 +197,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       />
 
       {/* Plans */}
-      <Card title="Plans">
+      <Card title={t("settings.plans")}>
         <div className="text-xs text-labelTertiary mb-3">
-          Group sessions into named plans. Activate a plan to filter the session dropdown in the header.
-          Sessions are shared — the same session can belong to multiple plans.
+          {t("settings.plansHelp")}
         </div>
         <PlansEditor
           plans={plans}
@@ -201,29 +213,29 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       </Card>
 
       {/* Subscription */}
-      <Card title="Subscription">
+      <Card title={t("settings.subscription")}>
         {isSubscriptionLoading ? (
-          <div className="text-sm text-labelSecondary">Loading...</div>
+          <div className="text-sm text-labelSecondary">{t("settings.loading")}</div>
         ) : subscriptionFetchError ? (
-          <div className="text-sm text-labelSecondary">Could not load subscription status. Please refresh and try again.</div>
+          <div className="text-sm text-labelSecondary">{t("settings.subscriptionError")}</div>
         ) : subscription.plan === "pro" ? (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-sm font-semibold text-label">Pro</div>
+                <div className="text-sm font-semibold text-label">{t("settings.pro")}</div>
                 {subscription.currentPeriodEnd && (
                   <div className="text-xs text-labelSecondary mt-0.5">
-                    Renews {new Date(subscription.currentPeriodEnd).toLocaleDateString()}
+                    {t("settings.renews", { date: new Date(subscription.currentPeriodEnd).toLocaleDateString(language === "pt" ? "pt-BR" : undefined) })}
                   </div>
                 )}
               </div>
               {subscription.source === "apple" || subscription.source === "google" ? (
                 <div className="text-xs text-labelSecondary text-right max-w-[11rem]">
-                  Billed through {subscription.source === "apple" ? "the App Store" : "Google Play"}. Manage it in your {subscription.source === "apple" ? "Apple ID" : "Play Store"} subscription settings.
+                  {subscription.source === "apple" ? t("settings.billedApple") : t("settings.billedGoogle")}
                 </div>
               ) : (
-                <Button variant="secondary" size="sm" onClick={() => void openBillingPortal().catch(() => showToast({ tone: "error", title: "Could not open billing portal. Try again." }))}>
-                  Manage subscription
+                <Button variant="secondary" size="sm" onClick={() => void openBillingPortal().catch(() => showToast({ tone: "error", title: t("settings.billingPortalError") }))}>
+                  {t("settings.manageSubscription")}
                 </Button>
               )}
             </div>
@@ -232,10 +244,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         ) : (
           <div className="space-y-3">
             <div className="text-sm text-labelSecondary">
-              You're on the <span className="font-semibold text-label">free plan</span>. {freePlanSummary()}
+              {t("settings.freePlanBefore")}<span className="font-semibold text-label">{t("settings.freePlanName")}</span>. {freePlanSummary()}
             </div>
-            <Button variant="primary" size="sm" className="gap-2" onClick={() => void startCheckout().catch(() => showToast({ tone: "error", title: "Could not start checkout. Try again." }))}>
-              Upgrade to Pro
+            <Button variant="primary" size="sm" className="gap-2" onClick={() => void startCheckout().catch(() => showToast({ tone: "error", title: t("settings.checkoutError") }))}>
+              {t("settings.upgradePro")}
             </Button>
           </div>
         )}
@@ -256,7 +268,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       />
 
       {/* AI Plan */}
-      <Card title="AI Plan">
+      <Card title={t("settings.aiPlan")}>
         <AiProviderSelector />
         {planMeta && (
           <div className="space-y-2 mb-3">
@@ -272,9 +284,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             {[
               planParams.goal.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()),
               planParams.experience.replace(/^./, (c) => c.toUpperCase()),
-              `${planParams.daysPerWeek} days/week`,
+              t("settings.daysPerWeek", { n: planParams.daysPerWeek }),
               planParams.equipment.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()),
-              `${planParams.duration} min`,
+              t("settings.minutes", { n: planParams.duration }),
               ...(planParams.bodyFocus.length > 0
                 ? [planParams.bodyFocus.map((f) => f.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())).join(", ")]
                 : []),
@@ -283,18 +295,18 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         )}
         <div className="flex items-center justify-between gap-4">
           <div>
-            <div className="text-sm text-labelSecondary">Regenerate your AI workout plan</div>
-            <div className="text-xs text-labelTertiary mt-0.5">Answer a few questions and Claude will build a personalised set of session templates from scratch. This replaces your existing templates.</div>
+            <div className="text-sm text-labelSecondary">{t("settings.regenerateTitle")}</div>
+            <div className="text-xs text-labelTertiary mt-0.5">{t("settings.regenerateBody")}</div>
           </div>
           <Button variant="secondary" size="sm" className="gap-2 shrink-0" onClick={onRegeneratePlan}>
             <Sparkles size={14} />
-            Regenerate
+            {t("settings.regenerate")}
           </Button>
         </div>
       </Card>
 
       {/* Data */}
-      <Card title="Data">
+      <Card title={t("settings.data")}>
         <div className="space-y-3">
           <div>
             <Button
@@ -304,19 +316,19 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               onClick={() => void handleDeleteAllData()}
             >
               <Trash2 size={14} />
-              Delete account and all data
+              {t("settings.deleteAll")}
             </Button>
             <p className="mt-2 text-xs text-labelTertiary text-center">
-              Permanently deletes your account, all workout history, templates, and cloud data. Cannot be undone.
+              {t("settings.deleteAllHint")}
             </p>
           </div>
         </div>
       </Card>
 
       <p className="text-center text-xs text-labelTertiary">
-        <a href="/terms" target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">Terms of Use</a>
+        <a href="/terms" target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">{t("settings.terms")}</a>
         {" · "}
-        <a href="/privacy" target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">Privacy Policy</a>
+        <a href="/privacy" target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">{t("settings.privacy")}</a>
       </p>
 
     </main>

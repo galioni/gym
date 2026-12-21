@@ -62,3 +62,4 @@ blob-report/
 playwright/.cache/
 .env*
 .vercel
+.superpowers/

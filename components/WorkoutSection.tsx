@@ -4,6 +4,7 @@ import { WorkoutItem } from '../types';
 import { Card } from './ui/Card';
 import { Timer } from './Timer';
 import { cn, vibrate } from '../utils';
+import { useT } from '../features/i18n/useI18n';
 
 interface WorkoutSectionProps {
   title: string;
@@ -25,6 +26,7 @@ const SwipeableWorkoutItem: React.FC<{
   onToggle: (id: string, done: boolean) => void;
   onDelete: (id: string) => Promise<boolean>;
 }> = memo(({ item, onToggle, onDelete }) => {
+  const t = useT();
   const [showDescription, setShowDescription] = useState(false);
   const [translateX, setTranslateX] = useState(0);
   const [animate, setAnimate] = useState(false);
@@ -99,7 +101,7 @@ const SwipeableWorkoutItem: React.FC<{
           )}
         >
           <Trash2 size={16} />
-          Delete
+          {t('workout.delete')}
         </button>
       </div>
 
@@ -107,7 +109,7 @@ const SwipeableWorkoutItem: React.FC<{
         <button
           type="button"
           onClick={() => void handleDeleteClick()}
-          aria-label={`Delete ${item.text}`}
+          aria-label={t('workout.deleteItem', { name: item.text })}
           className="absolute top-2 right-2 hidden md:group-hover:flex items-center justify-center h-7 w-7 rounded-lg text-labelTertiary hover:text-dangerText hover:bg-red-400/10 transition-colors z-20"
         >
           <Trash2 size={13} />
@@ -167,7 +169,7 @@ const SwipeableWorkoutItem: React.FC<{
                 onClick={(e) => { e.preventDefault(); setShowDescription((prev) => !prev); }}
                 className="mt-1.5 flex items-center gap-1 text-[11px] text-labelTertiary hover:text-labelSecondary transition-colors"
               >
-                How to
+                {t('workout.howTo')}
                 <ChevronDown size={10} className={`transition-transform ${showDescription ? "rotate-180" : ""}`} />
               </button>
               {showDescription && (
@@ -186,7 +188,7 @@ const SwipeableWorkoutItem: React.FC<{
               className="pointer-events-auto mt-1.5 inline-flex items-center gap-1 text-xs text-dangerText/70 hover:text-dangerText transition-colors"
             >
               <Youtube size={12} />
-              Watch video
+              {t('workout.watchVideo')}
             </a>
           )}
         </div>
@@ -209,6 +211,7 @@ export const WorkoutSection: React.FC<WorkoutSectionProps> = ({
   onTimerRunningChange,
   headerExtra
 }) => {
+  const t = useT();
   return (
     <Card
       title={title}
@@ -223,8 +226,8 @@ export const WorkoutSection: React.FC<WorkoutSectionProps> = ({
       <div className="flex-1 mb-6">
         {items.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-labelTertiary border-2 border-dashed border-border rounded-2xl bg-background/35">
-            <div className="text-sm font-medium">No exercises yet</div>
-            <div className="text-xs opacity-60 mt-1.5 text-center px-4">Use <span className="font-semibold text-labelSecondary">Load</span> to apply a template, or go to <span className="font-semibold text-labelSecondary">Settings → Templates</span> to build one</div>
+            <div className="text-sm font-medium">{t('workout.empty')}</div>
+            <div className="text-xs opacity-60 mt-1.5 text-center px-4">{t('workout.emptyHintBefore')}<span className="font-semibold text-labelSecondary">{t('workout.emptyLoad')}</span>{t('workout.emptyHintMiddle')}<span className="font-semibold text-labelSecondary">{t('workout.emptySettingsPath')}</span>{t('workout.emptyHintAfter')}</div>
           </div>
         ) : (
           items.map((item) => (
@@ -240,12 +243,12 @@ export const WorkoutSection: React.FC<WorkoutSectionProps> = ({
 
       <div className="mt-auto">
         <label className="text-xs text-labelSecondary font-bold mb-2 block uppercase tracking-[0.16em] pl-1">
-          Session Notes
+          {t('workout.sessionNotes')}
         </label>
         <textarea
           value={notes}
           onChange={(e) => onUpdateNotes(e.target.value)}
-          placeholder="Log weights, feelings, or adjustments..."
+          placeholder={t('workout.notesPlaceholder')}
           className="w-full bg-background/40 border border-border rounded-2xl p-4 text-sm text-label placeholder:text-labelTertiary focus:ring-2 focus:ring-primary/50 focus:border-transparent outline-none resize-none h-24 transition-all"
         />
       </div>
