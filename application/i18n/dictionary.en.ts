@@ -2,6 +2,8 @@
  * English is the source of truth: every key lives here, and `TranslationKey` is derived from it.
  * Placeholders look like {name}. Portuguese lives in dictionary.pt.ts and may lag behind (it falls back to this).
  */
+import { enScreens } from "./dictionary.en.screens";
+
 export const en = {
   "tab.today": "Today",
   "tab.plan": "Plan",
@@ -218,4 +220,5 @@ export const en = {
   "progress.trend": "Top weight per session: {name}",
   "progress.pr": "PR",
   "progress.allDays": "All days",
+  ...enScreens,
 } as const;

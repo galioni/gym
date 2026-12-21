@@ -1,4 +1,5 @@
 import type { TranslationKey } from "./translate";
+import { ptScreens } from "./dictionary.pt.screens";
 
 /** Brazilian Portuguese. Partial on purpose: a missing key falls back to English. */
 export const pt: Partial<Record<TranslationKey, string>> = {
@@ -217,4 +218,5 @@ export const pt: Partial<Record<TranslationKey, string>> = {
   "progress.trend": "Maior carga por sessão: {name}",
   "progress.pr": "Recorde",
   "progress.allDays": "Todos os dias",
+  ...ptScreens,
 };
