@@ -130,6 +130,8 @@ function App() {
     pruneRestorePoints,
   } = useSyncSettings(services.syncService);
 
+  const [focusPlans, setFocusPlans] = useState(false);
+  const clearFocusPlans = useCallback(() => setFocusPlans(false), []);
   const [focusItemId, setFocusItemId] = useState<string | null>(null);
   const { plans, activePlanId, isLoaded: plansLoaded, createPlan, updatePlan, deletePlan, setActivePlan } = usePlans(services.planService, dataRevision);
 
@@ -541,7 +543,10 @@ function App() {
           progress={getProgress(currentDay)}
           hasSessions={hasSessions}
           hasPlan={activePlan !== null || !plansLoaded}
-          onSetupPlan={() => setPage("settings")}
+          onSetupPlan={() => {
+            setFocusPlans(true);
+            setPage("settings");
+          }}
           onStart={(itemId) => {
             setFocusItemId(itemId ?? null);
             overlay.openWorkout();
@@ -630,6 +635,8 @@ function App() {
       {page === "settings" && (
         <React.Suspense fallback={null}>
           <SettingsPage
+            focusPlans={focusPlans}
+            onFocusPlansHandled={clearFocusPlans}
             onBack={() => setPage("dashboard")}
             templates={templates}
             sessionOptions={sessionOptions}
@@ -685,7 +692,7 @@ function App() {
           className="fixed inset-0 z-[90] flex items-center justify-center bg-scrim backdrop-blur-sm px-4"
           role="dialog"
           aria-modal="true"
-          aria-label={t("shortcuts.title")}
+          aria-label={t("shortcuts.label")}
           onClick={() => setShowShortcutsModal(false)}
         >
           <div

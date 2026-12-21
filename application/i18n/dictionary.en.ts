@@ -246,4 +246,5 @@ export const en = {
   "err.what.settings": "settings",
   "today.exerciseDone": "Done",
   "plans.aiDefaultLabel": "AI plan",
+  "shortcuts.label": "Keyboard shortcuts",
 } as const;

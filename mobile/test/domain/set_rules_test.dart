@@ -174,6 +174,25 @@ void main() {
     });
   });
 
+  group('normalizeExerciseKey', () {
+    test('matches the web (NFD, strip combining marks, lowercase) for the same inputs', () {
+      expect(normalizeExerciseKey('\u0141\u00f3d\u017a'), '\u0142odz');
+      expect(normalizeExerciseKey('\u0130stanbul'), 'istanbul');
+      expect(normalizeExerciseKey('\u015ei\u015fli \u011e\u00dc'), 'sisli gu');
+      expect(normalizeExerciseKey('\u01farbol'), 'arbol');
+      expect(normalizeExerciseKey('Supino  Reto'), 'supino reto');
+      expect(normalizeExerciseKey('P\u00e3o de A\u00e7\u00facar'), 'pao de acucar');
+      expect(normalizeExerciseKey('\u0110\u00e0n'), '\u0111an');
+      expect(normalizeExerciseKey('\u1ee8ng'), 'ung');
+      expect(normalizeExerciseKey('\u1e7c'), 'v');
+      expect(normalizeExerciseKey('\u01c5'), '\u01c6');
+      expect(normalizeExerciseKey('\u00d8'), '\u00f8');
+      expect(normalizeExerciseKey('\u00df'), '\u00df');
+      expect(normalizeExerciseKey('\u00f1and\u00fa'), 'nandu');
+      expect(normalizeExerciseKey('\u00c1\u00c9\u00cd\u00d3\u00da'), 'aeiou');
+    });
+  });
+
   group('clearSet', () {
     test('undoes one set and reopens the item, keeping the numbers and the other sets', () {
       final logged = item(
