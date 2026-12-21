@@ -13,6 +13,8 @@ interface HistoryPageProps {
   onSelectDay: (dateKey: string) => void;
   onDeleteDay: (dateKey: string) => void;
   onBack: () => void;
+  /** The mobile Progress tab shows the body-weight chart itself. */
+  hideWeightChart?: boolean;
 }
 
 function hasCompletedItems(day: DayData): boolean {
@@ -128,7 +130,7 @@ function localizedWeekLabel(
   return fromLocalDateKey(weekStart).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
 }
 
-export function HistoryPage({ allData, onSelectDay, onDeleteDay, onBack }: HistoryPageProps) {
+export function HistoryPage({ allData, onSelectDay, onDeleteDay, onBack, hideWeightChart = false }: HistoryPageProps) {
   const t = useT();
   const { language } = useLanguage();
   const locale = language === "pt" ? "pt-BR" : "en-GB";
@@ -183,7 +185,7 @@ export function HistoryPage({ allData, onSelectDay, onDeleteDay, onBack }: Histo
         <StatCard icon={<CalendarCheck size={18} />} value={thisWeek} label={t("history.thisWeek")} />
       </div>
 
-      {hasWeightData && (
+      {hasWeightData && !hideWeightChart && (
         <div className="bg-surface/60 border border-border rounded-2xl px-4 py-4 space-y-1">
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-labelTertiary mb-3">{t("history.bodyWeight")}</p>
           <WeightChart allData={allData} />

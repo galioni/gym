@@ -49,6 +49,9 @@ const SettingsPage = React.lazy(() =>
 const HistoryPage = React.lazy(() =>
   import("./features/history/components/HistoryPage/HistoryPage").then((m) => ({ default: m.HistoryPage }))
 );
+const ProgressScreen = React.lazy(() =>
+  import("./features/progress/ProgressScreen").then((m) => ({ default: m.ProgressScreen }))
+);
 const OnboardingWizard = React.lazy(() =>
   import("./features/onboarding/components/OnboardingWizard/OnboardingWizard").then((m) => ({ default: m.OnboardingWizard }))
 );
@@ -156,6 +159,12 @@ function App() {
   );
   const [stickyFooterHeight, setStickyFooterHeight] = useState(124);
   const [page, setPage] = useState<AppPage>("dashboard");
+  // Mobile Progress tab: the overview, or the list of all days behind its "All days" button.
+  const [showDays, setShowDays] = useState(false);
+  const selectPage = useCallback((next: AppPage) => {
+    setShowDays(false);
+    setPage(next);
+  }, []);
   const isMobile = useMediaQuery("(max-width: 767px)");
   const t = useT();
   const overlay = useWorkoutOverlay();
@@ -572,16 +581,28 @@ function App() {
         />
       )}
 
-      {page === "history" && (
+      {page === "history" && isMobile && !showDays && (
+        <React.Suspense fallback={null}>
+          <ProgressScreen
+            allData={allData}
+            plan={activePlan ?? undefined}
+            today={toLocalDateKey(new Date())}
+            onShowDays={() => setShowDays(true)}
+          />
+        </React.Suspense>
+      )}
+
+      {page === "history" && (!isMobile || showDays) && (
         <React.Suspense fallback={null}>
           <HistoryPage
+            hideWeightChart={isMobile}
             allData={allData}
             onSelectDay={(dateKey) => { setCurrentDate(dateKey); setPage("dashboard"); }}
             onDeleteDay={(dateKey) => {
               deleteDay(dateKey);
               showToast({ tone: "info", title: t("app.history.removed") });
             }}
-            onBack={() => setPage("dashboard")}
+            onBack={() => (isMobile ? setShowDays(false) : setPage("dashboard"))}
           />
         </React.Suspense>
       )}
@@ -635,7 +656,7 @@ function App() {
         />
       )}
 
-      {isMobile && !inWorkout && <TabBar active={page} onSelect={setPage} />}
+      {isMobile && !inWorkout && <TabBar active={page} onSelect={selectPage} />}
 
       {isQAMode && <QASmokePanel />}
 
