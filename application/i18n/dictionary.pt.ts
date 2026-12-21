@@ -244,4 +244,5 @@ export const pt: Partial<Record<TranslationKey, string>> = {
   "err.what.settings": "configurações",
   "today.exerciseDone": "Concluído",
   "plans.aiDefaultLabel": "Plano da IA",
+  "shortcuts.label": "Atalhos do teclado",
 };

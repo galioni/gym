@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { ArrowLeft, LogOut, Sparkles, Trash2 } from "lucide-react";
 import { TemplateEditor } from "../../../templates/components/TemplateEditor/TemplateEditor";
 import { SyncSettingsPanel } from "../../../sync/components/SyncSettingsPanel/SyncSettingsPanel";
@@ -35,6 +35,9 @@ import { billingCopy } from "../../planCopy";
 
 interface SettingsPageProps {
   onBack: () => void;
+  /** Scroll to the Plans section when the page opens (used by Today's "Set up a plan"); called once it has. */
+  focusPlans?: boolean;
+  onFocusPlansHandled?: () => void;
   templates: Templates;
   sessionOptions: SessionOption[];
   templateSaveError: string | null;
@@ -77,6 +80,8 @@ interface SettingsPageProps {
 
 export const SettingsPage: React.FC<SettingsPageProps> = ({
   onBack,
+  focusPlans = false,
+  onFocusPlansHandled,
   templates,
   sessionOptions,
   templateSaveError,
@@ -110,6 +115,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   exerciseLibrary,
 }) => {
   const t = useT();
+  const plansRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!focusPlans) return;
+    plansRef.current?.scrollIntoView?.({ block: "start" });
+    onFocusPlansHandled?.();
+  }, [focusPlans, onFocusPlansHandled]);
   const { language } = useLanguage();
   const { signOut, session, isWorking: isSigningOut } = useAuthSession();
   const { confirm, showToast } = useFeedback();
@@ -202,6 +213,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       />
 
       {/* Plans */}
+      <div ref={plansRef} className="scroll-mt-4">
       <Card title={t("settings.plans")}>
         <div className="text-xs text-labelTertiary mb-3">
           {t("settings.plansHelp")}
@@ -216,6 +228,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           onSetActivePlan={onSetActivePlan}
         />
       </Card>
+      </div>
 
       {/* Subscription */}
       <Card title={t("settings.subscription")}>
